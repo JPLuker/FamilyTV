@@ -1,4 +1,24 @@
-# FamilyTV handoff — 2026-11-23
+# FamilyTV handoff — 2026-11-28
+
+## Start here
+
+**Current priority: the parent web dashboard.** After installation, a parent should be able to choose media folders, scan, review videos and manage screens from the browser. Keep the next iteration focused on the LukerPlus walkthrough below. Native onboarding and GitHub Pages screenshots are queued in [#9](https://github.com/JPLuker/FamilyTV/issues/9).
+
+**Verified baseline.** Web 0.34.0 and Android 0.33.0 (version code 33) are on [commit 460c6e2](https://github.com/JPLuker/FamilyTV/commit/460c6e275b94a9a711a96d3e1c31f6d2434e784e). All four CI jobs passed. The browser suite exercised folder selection, review dismissal and focus return, and screen naming. The Docker/PostgreSQL smoke test recreated the containers and confirmed that the selected folder persisted, a new nested video appeared unapproved, and a new file outside the selection stayed out of the catalog. Android unit tests, debug assembly and lint passed. [CI run](https://github.com/JPLuker/FamilyTV/actions/runs/46003343797) · [Debug APK archive](https://github.com/JPLuker/FamilyTV/actions/runs/46003343797/artifacts/15198408940)
+
+### Next test on LukerPlus
+
+Deployment of this baseline on LukerPlus is unconfirmed. For an older checkout, the server operator can update with `git pull --ff-only` and `docker compose up -d --build api` from the existing Compose project, retaining its port, mounts and overrides. Then open the [household dashboard](http://192.168.86.163:8095).
+
+1. In **Media library → Choose folder**, select a nested folder containing a new video and choose **Use this folder and scan**. Reload and confirm the selection persists. Run **Scan now** again and check that the second scan adds no duplicate. Record the selected folder and both sets of scan counts in [#2](https://github.com/JPLuker/FamilyTV/issues/2).
+2. On the phone, open **Review** for that video. Confirm the popup opens where you were working. Cancel once to check your place, then reopen and save an approval for one child. Verify the video becomes available only to that child during an eligible session.
+3. In **Household devices**, rename an already paired screen, reload, then switch its viewing profile and start a session. Confirm the same screen responds without pairing again. Record the first failing step or the successful result in [#9](https://github.com/JPLuker/FamilyTV/issues/9). Each screen currently has one assigned profile. Combined-profile sessions remain open.
+
+### Other open work
+
+- [#1](https://github.com/JPLuker/FamilyTV/issues/1) tracks physical phone, tablet and TV acceptance, including installation, touch, remote focus, playback and session enforcement.
+- [#3](https://github.com/JPLuker/FamilyTV/issues/3) tracks the Ubuntu Snap Docker AppArmor denial. Preserve the default `no-new-privileges` restriction while investigating compatibility.
+- [#4](https://github.com/JPLuker/FamilyTV/issues/4) tracks configuring the host port and bind address. The checked-in Compose default is `127.0.0.1:8080`. LukerPlus uses port 8095.
 
 ## Parent dashboard, web 0.34.0
 
