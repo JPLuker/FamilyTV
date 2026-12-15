@@ -2,6 +2,14 @@
 
 Versions follow `web/package.json`. History before 0.35.0 is in HANDOFF.md.
 
+## [0.39.0] — 2026-12-15
+### Changed
+- Games are redone as a full-screen game show for the TV: Telly, an original FamilyTV host, reacts to each answer; answers are big lettered buttons in three colors with a thick focus ring for the remote; a row of five stars tracks the round; and each answer shows a **Did you know?** line with the fact and its source.
+- The end screen celebrates: **Round complete!**, confetti, up to three stars, a title from **Warming Up!** to **Super Brain!**, and a fanfare when sounds are on. Reduced motion turns the animation off.
+- **Quiz** and **True or false** on the child's screen are large colored tiles with Telly, not small tags.
+- The starter questions have believable wrong answers (for example, the North Star and Sirius instead of the Moon), and false statements are plain sentences without "no" or "never".
+- `tools/shoot.mjs` also renders each screen at TV size (1920×1080) and shows the game settings.
+
 ## [0.38.1] — 2026-12-15
 ### Changed
 - `HANDOFF.md` links the 0.38.0 Android build.

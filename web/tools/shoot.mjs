@@ -1,8 +1,8 @@
-// Walks first-run setup and renders each screen at phone and desktop sizes so a person can look at them.
+// Walks first-run setup and renders each screen at phone, desktop and TV sizes so a person can look at them.
 // Usage: node tools/shoot.mjs <base-url> <out-dir>. Needs a fresh server with no account yet.
 import {chromium} from '@playwright/test'
 const [base='http://127.0.0.1:17881',out='shots']=process.argv.slice(2)
-const sizes=[['phone',390,844],['desktop',1280,720]]
+const sizes=[['phone',390,844],['desktop',1280,720],['tv',1920,1080]]
 const browser=await chromium.launch()
 const page=await browser.newPage({viewport:{width:390,height:844}})
 let n=0
@@ -61,6 +61,14 @@ await shot('pairing-code')
 await page.getByRole('button',{name:'Finish later'}).click()
 await page.getByRole('heading',{name:'Dashboard'}).waitFor()
 await shot('dashboard')
+// Game settings in a child's profile.
+await page.getByRole('button',{name:'Edit Ava'}).click()
+await page.getByText('Games',{exact:true}).click()
+await page.getByLabel('Show games').check()
+await page.getByText('Games to show').scrollIntoViewIfNeeded()
+await shot('game-settings')
+await page.getByRole('button',{name:'Save changes'}).click()
+await page.getByText(/Ava.*Games/).waitFor()
 // Games on the child's screen.
 const ava=(await (await page.request.get(base+'/api/profiles')).json()).profiles.find(p=>p.name==='Ava')
 const {id,...settings}=ava
@@ -81,6 +89,7 @@ for(let i=0;i<5;i++){
   await page.locator('.game-next').click()
 }
 await page.getByText(/You got/).waitFor()
+await page.waitForTimeout(1200)
 await shot('quiz-score')
 await page.getByRole('button',{name:'Back to videos'}).click()
 await page.getByRole('button',{name:'True or false'}).click()

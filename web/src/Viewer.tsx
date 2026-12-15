@@ -11,6 +11,7 @@ type Lesson={id:string;title:string;steps:Step[]}
 type Catalog={arcade?:ArcadeMenu|null;kind?:string;ending_facts?:Fact[];facts?:Fact[];lessons?:Lesson[];rotation:string;ending_topic:string;quiet_ending:boolean;resume:number;avatar?:string;discovery:Discovery;large_text:boolean;high_contrast:boolean;ending_music:boolean;items:Item[];current:Item|null;deadline:number;server_time:number;captions:boolean;navigation:string;reduced_motion:boolean}
 import {chooseFact,type Fact} from './endingFacts'
 import Arcade,{type ArcadeMenu} from './Arcade'
+import Telly from './Telly'
 const nativePlayer=navigator.userAgent.includes('FamilyTV-AndroidTV')
 const nativeTV=nativePlayer && !navigator.userAgent.includes('FamilyTV-Handheld')
 const joinCode=location.pathname==='/watch'?location.hash.slice(1):''
@@ -311,7 +312,7 @@ export default function Viewer(){
         <div className="discovery-heading"><h1>Choose a video</h1>
           <nav className="quick-bar" aria-label="Viewing choices">
             {visible.length>0&&<button className="surprise" disabled={busy} onClick={()=>action('play',visible[Math.floor(Math.random()*visible.length)].id)}>Surprise me</button>}
-            {catalog.arcade?.formats.map(f=><button key={f.id} id={'game-'+f.id} className="game-start" disabled={busy} onClick={()=>setGame(f.id)}>{f.name}</button>)}
+            {catalog.arcade?.formats.map(f=><button key={f.id} id={'game-'+f.id} className={'game-start game-start-'+f.id} disabled={busy} onClick={()=>setGame(f.id)}><Telly mood={f.id==='quiz'?'happy':'think'} className="mini"/><span>{f.name}</span></button>)}
           </nav>
         </div>
         <div className="choice-board" ref={strip} onScroll={updateEdges}>{lanes.map((lane,laneIndex)=><div className="choice-lane" key={laneIndex}>{lane.map(group=><section className="subject-row" key={group.items[0].subject.trim().toLowerCase()} aria-label={group.label}>

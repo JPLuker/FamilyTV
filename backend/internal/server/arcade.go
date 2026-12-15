@@ -43,6 +43,7 @@ func (a Arcade) valid() bool {
 type arcadeQuestion struct {
 	Prompt  string   `json:"prompt"`
 	Fact    string   `json:"fact,omitempty"`
+	Learn   string   `json:"learn,omitempty"`
 	Choices []string `json:"choices"`
 	Answer  int      `json:"answer"`
 	Source  string   `json:"source"`
@@ -88,7 +89,7 @@ func quizRound(facts []Fact, easy bool, rng *rand.Rand) []arcadeQuestion {
 			rng.Shuffle(len(others), func(i, j int) { others[i], others[j] = others[j], others[i] })
 			q = arcadeQuestion{Prompt: "Which topic is this fact about?", Fact: f.Text, Choices: append([]string{f.Subject}, others[:n-1]...)}
 		}
-		q.Source = f.Source
+		q.Source, q.Learn = f.Source, f.Text
 		rng.Shuffle(len(q.Choices), func(i, j int) { q.Choices[i], q.Choices[j] = q.Choices[j], q.Choices[i] })
 		q.Answer = slices.Index(q.Choices, choiceAnswer(f))
 		out = append(out, q)
@@ -123,7 +124,7 @@ func trueFalseRound(facts []Fact, rng *rand.Rand) []arcadeQuestion {
 	out := []arcadeQuestion{}
 	for _, f := range falses[:min(wantFalse, len(falses))] {
 		used[f.ID] = true
-		out = append(out, arcadeQuestion{Prompt: f.Quiz.False, Fact: f.Text, Choices: []string{"True", "False"}, Answer: 1, Source: f.Source})
+		out = append(out, arcadeQuestion{Prompt: f.Quiz.False, Fact: f.Text, Learn: f.Text, Choices: []string{"True", "False"}, Answer: 1, Source: f.Source})
 	}
 	for _, f := range pool {
 		if len(out) == arcadeRoundLength {
