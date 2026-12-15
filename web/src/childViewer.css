@@ -15,7 +15,7 @@ main.child-world{
 .topic-strip{margin:.15rem 0 1rem}
 .topic-strip button{display:grid;justify-items:center;align-content:start;gap:.23em;max-width:9em;overflow-wrap:anywhere;font-size:.95em;color:var(--sky-ink);background:none;border:0;box-shadow:none;padding:.2em .4em;margin:0}
 .topic-art{width:2.8em;height:2.8em;display:grid;place-items:center;border-radius:50%;background:#fff1c0;font-size:1.05em;border:2px solid transparent}
-.topic-art.space{background:#d5c3ff}.topic-art.nature{background:#b9e9a4}.topic-art.animal{background:#ffd193}.topic-art.art{background:#ffcada}.topic-art.science{background:#c7eef4}.topic-art.math{background:#dfd5ff}
+.topic-art.space{background:#d5c3ff}.topic-art.nature{background:#b9e9a4}.topic-art.animal{background:#ffd193}.topic-art.art{background:#ffcada}.topic-art.science{background:#c7eef4}.topic-art.math{background:#dfd5ff}.topic-art.water{background:#bfe0ff}.topic-art.home{background:#ffe3b8}.topic-art.active{background:#c9f0d2}.topic-art.reading{background:#f3d9c4}.topic-art.history{background:#e6dccb}
 .topic-strip [aria-pressed=true] .topic-art{border-color:currentColor;box-shadow:0 0 0 3px white}
 .picture-wall{list-style:none;margin:.35rem 0 1.5rem;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,14.5rem),1fr));gap:clamp(.7rem,1.6vw,1.4rem);align-items:start}
 .picture-wall li{min-width:0;border-radius:1.15rem;background:var(--card);box-shadow:0 4px 0 #56759638;overflow-wrap:anywhere;padding:0}
@@ -78,7 +78,6 @@ main.child-world.choosing{box-sizing:border-box;height:100vh;height:100dvh;min-h
 .subject-row:nth-child(4n+3) .topic-bookend{background:#aee6cd;border-color:#69b899}
 .subject-row:nth-child(4n+4) .topic-bookend{background:#ffc7b4;border-color:#e9967a}
 .topic-portrait{display:grid;place-items:center;position:relative;width:min(92%,5.5em);aspect-ratio:1;max-height:58%;min-height:0;overflow:hidden;border-radius:50%;background:var(--card)}
-.topic-portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .topic-bookend .topic-art{width:100%;height:100%;font-size:1.6em}
 .bookend-label{min-height:0;overflow:auto;overflow-wrap:anywhere;max-width:100%}
 .child-world.contrast .topic-bookend{background:#111;color:white;border:2px solid white}

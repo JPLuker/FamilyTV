@@ -258,15 +258,23 @@ func (s *Server) deviceStatus(w http.ResponseWriter, r *http.Request) {
 	if c, err := r.Cookie("familytv_viewer"); err == nil {
 		screen, paired = s.findScreen(secretHash(c.Value))
 	}
-	label := ""
-	if paired {
-		label = secretHash(screen.Hash)[:6]
+	canStart := paired && screen.AllowStart && len(s.data.Profiles) > 0 && s.data.Account != nil && s.data.Account.PINHash != ""
+	choices := []map[string]string{}
+	if canStart {
+		for _, p := range s.data.Profiles {
+			choices = append(choices, map[string]string{"id": p.ID, "name": p.Name, "avatar": p.Avatar})
+		}
 	}
-	write(w, 200, map[string]any{"screen": label, "allow_start": paired && screen.AllowStart && screen.Profile != "" && s.data.Account != nil && s.data.Account.PINHash != "", "paired": paired, "active": paired && active(s.data.Viewing[screen.Profile], time.Now())})
+	write(w, 200, map[string]any{"screen": screen.Name, "profile": screen.Profile, "profiles": choices, "allow_start": canStart, "paired": paired, "active": paired && active(s.data.Viewing[screen.Profile], time.Now())})
 }
 
+// A parent at the screen can start a one-video session for any child with the
+// parent PIN. Choosing a child also makes this screen show that child.
 func (s *Server) deviceStart(w http.ResponseWriter, r *http.Request) {
-	var input struct{ PIN string }
+	var input struct {
+		PIN     string `json:"pin"`
+		Profile string `json:"profile"`
+	}
 	if !readInput(w, r, &input) {
 		return
 	}
@@ -277,28 +285,54 @@ func (s *Server) deviceStart(w http.ResponseWriter, r *http.Request) {
 		write(w, 403, map[string]string{"error": "Pair this screen first."})
 		return
 	}
-	screen, ok := s.findScreen(secretHash(cookie.Value))
-	profile, assigned := s.profile(screen.Profile)
-	if !ok || !assigned || !screen.AllowStart || s.data.Account == nil || s.data.Account.PINHash == "" {
+	hash := secretHash(cookie.Value)
+	screen, ok := s.findScreen(hash)
+	if input.Profile == "" {
+		input.Profile = screen.Profile
+	}
+	profile, known := s.profile(input.Profile)
+	if !ok || !screen.AllowStart || s.data.Account == nil || s.data.Account.PINHash == "" {
 		write(w, 403, map[string]string{"error": "A parent must enable session starts and configure a parent PIN."})
+		return
+	}
+	if !known {
+		write(w, 400, map[string]string{"error": "Choose who is watching."})
 		return
 	}
 	if !s.checkStartPIN(w, input.PIN) {
 		return
 	}
+	before := s.data
+	if profile.ID != screen.Profile {
+		s.data.Devices = maps.Clone(before.Devices)
+		for key, pairing := range s.data.Devices {
+			pairing.Screens = slices.Clone(pairing.Screens)
+			for i := range pairing.Screens {
+				if pairing.Screens[i].Hash == hash {
+					pairing.Screens[i].Profile = profile.ID
+				}
+			}
+			s.data.Devices[key] = pairing
+		}
+	}
 	now := time.Now()
 	if active(s.data.Viewing[profile.ID], now) {
-		write(w, 200, map[string]bool{"active": true})
+		if s.saveOrRestore(w, before) {
+			write(w, 200, map[string]bool{"active": true})
+		}
 		return
 	}
 	v := Viewing{Profile: profile.ID, Mode: "one_video", Last: true, Rotation: token()[:12]}
 	if err := s.applyPolicy(&v, profile.Policy, now); err != nil {
+		s.data = before
 		write(w, 409, map[string]string{"error": err.Error()})
 		return
 	}
-	if s.setViewing(w, profile.ID, &v) {
-		write(w, 201, map[string]bool{"active": true})
+	if !s.setViewing(w, profile.ID, &v) {
+		s.data = before
+		return
 	}
+	write(w, 201, map[string]bool{"active": true})
 }
 
 // Called with the household lock held. Count attempts across paired screens.

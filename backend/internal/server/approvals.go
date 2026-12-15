@@ -55,6 +55,10 @@ func (s *Server) approvals(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	profile, ok := s.profile(change.Profile)
+	if ok && profile.Kind == "together" {
+		write(w, 400, map[string]string{"error": "Approve videos for each child. A watch-together profile uses their approvals."})
+		return
+	}
 	if !ok || len(change.IDs) == 0 || len(change.IDs) > 100 || !slices.Contains([]string{"approve", "revoke"}, change.Action) {
 		write(w, 400, map[string]string{"error": "Choose a profile, action and up to 100 videos."})
 		return
@@ -119,7 +123,7 @@ func (s *Server) coverage(w http.ResponseWriter, r *http.Request) {
 	counts := map[string]map[string]int{}
 	approved, playable, shortCaptioned := 0, 0, 0
 	for _, m := range s.data.Media {
-		if !slices.Contains(m.Review.Profiles, p.ID) {
+		if !approvedFor(m, p) {
 			continue
 		}
 		approved++

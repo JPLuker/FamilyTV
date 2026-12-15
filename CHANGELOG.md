@@ -2,6 +2,17 @@
 
 Versions follow `web/package.json`. History before 0.35.0 is in HANDOFF.md.
 
+## [0.37.0] — 2026-12-15
+### Added
+- Watch together profiles: pick two to six children. By default they see only videos approved for every one of them; a parent can switch a group to videos approved for any of them. Groups use the children's own approvals and their own time limits and blocks.
+- Any child, or a watch-together group, can be started on any linked screen: the screen asks who is watching and for the parent PIN.
+- Parent mode in the Android app now opens the full dashboard inside the app, including file import and export, and signs out when you leave it.
+- A getting-started list on the dashboard shows the five setup steps and hides itself when they're done. Creating the parent account now signs you straight in.
+### Changed
+- Linked screens show their name, not a number.
+- Subject icons come from the subject's name with more subjects covered, never from a video's thumbnail.
+- The Android first-run screen explains the two choices: a child's screen or a parent's device. Android is now 0.37.0 to match.
+
 ## [0.36.0] — 2026-12-15
 ### Added
 - Fun-fact library in the parent dashboard: browse, search, hide, add, edit, import and export facts. Every fact needs a source. The 40 starter facts move to the server.

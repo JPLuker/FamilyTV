@@ -27,6 +27,8 @@ export default function Viewer(){
   const hasViewed=useRef(false)
   const [screen,setScreen]=useState('')
   const [allowStart,setAllowStart]=useState(false)
+  const [children,setChildren]=useState<{id:string;name:string;avatar?:string}[]>([])
+  const [who,setWho]=useState('')
   const [pin,setPin]=useState('')
   const [waiting,setWaiting]=useState(false)
   const [ended,setEnded]=useState(false)
@@ -50,9 +52,12 @@ export default function Viewer(){
     let timer:ReturnType<typeof setTimeout>
     async function check(){
       try{
-        const state=await request<{paired:boolean;active:boolean;screen?:string;allow_start?:boolean}>('watch/device')
+        const state=await request<{paired:boolean;active:boolean;screen?:string;allow_start?:boolean;profile?:string;profiles?:{id:string;name:string;avatar?:string}[]}>('watch/device')
         if(cancelled)return
         setAllowStart(Boolean(state.allow_start));setScreen(state.screen||'')
+        const choices=state.profiles||[]
+        setChildren(choices)
+        setWho(old=>choices.some(c=>c.id===old)?old:(state.profile&&choices.some(c=>c.id===state.profile)?state.profile:choices[0]?.id||''))
         setWaiting(state.paired&&!hasViewed.current)
         if(state.active){setEnded(false);setWaiting(false);setShowSignOff(true);setHardStop(false);return}
         if(!state.paired)return
@@ -256,10 +261,10 @@ export default function Viewer(){
   }}} className={['viewer','child-world',current?'playing':'',catalog&&!current?'choosing':'',ended?'night':'',ended&&preferences.current.quiet_ending?'quiet':'',preferences.current.large_text?'large':'',preferences.current.high_contrast?'contrast':'',preferences.current.reduced_motion?'still':''].join(' ')} onKeyDown={move}>{!ended&&!current&&<header><Brand/>{catalog?.avatar&&<span role="img" aria-label={catalog.avatar+' profile avatar'}>{avatars[catalog.avatar]}</span>}</header>}
     {ended?<section className="night-ending"><span className="moon" aria-hidden="true"/><h1>{waiting?"Paired and waiting for a session":"Viewing time is over"}</h1>{allowStart&&<form onSubmit={async e=>{
       e.preventDefault();setBusy(true);setError('')
-      try{await request('watch/device/start','POST',{pin});setEnded(false);setWaiting(false);setHardStop(false);setShowSignOff(true)}
+      try{await request('watch/device/start','POST',{pin,profile:who});setEnded(false);setWaiting(false);setHardStop(false);setShowSignOff(true)}
       catch(err){setError(errorMessage(err))}finally{setPin('');setBusy(false)}
-    }}><label>Parent PIN<input type="password" inputMode="numeric" autoComplete="off" pattern="[0-9]{6,12}" required value={pin} onChange={e=>setPin(e.target.value)}/></label>
-    <button disabled={busy}>Start one-video session</button></form>}{error&&<p role="alert">{error}</p>}{screen&&<p>Household screen {screen}</p>}{!waiting&&showSignOff&&!hardStop&&!preferences.current.quiet_ending&&<><h2>Did you know?</h2><p>{fact?.text}</p>{fact&&<small>{fact.source}</small>}{music&&<audio controls autoPlay src={music} aria-label="Session-ending music"/>}</>}</section>:<>
+    }}>{children.length>1&&<label>Who is watching<select value={who} onChange={e=>setWho(e.target.value)}>{children.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}<label>Parent PIN<input type="password" inputMode="numeric" autoComplete="off" pattern="[0-9]{6,12}" required value={pin} onChange={e=>setPin(e.target.value)}/></label>
+    <button disabled={busy}>Start one-video session</button></form>}{error&&<p role="alert">{error}</p>}{screen&&<p>This screen: {screen}</p>}{!waiting&&showSignOff&&!hardStop&&!preferences.current.quiet_ending&&<><h2>Did you know?</h2><p>{fact?.text}</p>{fact&&<small>{fact.source}</small>}{music&&<audio controls autoPlay src={music} aria-label="Session-ending music"/>}</>}</section>:<>
       {error&&<p role="alert">{error}</p>}
       {!catalog&&!error&&<p role="status">Connecting…</p>}
       {catalog?.deadline&&Boolean(catalog.discovery.warn_minutes)&&catalog.deadline-catalog.server_time<=(catalog.discovery.warn_minutes||0)*60000?<p>Viewing time ends soon.</p>:null}
@@ -307,7 +312,6 @@ export default function Viewer(){
           {index===0&&<h2 className="topic-bookend" title={group.label}>
             {catalog.navigation!=='text'&&<span className="topic-portrait">
               <TopicBadge subject={group.label}/>
-              <img src={'/api/watch/media/'+m.id+'/picture'} alt="" onError={e=>{e.currentTarget.hidden=true}}/>
             </span>}
             <span className="bookend-label">{group.label}</span>
           </h2>}

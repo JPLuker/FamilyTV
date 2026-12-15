@@ -64,6 +64,10 @@ func (s *Server) reviewMedia(w http.ResponseWriter, r *http.Request) {
 			write(w, 400, map[string]string{"error": "A selected profile no longer exists."})
 			return
 		}
+		if p, _ := s.profile(id); p.Kind == "together" {
+			write(w, 400, map[string]string{"error": "Approve videos for each child. A watch-together profile uses their approvals."})
+			return
+		}
 	}
 	for i, m := range s.data.Media {
 		if m.ID != r.PathValue("id") {
@@ -97,8 +101,32 @@ func (s *Server) reviewMedia(w http.ResponseWriter, r *http.Request) {
 func eligible(m Media, p ChildProfile) bool {
 	return exclusionReason(m, p) == ""
 }
+
+// approvedFor says whether a parent approved the video for this profile, or,
+// for a watch-together profile, for at least one of its members.
+func approvedFor(m Media, p ChildProfile) bool {
+	if p.Kind != "together" {
+		return slices.Contains(m.Review.Profiles, p.ID)
+	}
+	return slices.ContainsFunc(p.members, func(member ChildProfile) bool { return slices.Contains(m.Review.Profiles, member.ID) })
+}
+
 func exclusionReason(m Media, p ChildProfile) string {
-	if !slices.Contains(m.Review.Profiles, p.ID) {
+	if p.Kind == "together" {
+		cleared := 0
+		for _, member := range p.members {
+			if exclusionReason(m, member) == "" {
+				cleared++
+			}
+		}
+		if cleared == 0 {
+			return "Approval required"
+		}
+		// The safe default shows only what every child may watch.
+		if p.Mix != "any" && cleared < len(p.members) {
+			return "Not cleared for everyone watching"
+		}
+	} else if !slices.Contains(m.Review.Profiles, p.ID) {
 		return "Approval required"
 	}
 	if blockedName(p.BlockedSeries, m.Metadata.Series) {

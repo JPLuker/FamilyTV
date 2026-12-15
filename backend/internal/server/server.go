@@ -15,6 +15,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -376,7 +377,15 @@ func (s *Server) Routes() http.Handler {
 			write(w, 401, map[string]string{"error": "authentication required"})
 			return
 		}
-		write(w, 200, map[string]string{"service": "FamilyTV", "stage": "M0"})
+		// The dashboard's getting-started list reads where setup stands.
+		approved := slices.ContainsFunc(s.data.Media, func(m Media) bool { return len(m.Review.Profiles) > 0 })
+		write(w, 200, map[string]any{"service": "FamilyTV", "stage": "M0", "setup": map[string]any{
+			"profiles": len(s.data.Profiles) > 0,
+			"videos":   len(s.data.Media) > 0,
+			"approved": approved,
+			"pin":      s.data.Account != nil && s.data.Account.PINHash != "",
+			"screens":  len(s.data.Devices[householdDevices].Screens),
+		}})
 	})
 	if dir := os.Getenv("FAMILYTV_WEB_DIR"); dir != "" {
 		fs := http.FileServer(http.Dir(dir))

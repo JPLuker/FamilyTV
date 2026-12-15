@@ -10,12 +10,12 @@ export default function MediaReview({item,saved,close}:{item:ReviewedMedia;saved
     modal.showModal()
     return ()=>modal.close()
   },[])
-  const [profiles,setProfiles]=useState<{id:string;name:string}[]>([])
+  const [profiles,setProfiles]=useState<{id:string;name:string;kind?:string}[]>([])
   const [error,setError]=useState('')
   const [ready,setReady]=useState(false)
   const [busy,setBusy]=useState(false)
   const [review,setReview]=useState<Review>({...item.review,profiles:item.review.profiles||[],audio_description:item.review.audio_description||'unknown',caption_quality:item.review.caption_quality||'unknown'})
-  useEffect(()=>{let active=true;request<{profiles:{id:string;name:string}[]}>('profiles').then(result=>{
+  useEffect(()=>{let active=true;request<{profiles:{id:string;name:string;kind?:string}[]}>('profiles').then(result=>{
     if(active){
       setProfiles(result.profiles)
       setReview(old=>({...old,profiles:old.profiles?.filter(id=>result.profiles.some(p=>p.id===id))||[]}))
@@ -38,7 +38,7 @@ export default function MediaReview({item,saved,close}:{item:ReviewedMedia;saved
       {([['category','Custom category'],['goal','Claimed learning goal'],['reviewer','Reviewer'],['reference','Source or trusted review reference'],['together','Co-viewing tip'],['activity','Off-screen activity']] as const).map(([key,label])=><label key={key}>{label}<input maxLength={400} value={review[key]||''} onChange={e=>setReview({...review,[key]:e.target.value})}/></label>)}
       <label>Learning goal evidence<select value={review.confidence||''} onChange={e=>setReview({...review,confidence:e.target.value})}><option value="">Unknown</option><option value="described">Content description</option><option value="source-reviewed">Source checked by reviewer</option></select></label>
     </details>
-    <fieldset><legend>Approved for</legend>{profiles.map(p=><label className="toggle" key={p.id}>
+    <fieldset><legend>Approved for</legend>{profiles.filter(p=>p.kind!=='together').map(p=><label className="toggle" key={p.id}>
       <input type="checkbox" checked={review.profiles?.includes(p.id)||false} onChange={e=>setReview({...review,profiles:e.target.checked?[...(review.profiles||[]),p.id]:(review.profiles||[]).filter(id=>id!==p.id)})}/>{p.name}</label>)}
       {ready&&!profiles.length&&<p>Create a child profile to approve this video.</p>}</fieldset>
     {error&&<p role="alert">{error}</p>}

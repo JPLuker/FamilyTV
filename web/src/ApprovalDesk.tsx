@@ -2,7 +2,7 @@ import {useEffect,useState} from 'react'
 import {errorMessage,request} from './api'
 import type {ReviewedMedia} from './MediaReview'
 
-type Profile={id:string;name:string}
+type Profile={id:string;name:string;kind?:string}
 type Event={titles:string[];profile_ids:string[]|null;action:string;at:number;target:string;count:number}
 type Coverage={approved:number;playable:number;short_captioned:number;counts:Record<string,Record<string,number>>;excluded:Record<string,number>}
 
@@ -28,7 +28,7 @@ export default function ApprovalDesk({media,refresh,review}:{media:ReviewedMedia
     let current=true
     request<{events:Event[]|null;profiles:Profile[]|null}>('approvals').then(result=>{
       if(!current)return
-      const next=result.profiles||[]
+      const next=(result.profiles||[]).filter(p=>p.kind!=='together')
       setProfiles(next);setEvents(result.events||[])
       setProfile(id=>next.some(p=>p.id===id)?id:next[0]?.id||'')
     }).catch(e=>{if(current)setError(errorMessage(e))})
@@ -49,7 +49,7 @@ export default function ApprovalDesk({media,refresh,review}:{media:ReviewedMedia
     }catch(e){setError(errorMessage(e))}finally{setBusy(false)}
   }
   function toggleTips(){localStorage.setItem('familytv-coverage-tips',tips?'off':'on');setTips(!tips)}
-  return <details onToggle={e=>setOpen(e.currentTarget.open)}><summary>Approval queue and library coverage</summary>
+  return <details id="approval-queue" onToggle={e=>setOpen(e.currentTarget.open)}><summary>Approval queue and library coverage</summary>
     {open&&<>
       <label>Child profile for approvals and coverage<select disabled={busy} value={profile} onChange={e=>{setChosen([]);setProfile(e.target.value)}}>{profiles.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
       <label>Queue view<select disabled={busy} value={filter} onChange={e=>{setChosen([]);setFilter(e.target.value)}}><option value="pending">Awaiting review</option><option value="all">All videos</option></select></label>

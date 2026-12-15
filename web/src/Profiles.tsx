@@ -9,6 +9,8 @@ import {avatars} from './avatars'
 
 type Settings = {
  kind?:string
+ members?:string[]
+ mix?:string
  grade?:string
  subjects?:string
  ending_topic?:string
@@ -90,7 +92,9 @@ export default function Profiles({onExpired,onProfiles,onChanged,factRevision}: 
   function save(event:React.FormEvent) {
     event.preventDefault()
     void mutate(async () => {
-      const p = await request<Profile>(editing ? 'profiles/'+encodeURIComponent(editing) : 'profiles', editing ? 'PUT' : 'POST', settings)
+      const body={...settings}
+      if(body.kind!=='together'){delete body.members;delete body.mix}
+      const p = await request<Profile>(editing ? 'profiles/'+encodeURIComponent(editing) : 'profiles', editing ? 'PUT' : 'POST', body)
       setProfiles(previous => editing ? previous.map(old => old.id===editing ? p : old) : [...previous,p])
       reset()
       onChanged();setNotice('Saved '+p.name+'.')
@@ -111,8 +115,8 @@ export default function Profiles({onExpired,onProfiles,onChanged,factRevision}: 
     {loading && <p role="status">Loading profiles…</p>}
     {error && <p role="alert">{error} <button onClick={() => setReload(n => n+1)}>Reload profiles</button></p>}
     {!error && !loading && !profiles.length && <p>Add a profile to choose a child’s viewing preferences.</p>}
-    <ul>{profiles.map(p => <li key={p.id}>
-      <strong><span aria-hidden="true">{avatars[p.avatar||'']}</span> {p.name}</strong> · {[p.kind==='classroom'?'Classroom':'',p.grade?(p.grade==='K'?'Kindergarten':'Grade '+p.grade):'',navigationModes[p.navigation],...toggles.filter(([key])=>p[key]).map(([,label])=>label)].filter(Boolean).join(' · ')}
+    <ul aria-label="Child profiles">{profiles.map(p => <li key={p.id}>
+      <strong><span aria-hidden="true">{avatars[p.avatar||'']}</span> {p.name}</strong> · {[p.kind==='classroom'?'Classroom':'',p.kind==='together'?'Watch together: '+(p.members||[]).map(id=>profiles.find(c=>c.id===id)?.name).filter(Boolean).join(' and '):'',p.grade?(p.grade==='K'?'Kindergarten':'Grade '+p.grade):'',navigationModes[p.navigation],...toggles.filter(([key])=>p[key]).map(([,label])=>label)].filter(Boolean).join(' · ')}
       <div className="actions">
         <button disabled={busy} aria-label={'Viewing session for '+p.name} onClick={()=>setSessionProfile(p)}>Session</button>
         <button disabled={busy} onClick={() => edit(p)} aria-label={'Edit '+p.name}>Edit</button>
@@ -125,8 +129,16 @@ export default function Profiles({onExpired,onProfiles,onChanged,factRevision}: 
       <label htmlFor="child-name">Profile name</label>
       <input ref={nameInput} id="child-name" value={settings.name} maxLength={50} required onChange={e => setSettings({...settings,name:e.target.value})}/>
       <label>Profile type<select value={settings.kind||''} onChange={e=>setSettings({...settings,kind:e.target.value})}>
-        <option value="">Family</option><option value="classroom">Classroom</option>
+        <option value="">Family</option><option value="classroom">Classroom</option><option value="together">Watch together</option>
       </select></label>
+      {settings.kind==='together'&&<fieldset><legend>Who watches together</legend>
+        {profiles.filter(c=>!c.kind&&c.id!==editing).map(c=><label className="toggle" key={c.id}><input type="checkbox" checked={settings.members?.includes(c.id)||false} onChange={e=>setSettings({...settings,members:e.target.checked?[...(settings.members||[]),c.id]:(settings.members||[]).filter(id=>id!==c.id)})}/> {c.name}</label>)}
+        {profiles.filter(c=>!c.kind&&c.id!==editing).length<2&&<p>Add at least two family profiles first.</p>}
+        <label>Videos to show<select value={settings.mix||''} onChange={e=>setSettings({...settings,mix:e.target.value})}>
+          <option value="">Only videos approved for every child here</option><option value="any">Videos approved for any child here</option>
+        </select></label>
+        <p>This profile uses each child's approvals. You don't approve videos for it directly.</p>
+      </fieldset>}
       <label>Grade<select value={settings.grade||''} onChange={e=>setSettings({...settings,grade:e.target.value})}>
         <option value="">Any grade</option>{grades.map(g=><option key={g} value={g}>{g==='K'?'Kindergarten':'Grade '+g}</option>)}
       </select></label>

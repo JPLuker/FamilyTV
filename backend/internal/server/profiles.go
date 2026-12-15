@@ -10,8 +10,13 @@ import (
 )
 
 type ChildProfile struct {
-	// Kind is "" for a family profile or "classroom" for teacher-led viewing.
-	Kind              string        `json:"kind,omitempty"`
+	// Kind is "" for a family profile, "classroom" for teacher-led viewing or
+	// "together" for children watching at once. A together profile has no
+	// approvals of its own: it uses its members' approvals, as Mix says.
+	Kind              string   `json:"kind,omitempty"`
+	Members           []string `json:"members,omitempty"`
+	Mix               string   `json:"mix,omitempty"`
+	members           []ChildProfile
 	Grade             string        `json:"grade,omitempty"`
 	Subjects          string        `json:"subjects,omitempty"`
 	EndingTopic       string        `json:"ending_topic,omitempty"`
@@ -77,6 +82,12 @@ func (s *Server) deleteProfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id := r.PathValue("id")
+	for _, group := range s.data.Profiles {
+		if slices.Contains(group.Members, id) {
+			write(w, 409, map[string]string{"error": "Remove this child from " + group.Name + " first."})
+			return
+		}
+	}
 	for i, p := range s.data.Profiles {
 		if p.ID == id {
 			before := s.data
@@ -92,7 +103,9 @@ func (s *Server) deleteProfile(w http.ResponseWriter, r *http.Request) {
 			if account, ok := s.data.Devices[householdDevices]; ok {
 				account.Screens = slices.Clone(account.Screens)
 				for i := range account.Screens {
-					if account.Screens[i].Profile == id { account.Screens[i].Profile = "" }
+					if account.Screens[i].Profile == id {
+						account.Screens[i].Profile = ""
+					}
 				}
 				s.data.Devices[householdDevices] = account
 			}
@@ -137,8 +150,12 @@ func readProfile(w http.ResponseWriter, r *http.Request) (ChildProfile, bool) {
 		write(w, 400, map[string]string{"error": "invalid navigation mode"})
 		return p, false
 	}
-	if _, ok := gradeNumber(p.Grade); !ok || (p.Kind != "" && p.Kind != "classroom") || len(p.Subjects) > 512 {
+	if _, ok := gradeNumber(p.Grade); !ok || !slices.Contains([]string{"", "classroom", "together"}, p.Kind) || len(p.Subjects) > 512 {
 		write(w, 400, map[string]string{"error": "Check the profile type, grade and subjects."})
+		return p, false
+	}
+	if p.Kind != "together" && (len(p.Members) > 0 || p.Mix != "") || p.Kind == "together" && (len(p.Members) < 2 || len(p.Members) > 6 || (p.Mix != "" && p.Mix != "any")) {
+		write(w, 400, map[string]string{"error": "Choose two to six children for a watch-together profile."})
 		return p, false
 	}
 	if !p.Policy.valid() {
@@ -163,11 +180,21 @@ func (s *Server) updateProfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p, ok := readProfile(w, r)
-	if !ok || !s.knownTopic(w, p) {
+	if !ok {
 		return
 	}
+	p.ID = r.PathValue("id")
+	if !s.knownTopic(w, p) {
+		return
+	}
+	for _, group := range s.data.Profiles {
+		if p.Kind != "" && slices.Contains(group.Members, p.ID) {
+			write(w, 409, map[string]string{"error": "Remove this child from " + group.Name + " before changing the profile type."})
+			return
+		}
+	}
 	for i, old := range s.data.Profiles {
-		if old.ID == r.PathValue("id") {
+		if old.ID == p.ID {
 			p.ID = old.ID
 			s.data.Profiles[i] = p
 			if err := s.persist(); err != nil {
@@ -193,6 +220,24 @@ func (s *Server) exportProfiles(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) knownTopic(w http.ResponseWriter, p ChildProfile) bool {
+	return s.knownMembers(w, p) && s.knownEndingTopic(w, p)
+}
+
+// Members of a watch-together profile must be different family profiles.
+func (s *Server) knownMembers(w http.ResponseWriter, p ChildProfile) bool {
+	seen := map[string]bool{}
+	for _, id := range p.Members {
+		member, ok := s.profile(id)
+		if !ok || seen[id] || member.Kind != "" || (p.ID != "" && id == p.ID) {
+			write(w, 400, map[string]string{"error": "A watch-together profile can only include different family profiles."})
+			return false
+		}
+		seen[id] = true
+	}
+	return true
+}
+
+func (s *Server) knownEndingTopic(w http.ResponseWriter, p ChildProfile) bool {
 	if p.EndingTopic == "" || slices.ContainsFunc(s.factSubjects(), func(t string) bool { return strings.EqualFold(t, p.EndingTopic) }) {
 		return true
 	}

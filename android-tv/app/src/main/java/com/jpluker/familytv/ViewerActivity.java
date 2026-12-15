@@ -56,6 +56,11 @@ public final class ViewerActivity extends Activity {
         heading.setTypeface(getResources().getFont(R.font.jua));
         heading.setPadding(0, 0, 0, margin / 2);
         form.addView(heading);
+        TextView intro = new TextView(this);
+        intro.setText("First FamilyTV finds your home server. Then choose what this device is for.");
+        intro.setTextSize(18);
+        intro.setPadding(0, 0, 0, margin / 2);
+        form.addView(intro);
         int generation = ++pairingGeneration;
         stopDiscovery();
         TextView found = new TextView(this);
@@ -84,17 +89,7 @@ public final class ViewerActivity extends Activity {
         });
         discovery.start(getString(R.string.local_test_origin));
         found.postDelayed(()->{if(generation==pairingGeneration && choices.getChildCount()==0)found.setText("No server found. Use Advanced server address.");},4500);
-        Button parent=new Button(this);
-        parent.setText("Parent mode");
-        form.addView(parent);
-        parent.setOnClickListener(v->{
-            String target=origin(address.getText().toString().trim(),getString(R.string.local_test_origin));
-            if(target==null){manual.setVisibility(View.VISIBLE);address.setError("Choose or enter your FamilyTV server.");address.requestFocus();return;}
-            server=target;
-            getPreferences(MODE_PRIVATE).edit().putString("server",server).putBoolean("parentMode",true).apply();
-            showParentHome();
-            launchParentDashboard();
-        });
+        form.addView(section("A child's screen", "On the parent dashboard, choose Get pairing code, then type the code here.", margin));
         EditText code = field(form, "Pairing code from the parent dashboard", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
         Button join = new Button(this);
         join.setText("Open viewer");
@@ -109,17 +104,24 @@ public final class ViewerActivity extends Activity {
             openViewer(key);
         });
         if (tv) addPhonePairing(form, address, margin);
+        form.addView(section("A parent's device", "Manage profiles, videos and screens here. You sign in with your parent password.", margin));
+        Button parent=new Button(this);
+        parent.setText("Parent mode");
+        addPairingButton(form, parent, margin / 3);
+        parent.setOnClickListener(v->{
+            String target=origin(address.getText().toString().trim(),getString(R.string.local_test_origin));
+            if(target==null){manual.setVisibility(View.VISIBLE);address.setError("Choose or enter your FamilyTV server.");address.requestFocus();return;}
+            server=target;
+            getPreferences(MODE_PRIVATE).edit().putString("server",server).putBoolean("parentMode",true).apply();
+            showParentHome();
+            launchParentDashboard();
+        });
         setContentView(scroll);
         if (tv) code.requestFocus();
     }
 
     private void launchParentDashboard() {
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(server+"/?parent-mode=1")));
-        } catch(android.content.ActivityNotFoundException e) {
-            new AlertDialog.Builder(this).setMessage("Open "+server+"/?parent-mode=1 in your parent browser.")
-                    .setPositiveButton("OK",null).show();
-        }
+        startActivity(new Intent(this, ParentActivity.class).putExtra(ParentActivity.EXTRA_SERVER, server));
     }
     private void showParentHome() {
         pairingGeneration++;
@@ -154,6 +156,21 @@ public final class ViewerActivity extends Activity {
             if (origin == null) { address.setError("Check your FamilyTV server address."); address.requestFocus(); return; }
             showPhonePairing(origin);
         });
+    }
+    private LinearLayout section(String title, String help, int margin) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(0, margin, 0, margin / 4);
+        TextView name = new TextView(this);
+        name.setText(title);
+        name.setTextSize(24);
+        name.setTypeface(getResources().getFont(R.font.jua));
+        box.addView(name);
+        TextView text = new TextView(this);
+        text.setText(help);
+        text.setTextSize(16);
+        box.addView(text);
+        return box;
     }
     private void addPairingButton(LinearLayout form, Button button, int spacing) {
         LinearLayout.LayoutParams layout = new LinearLayout.LayoutParams(

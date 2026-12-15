@@ -39,7 +39,7 @@ export default function DevicePairing({challenge,onPaired,profileRevision}:{
       if(method==='PUT'){onPaired();setNotice('TV authorized. Choose Open paired viewer on the TV.')}
     }catch(e){setNotice(errorMessage(e))}finally{setBusy(false)}
   }
-  return <section aria-label="Household devices"><h2>Household devices</h2>
+  return <section id="household-devices" aria-label="Household devices"><h2>Household devices</h2>
     <p>Link phones, tablets and TVs to your account. Assign a viewing profile when the screen is ready to use.</p>
     <label>New screen name (optional)<input value={name} maxLength={60} placeholder="Living room TV" onChange={e=>setName(e.target.value)}/></label>
     <label className="toggle"><input type="checkbox" checked={allowStart} onChange={e=>setAllowStart(e.target.checked)}/> Allow the new device to start a one-video session with the parent PIN</label>

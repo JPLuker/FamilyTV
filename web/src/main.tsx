@@ -7,12 +7,13 @@ import Profiles from './Profiles'
 import MediaLibrary from './MediaLibrary'
 import FactLibrary from './FactLibrary'
 import Lessons from './Lessons'
+import GettingStarted from './GettingStarted'
 import {ApiError,errorMessage,request} from './api'
 import './style.css'
 import './childViewer.css'
 
 type Phase='loading'|'setup'|'login'|'dashboard'
-function ParentPin({onExpired}:{onExpired:()=>void}){
+function ParentPin({onExpired,onSaved}:{onExpired:()=>void;onSaved:()=>void}){
   const [pin,setPin]=useState('')
   const [busy,setBusy]=useState(false)
   const [message,setMessage]=useState('')
@@ -22,14 +23,15 @@ function ParentPin({onExpired}:{onExpired:()=>void}){
     try{
       await request('admin/pin','PUT',{pin})
       setMessage(pin?'Parent PIN saved.':'Parent PIN removed.')
+      onSaved()
       setPin('')
     }catch(error){
       if(error instanceof ApiError && error.status===401)onExpired()
       else setMessage(errorMessage(error))
     }finally{setBusy(false)}
   }
-  return <details><summary>Parent sign-in settings</summary><form onSubmit={save}>
-    <p>Require a PIN along with the parent password. Saving signs out other parent browsers.</p>
+  return <details id="parent-pin-settings"><summary>Parent sign-in settings</summary><form onSubmit={save}>
+    <p>The PIN starts videos on a TV and is asked for along with your password when you sign in here. Saving signs out other parent browsers.</p>
     <label>New parent PIN (6–12 digits)<input type="password" inputMode="numeric" autoComplete="off" maxLength={12} pattern="[0-9]{6,12}" value={pin} onChange={e=>setPin(e.target.value)}/></label>
     <button disabled={busy}>{pin?'Save parent PIN':'Remove parent PIN'}</button>
     {message&&<p role="status">{message}</p>}
@@ -53,8 +55,9 @@ function App() {
   const [profileRevision,setProfileRevision]=useState(0)
   const [factRevision,setFactRevision]=useState(0)
   const [mediaRevision,setMediaRevision]=useState(0)
+  const [setupRevision,setSetupRevision]=useState(0)
   const mediaChanged=useCallback(()=>setMediaRevision(n=>n+1),[])
-  const [hasProfiles,setHasProfiles]=useState<boolean>()
+  const [,setHasProfiles]=useState<boolean>()
   const [hasApproval,setHasApproval]=useState<boolean>()
   const [password,setPassword]=useState('')
   const [error,setError]=useState('')
@@ -82,9 +85,13 @@ function App() {
     setBusy(true)
     setError('')
     try {
-      await request(phase==='setup'?'setup':'login','POST',{password,pin})
+      if(phase==='setup'){
+        await request('setup','POST',{password,pin})
+        setPhase('login')
+      }
+      await request('login','POST',{password,pin})
       setPassword('');setPin('')
-      setPhase(phase==='setup'?'login':'dashboard')
+      setPhase('dashboard')
     } catch(error){setError(errorMessage(error))} finally {setBusy(false)}
   }
   async function logout(){
@@ -98,26 +105,19 @@ function App() {
       {error && <button onClick={()=>{setError('');setAttempt(n=>n+1)}}>Retry connection</button>}
     </> : phase==='dashboard' ? <section aria-labelledby="welcome">
       <div className="welcome-card"><h1 id="welcome">Dashboard</h1><ToyTV/></div>
-      {hasProfiles!==undefined && hasApproval!==undefined && (!hasProfiles || !hasApproval) && <nav aria-label="Household setup">
-        <h2>Set up family viewing</h2>
-        {hasProfiles ? <p><a href="#scan-library">Scan your media folder</a>, then use the approval queue to approve videos together.</p> : <p><a href="#child-name">Create your first child profile</a> and choose how they browse.</p>}
-        <p>Link screens under Household devices. Use Session when you’re ready to start viewing.</p>
-        <details><summary>Choosing what works for your family</summary>
-          <p>Think about what your child enjoys, what they watch, and what helps them settle afterward. Decide what you want to leave time for and talk together about what you watched.</p>
-          <a href="https://www.aap.org/en/patient-care/media-and-children/center-of-excellence-on-social-media-and-youth-mental-health/5-cs-quick-guide/">American Academy of Pediatrics guide to the 5 Cs</a>
-        </details>
-      </nav>}
-      <DevicePairing challenge={incomingTV} onPaired={()=>setIncomingTV(undefined)} profileRevision={profileRevision}/> 
+      <GettingStarted revision={profileRevision+mediaRevision+setupRevision+(hasApproval?1:0)}/>
+      <DevicePairing challenge={incomingTV} onPaired={()=>{setIncomingTV(undefined);setSetupRevision(n=>n+1)}} profileRevision={profileRevision}/> 
       <Profiles onExpired={onExpired} onProfiles={setHasProfiles} onChanged={()=>setProfileRevision(n=>n+1)} factRevision={factRevision}/>
       <MediaLibrary profileRevision={profileRevision} onApproval={setHasApproval} onMedia={mediaChanged}/>
       <FactLibrary onExpired={onExpired} onChanged={()=>setFactRevision(n=>n+1)}/>
       <Lessons onExpired={onExpired} revision={profileRevision+factRevision+mediaRevision}/>
-      <ParentPin onExpired={onExpired}/>
+      <ParentPin onExpired={onExpired} onSaved={()=>setSetupRevision(n=>n+1)}/>
       {error&&<p role="alert">{error}</p>}
       <p><button onClick={logout}>Sign out</button></p>
     </section> : <section aria-labelledby="heading">
       <div className="welcome-card"><h1 id="heading">{phase==='setup'?'Create parent account':'Parent sign in'}</h1><ToyTV/></div>
-      <p>{phase==='setup'?'Choose a parent password of at least 12 characters.':'Enter your parent password.'}</p>
+      {phase==='setup'?<><p>Welcome to FamilyTV. Only parents use this dashboard, on a phone, tablet or computer.</p>
+        <p>Choose a password of at least 12 characters. A PIN is optional now; you’ll need one later to start videos on a TV.</p></>:<p>Enter your parent password.</p>}
       <form onSubmit={submit}>
         <label htmlFor="password">Password</label>
         <input id="password" type="password" autoComplete={phase==='setup'?'new-password':'current-password'} minLength={12} maxLength={256} required value={password} onChange={e=>setPassword(e.target.value)}/>

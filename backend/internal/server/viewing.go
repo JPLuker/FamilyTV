@@ -54,9 +54,22 @@ func readInput(w http.ResponseWriter, r *http.Request, value any) bool {
 	}
 	return true
 }
+
+// profile returns a profile by id. A watch-together profile comes back with
+// its members filled in, because its videos depend on their approvals.
 func (s *Server) profile(id string) (ChildProfile, bool) {
 	for _, p := range s.data.Profiles {
 		if p.ID == id {
+			if p.Kind == "together" {
+				p.members = nil
+				for _, member := range p.Members {
+					for _, q := range s.data.Profiles {
+						if q.ID == member && q.Kind == "" {
+							p.members = append(p.members, q)
+						}
+					}
+				}
+			}
 			return p, true
 		}
 	}
