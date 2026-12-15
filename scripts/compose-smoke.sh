@@ -6,6 +6,11 @@ render() { env -u FAMILYTV_BIND_ADDRESS -u FAMILYTV_PORT "$@" docker compose -f 
 test "$(render)" = '{"host_ip":"127.0.0.1","published":"8080"}'
 test "$(render FAMILYTV_BIND_ADDRESS=0.0.0.0 FAMILYTV_PORT=8095)" = '{"host_ip":"0.0.0.0","published":"8095"}'
 
+# The Snap override (issue #3) must keep no-new-privileges and change nothing else.
+test "$(docker compose -f compose.yaml config --format json | jq -c '.services.api.security_opt')" = '["no-new-privileges:true"]'
+test "$(docker compose -f compose.yaml -f compose.snap.yaml config --format json | jq -c '.services.api.security_opt | sort')" = '["apparmor=unconfined","no-new-privileges:true"]'
+test "$(docker compose -f compose.yaml -f compose.snap.yaml config --format json | jq -c '.services.db.security_opt')" = 'null'
+
 # A separate project keeps the test away from household data.
 tmp=$(mktemp -d)
 project="familytv-smoke-${tmp##*.}"

@@ -2,6 +2,10 @@
 
 Versions follow `web/package.json`. History before 0.35.0 is in HANDOFF.md.
 
+## [0.37.1] — 2026-12-15
+### Added
+- `compose.snap.yaml` and `docs/SNAP_DOCKER.md` for Docker installed as a Snap on Ubuntu (issue #3). The default Compose file is unchanged and keeps `no-new-privileges`.
+
 ## [0.37.0] — 2026-12-15
 ### Added
 - Watch together profiles: pick two to six children. By default they see only videos approved for every one of them; a parent can switch a group to videos approved for any of them. Groups use the children's own approvals and their own time limits and blocks.

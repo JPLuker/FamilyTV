@@ -14,6 +14,10 @@ Open http://127.0.0.1:8080 for first-run parent setup.
 
 Copy `.env.example` to `.env` next to `compose.yaml` and set `FAMILYTV_BIND_ADDRESS` and `FAMILYTV_PORT`. The defaults keep the dashboard on `127.0.0.1:8080`. For phones and TVs on your Wi-Fi, use the server's LAN address, for example `FAMILYTV_BIND_ADDRESS=192.168.86.163` and `FAMILYTV_PORT=8095`. Then run `docker compose up -d`. Check the result with `docker compose port api 8080`. If an older `compose.override.yaml` sets `ports`, remove that block so `.env` takes effect. For development, run `cd backend && go run ./cmd/server` and `cd web && npm install && npm run dev`.
 
+### Docker installed as a Snap
+
+If the API container won't start on Ubuntu with an AppArmor or "operation not permitted" error, you're probably using Snap Docker. See [Docker installed as a Snap](docs/SNAP_DOCKER.md).
+
 The parent dashboard and API share an origin in the Docker build. Compose stores household data in PostgreSQL 17 on a private volume. The API connects through a local Unix socket. First startup imports the previous JSON file if present. Standalone Go development still supports a JSON file. See [backup and recovery](docs/BACKUPS.md).
 
 ## Network connections

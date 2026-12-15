@@ -1,0 +1,7 @@
+# Only for Docker installed as a Snap on Ubuntu. See docs/SNAP_DOCKER.md.
+# Keeps no-new-privileges and the Snap's own AppArmor confinement, and stops
+# Docker from switching the API container to a second AppArmor profile, which
+# no-new-privileges blocks under the Snap.
+services:
+  api:
+    security_opt: ["apparmor=unconfined"]
