@@ -46,16 +46,15 @@ FamilyTV reads this folder through a read-only mount. Importing creates a catalo
 
 ### If another app uses port 8080
 
-The default address is `127.0.0.1:8080`. If qBittorrent or another service already uses that port, choose a free one. With Compose 2.24.4 or newer, create or edit `compose.override.yaml` beside `compose.yaml` and set the API port:
+The default address is `127.0.0.1:8080`. If qBittorrent or another service already uses that port, choose a free one and add it to the same `.env` file:
 
-```yaml
-services:
-  api:
-    ports: !override
-      - "127.0.0.1:18080:8080"
+```dotenv
+FAMILYTV_PORT=18080
 ```
 
-Use your chosen host port in the dashboard URL, SSH tunnel and reverse proxy below. The examples use the default port.
+To let phones and TVs on your Wi-Fi reach the dashboard directly, also set the server's LAN address, for example `FAMILYTV_BIND_ADDRESS=192.168.86.163`. Check the result with `docker compose port api 8080`. If an older `compose.override.yaml` sets `ports`, remove that block so `.env` takes effect.
+
+Use your chosen port in the dashboard URL, SSH tunnel and reverse proxy below. The examples use the default port.
 
 ### Start FamilyTV
 
@@ -67,6 +66,8 @@ curl -fsS http://127.0.0.1:8080/api/health
 
 The health response should include `"status":"ok"`. Compose runs the FamilyTV web app and API together, plus a PostgreSQL container for household data.
 
+On Ubuntu with Docker installed as a Snap, the API container can fail to start with an AppArmor or "operation not permitted" error. See [Docker installed as a Snap](https://github.com/JPLuker/FamilyTV/blob/main/docs/SNAP_DOCKER.md).
+
 ## Approve a video
 
 On the server, open `http://127.0.0.1:8080`. If the server has no desktop, run the following on your laptop. Replace `user@server` with your SSH login, keep the connection open, then visit `http://127.0.0.1:18081` on the laptop.
@@ -75,9 +76,9 @@ On the server, open `http://127.0.0.1:8080`. If the server has no desktop, run t
 ssh -L 18081:127.0.0.1:8080 user@server
 ```
 
-1. Create the parent account and sign in. Create a child profile.
+1. Create the parent account. Add a 6 to 12 digit parent PIN now if you can; you'll need it to start videos on a TV. FamilyTV signs you in and shows **Set up family viewing**, a list of five steps that ticks off as you go. Create a child profile.
 2. Under **Media library**, choose **Scan now**. The server imports the whole mounted folder and its subfolders, skips duplicates and checks hourly for additions.
-3. For a reviewed batch, open **Approval queue and library coverage**, choose the child, select matching videos and choose **Approve selected**. For an individual file, choose **Preview** to check it. Open **Review**, check the child under **Approved for**, then choose **Save review**. If the profile requires captions or described audio, verify those settings in the review too.
+3. For a reviewed batch, open **Approval queue and library coverage**, choose the child, select matching videos and choose **Approve**. For an individual file, choose **Preview** to check it. Open **Review**, check the child under **Approved for**, then choose **Save review**. If the profile requires captions or described audio, verify those settings in the review too.
 
 You can now test in a browser. Under **Household devices**, choose **Get pairing code**. Paste the one-time viewer link into a separate browser profile or private window on the same computer. Opening it in your parent browser signs that browser out. The paired screen waits until you start a viewing session.
 
@@ -100,7 +101,7 @@ For a LukerPlus debug test, connect to the same trusted Wi-Fi and enter `http://
 1. Install the APK from the Android device test issue. Download the ZIP, extract it and sideload the APK onto your Android device. On phones and tablets open FamilyTV from the app drawer and enter the server address and the six-character code from the parent dashboard. [APK and device checklist](https://github.com/JPLuker/FamilyTV/issues/1).
 2. On the TV, enter your FamilyTV HTTPS address. Choose **Pair using a phone** and scan the QR code with your phone.
 3. On the phone, open **Household devices**. Match the eight characters shown on the TV, then confirm the screen. Choose **Open paired viewer** on the TV.
-4. To pair with the remote instead, choose **Household devices → Get pairing code** on your phone and enter the six-character code on the TV. The code expires after ten minutes. Once paired, assign a child with the screen’s **Viewing profile** menu, then use **Session** to control viewing. The device stays linked across sessions. Choose **Disconnect all devices** to revoke the household’s device credentials.
+4. To pair with the remote instead, choose **Household devices → Get pairing code** on your phone and enter the six-character code on the TV. The code expires after ten minutes. Once paired, give the screen a name such as "Den TV" and choose who it shows with its **Viewing profile** menu, then use **Session** to control viewing. The device stays linked across sessions. Choose **Disconnect all devices** to revoke the household’s device credentials.
 
 ## Test a session
 
@@ -121,6 +122,8 @@ For the cutoff test, start a fresh session and choose **Finish by a clock time**
 | You can preview an episode but the child can't see it | Check **Approved for**, the profile's accessibility requirements and how much session time is left. |
 | The dashboard works on the server but the TV can't connect | Open the same HTTPS address on your phone over Wi-Fi. Check household DNS, the certificate and the proxy's upstream port. |
 | The pairing code expired | Open **Household devices** and get a fresh code. |
+| The API container won't start on Ubuntu with an AppArmor error | You're probably using Snap Docker. Follow [Docker installed as a Snap](https://github.com/JPLuker/FamilyTV/blob/main/docs/SNAP_DOCKER.md). |
+| A TV says the PIN is wrong after several tries | Wait five minutes. Five wrong PINs pause starts on every screen. |
 
 PostgreSQL stores your child profiles, approvals and session settings. Keep a separate backup of the video files. [Back up or restore the household database](https://github.com/JPLuker/FamilyTV/blob/main/docs/BACKUPS.md).
 
@@ -140,6 +143,8 @@ These screens show a test profile with 12 approved sample clips. Download an ind
 
 The app searches for FamilyTV at setup. The debug build checks the configured LukerPlus address automatically. Other installations can advertise their HTTPS origin using DNS-SD: on the LAN host with Avahi running, copy `deploy/familytv.service` to `/etc/avahi/services/` after editing the port and origin to match the address trusted by your devices. Manual entry is under **Advanced server address**.
 
-Choose **Parent mode** to open the authenticated dashboard in the device browser. Set the parent PIN under **Parent sign-in settings**. Before generating a device code or authorizing a TV, optionally allow that screen to start a one-video session. Assign a viewing profile after linking. Each viewer-initiated start requires the parent PIN and respects the assigned profile's viewing windows and allowances. In parent mode the dashboard can start sessions for other profiles and their assigned devices.
+The first screen offers two choices. **A child's screen** pairs the device with a code from the dashboard. **A parent's device** opens **Parent mode**: the full dashboard inside the app, including importing and exporting files. Leaving parent mode signs you out.
+
+Set the parent PIN under **Parent sign-in settings**. Before generating a device code or authorizing a TV, you can allow that screen to start a one-video session. When the session ends, the screen asks **Who is watching** and for the parent PIN. You can pick any child or watch-together group, and the screen then shows that choice. Each start respects the chosen profile's viewing windows and allowances. Five wrong PINs pause starts on every screen for five minutes.
 
 Tap a tile or press OK to play. The tile’s menu holds Save for later. The player returns to choices when the video finishes. During import and scan, FamilyTV fills category and subject from available local sidecar categories, genres and recognized topic metadata. Review still controls approval.

@@ -2,6 +2,14 @@
 
 Versions follow `web/package.json`. History before 0.35.0 is in HANDOFF.md.
 
+## [0.37.2] — 2026-12-15
+### Added
+- "Using FamilyTV" guide on GitHub Pages: profiles, approvals, sessions, screens, fun facts, Classroom Mode, accessibility, backups and updates, and copy-and-paste AI prompts.
+- `docs/VALIDATION.md`: what was checked automatically for M8 and what still needs a person.
+### Changed
+- The setup guide covers `.env` ports, the setup list, naming screens, choosing who is watching on a TV, parent mode inside the Android app and Snap Docker.
+- `SECURITY.md` covers starting sessions at a screen, watch-together groups and Android parent mode.
+
 ## [0.37.1] — 2026-12-15
 ### Added
 - `compose.snap.yaml` and `docs/SNAP_DOCKER.md` for Docker installed as a Snap on Ubuntu (issue #3). The default Compose file is unchanged and keeps `no-new-privileges`.

@@ -1,24 +1,27 @@
-# FamilyTV handoff — 2026-11-28
+# FamilyTV handoff — 2026-12-15
 
 ## Start here
 
-**Current priority: the parent web dashboard.** After installation, a parent should be able to choose media folders, scan, review videos and manage screens from the browser. Keep the next iteration focused on the LukerPlus walkthrough below. Native onboarding and GitHub Pages screenshots are queued in [#9](https://github.com/JPLuker/FamilyTV/issues/9).
+**Status:** web and server 0.37.2, Android 0.37.0 (version code 37). Feature work for v1.0 is in: Classroom Mode and the fun-fact library (M7A), watch-together profiles, starting any child on any screen, in-app parent mode on Android, and a dashboard setup list. M8 automated validation is recorded in `docs/VALIDATION.md`. The user guides are in `docs/guide/` (setup and everyday use, including the AI prompts section). What remains needs Joseph on real hardware. Do not tag a release candidate until Joseph signs off.
 
-**Verified baseline.** Web 0.34.0 and Android 0.33.0 (version code 33) are on [commit 460c6e2](https://github.com/JPLuker/FamilyTV/commit/460c6e275b94a9a711a96d3e1c31f6d2434e784e). All four CI jobs passed. The browser suite exercised folder selection, review dismissal and focus return, and screen naming. The Docker/PostgreSQL smoke test recreated the containers and confirmed that the selected folder persisted, a new nested video appeared unapproved, and a new file outside the selection stayed out of the catalog. Android unit tests, debug assembly and lint passed. [CI run](https://github.com/JPLuker/FamilyTV/actions/runs/46003343797) · [Debug APK archive](https://github.com/JPLuker/FamilyTV/actions/runs/46003343797/artifacts/15198408940)
+**Verified here:** Go tests with PostgreSQL and `go vet`, Playwright with axe (6 of 6), `scripts/compose-smoke.sh` against a local image build, and a LukerPlus-like Compose run on port 8095. Android only builds and tests in CI because this sandbox has no Android SDK. See `CHANGELOG.md` for each version.
 
-### Next test on LukerPlus
+### Joseph's test on LukerPlus, phone and TV
 
-Deployment of this baseline on LukerPlus is unconfirmed. For an older checkout, the server operator can update with `git pull --ff-only` and `docker compose up -d --build api` from the existing Compose project, retaining its port, mounts and overrides. Then open the [household dashboard](http://192.168.86.163:8095).
+The short list is in the task report and in the comment on [#1](https://github.com/JPLuker/FamilyTV/issues/1). It covers updating LukerPlus with `.env` (and the Snap override if needed), scanning, the Android first-run choices, parent mode inside the app, a watch-together group, starting a chosen child on the TV with the PIN, subject icons and a classroom lesson on the TV.
 
-1. In **Media library → Choose folder**, select a nested folder containing a new video and choose **Use this folder and scan**. Reload and confirm the selection persists. Run **Scan now** again and check that the second scan adds no duplicate. Record the selected folder and both sets of scan counts in [#2](https://github.com/JPLuker/FamilyTV/issues/2).
-2. On the phone, open **Review** for that video. Confirm the popup opens where you were working. Cancel once to check your place, then reopen and save an approval for one child. Verify the video becomes available only to that child during an eligible session.
-3. In **Household devices**, rename an already paired screen, reload, then switch its viewing profile and start a session. Confirm the same screen responds without pairing again. Record the first failing step or the successful result in [#9](https://github.com/JPLuker/FamilyTV/issues/9). Each screen currently has one assigned profile. Combined-profile sessions remain open.
+### Open issues
 
-### Other open work
+- [#1](https://github.com/JPLuker/FamilyTV/issues/1) physical phone, tablet and TV acceptance.
+- [#2](https://github.com/JPLuker/FamilyTV/issues/2) scanning the real LukerPlus library. Automated scans pass; needs the household check.
+- [#3](https://github.com/JPLuker/FamilyTV/issues/3) Snap Docker. `compose.snap.yaml` and `docs/SNAP_DOCKER.md` (0.37.1) are untested on a Snap host.
+- [#9](https://github.com/JPLuker/FamilyTV/issues/9) everything except updated GitHub Pages screenshots, which Joseph asked to do later.
 
-- [#1](https://github.com/JPLuker/FamilyTV/issues/1) tracks physical phone, tablet and TV acceptance, including installation, touch, remote focus, playback and session enforcement.
-- [#3](https://github.com/JPLuker/FamilyTV/issues/3) tracks the Ubuntu Snap Docker AppArmor denial. Preserve the default `no-new-privileges` restriction while investigating compatibility.
-- [#4](https://github.com/JPLuker/FamilyTV/issues/4) tracks configuring the host port and bind address. The checked-in Compose default is `127.0.0.1:8080`. LukerPlus uses port 8095.
+### Decisions to confirm with Joseph
+
+- A watch-together group shows only videos approved for every child unless a parent switches it to "any child".
+- Facts have no pictures yet. The roadmap's "authentic-image library" for facts is not built.
+- The Educational Arcade (M7B) is optional and not started.
 
 ## Parent dashboard, web 0.34.0
 
