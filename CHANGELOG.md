@@ -2,6 +2,10 @@
 
 Versions follow `web/package.json`. History before 0.35.0 is in HANDOFF.md.
 
+## [0.37.3] — 2026-12-15
+### Changed
+- `HANDOFF.md` lists the device checks for LukerPlus, the phone and the TV, with the current Android build.
+
 ## [0.37.2] — 2026-12-15
 ### Added
 - "Using FamilyTV" guide on GitHub Pages: profiles, approvals, sessions, screens, fun facts, Classroom Mode, accessibility, backups and updates, and copy-and-paste AI prompts.

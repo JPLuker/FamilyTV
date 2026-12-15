@@ -2,13 +2,22 @@
 
 ## Start here
 
-**Status:** web and server 0.37.2, Android 0.37.0 (version code 37). Feature work for v1.0 is in: Classroom Mode and the fun-fact library (M7A), watch-together profiles, starting any child on any screen, in-app parent mode on Android, and a dashboard setup list. M8 automated validation is recorded in `docs/VALIDATION.md`. The user guides are in `docs/guide/` (setup and everyday use, including the AI prompts section). What remains needs Joseph on real hardware. Do not tag a release candidate until Joseph signs off.
+**Status:** web and server 0.37.3, Android 0.37.0 (version code 37). Feature work for v1.0 is in: Classroom Mode and the fun-fact library (M7A), watch-together profiles, starting any child on any screen, in-app parent mode on Android, and a dashboard setup list. M8 automated validation is recorded in `docs/VALIDATION.md`. The user guides are in `docs/guide/` (setup and everyday use, including the AI prompts section). What remains needs Joseph on real hardware. Do not tag a release candidate until Joseph signs off.
 
 **Verified here:** Go tests with PostgreSQL and `go vet`, Playwright with axe (6 of 6), `scripts/compose-smoke.sh` against a local image build, and a LukerPlus-like Compose run on port 8095. Android only builds and tests in CI because this sandbox has no Android SDK. See `CHANGELOG.md` for each version.
 
 ### Joseph's test on LukerPlus, phone and TV
 
-The short list is in the task report and in the comment on [#1](https://github.com/JPLuker/FamilyTV/issues/1). It covers updating LukerPlus with `.env` (and the Snap override if needed), scanning, the Android first-run choices, parent mode inside the app, a watch-together group, starting a chosen child on the TV with the PIN, subject icons and a classroom lesson on the TV.
+Android APK: [FamilyTV-Android-debug from CI run 49590294091](https://github.com/JPLuker/FamilyTV/actions/runs/49590294091/artifacts/16904082838) (0.37.0; later commits changed no Android code).
+
+1. LukerPlus: `git pull`, put `FAMILYTV_PORT=8095` and `FAMILYTV_BIND_ADDRESS=192.168.86.163` in `.env`, remove any `ports` block from `compose.override.yaml`, run `docker compose up -d --build`. If the API won't start, run `docker compose -f compose.yaml -f compose.snap.yaml up -d --build` and note which one worked on #3.
+2. Phone browser: open the dashboard on port 8095 and sign in. Run **Scan now** twice; the second scan adds nothing and new videos stay unapproved (#2).
+3. Phone app: install the APK. The first screen shows "A child's screen" and "A parent's device". Choose **Parent mode**; the dashboard opens inside the app.
+4. In parent mode, create a **Watch together** profile with two children. Press Back to leave; you're signed out.
+5. TV: end or wait out a session. The screen shows its name. Under **Who is watching**, pick a different child, enter the PIN, and only that child's videos appear.
+6. TV: do it again with the watch-together group. Only videos approved for both children appear.
+7. TV: the round subject icons on the board are pictures for the subject, not video thumbnails.
+8. Optional: create a Classroom profile and a two-step lesson, then present it on the TV with the remote (Next, Play video, Back).
 
 ### Open issues
 
