@@ -103,17 +103,17 @@ Games are off until you turn them on. Open a profile with **Edit**, open **Games
 - **Sounds for right and wrong answers** and **Read questions aloud.**
 - **Keep score for two teams** (Classroom profiles only).
 
-The game buttons sit next to **Surprise me** on the child's screen. A round is five questions with no timer. After each answer the screen shows the right answer and the fact's source, and the child chooses **Next question**. At the end it shows the score with **Play again** and **Back to videos**; another round never starts by itself. When viewing time ends, the game closes with the session.
+The game buttons sit next to **Surprise me** on the child's screen. A game fills the screen, hosted by Telly, FamilyTV's own TV character, with big answer buttons for a remote or a finger. A round is five questions with no timer, and a row of five stars at the top fills in gold for each right answer. After each answer Telly says whether it was right, the screen shows the right answer, a **Did you know?** line with the fact and its source, and the child chooses **Next question**. At the end Telly celebrates with confetti, up to three stars and a title such as **Rising Star!**, then **Play again** and **Back to videos**; another round never starts by itself. Reduced motion turns the confetti and pop-in off. When viewing time ends, the game closes with the session.
 
 Questions come only from the fact library, for the profile's grade and, in a classroom, its subjects. The 40 starter facts have prepared questions and false versions. A fact without a prepared question becomes "Which topic is this fact about?", which needs facts from at least two subjects for an easier quiz and three for the normal one. True or false uses only false versions someone wrote; FamilyTV never changes a fact to make it false. If there isn't enough for a round, that game's button doesn't show.
 
 On a classroom screen with team scoring, the teacher picks the answer the class agrees on, then marks **Team A got it** or **Team B got it** before **Next question**.
 
-In a fact file, `quiz` looks like this. All parts are optional, but a question needs its answer and one to three wrong answers.
+In a fact file, `quiz` looks like this. All parts are optional, but a question needs its answer and one to three wrong answers. Good wrong answers sound believable, so the right one isn't obvious, and a false version reads as a plain statement rather than a "no" or "never" sentence.
 
 ```json
 {"text": "Owls can turn their heads about 270 degrees.", "subject": "Animals", "source": "Your source",
- "quiz": {"question": "How far can an owl turn its head?", "answer": "About 270 degrees", "wrong": ["About 90 degrees", "All the way around"], "false": "Owls cannot turn their heads at all."}}
+ "quiz": {"question": "How far can an owl turn its head?", "answer": "About 270 degrees", "wrong": ["About 90 degrees", "About 180 degrees"], "false": "Owls can turn their heads only about 90 degrees."}}
 ```
 
 ## Accessibility
