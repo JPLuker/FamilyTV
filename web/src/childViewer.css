@@ -154,3 +154,15 @@ main.child-world.playing {min-height:100dvh;max-width:none;margin:0;background:#
 .playback-stage .player-toolbar h1{margin:0}
 .playback-stage .player-toolbar button{background:transparent;color:white;border:0;box-shadow:none;font:1.5rem system-ui;min-width:48px;min-height:48px}
 .playback-stage video{height:calc(100dvh - 4.5rem)}
+.classroom-start{margin-bottom:1rem}.classroom-start h1{font-size:clamp(1.8em,4vw,2.6em)}
+.classroom-start [data-choice]{background:var(--accent);color:var(--ink)}
+.presenter{display:grid;gap:1rem;align-content:start}
+.presenter .step-count{margin:0;font-weight:650}
+.fact-card{margin:0;border:var(--edge);border-radius:1.5rem;background:var(--sky);padding:clamp(1.25rem,5vw,3.5rem);box-shadow:0 4px var(--ink)}
+.fact-card blockquote{margin:0;font-family:Jua,ui-rounded,system-ui,sans-serif;font-size:clamp(1.6em,4.5vw,3.2em);line-height:1.15}
+.fact-card figcaption{margin-top:1rem;font-size:1.05em}
+.lesson-video{display:grid;gap:.5rem;justify-items:start}
+.lesson-video img{max-width:min(100%,36rem);height:auto;aspect-ratio:16/9;object-fit:contain;border:var(--edge);border-radius:1rem}
+.lesson-video h2,.lesson-video p{margin:0}
+.presenter-controls{display:flex;gap:.6rem;flex-wrap:wrap}
+.viewer.contrast .fact-card{background:#111}

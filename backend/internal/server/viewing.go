@@ -359,8 +359,12 @@ func (s *Server) watchCatalog(w http.ResponseWriter, r *http.Request) {
 		term = ""
 	}
 	now := time.Now()
+	subjects := []string{}
+	if p.Kind == "classroom" {
+		subjects = splitList(p.Subjects)
+	}
 	for _, m := range s.data.Media {
-		if !available(m, p) {
+		if !available(m, p) || len(subjects) > 0 && !slices.Contains(subjects, strings.ToLower(strings.TrimSpace(m.Review.Subject))) {
 			continue
 		}
 		item := watchItem(m)
@@ -390,11 +394,19 @@ func (s *Server) watchCatalog(w http.ResponseWriter, r *http.Request) {
 			shelf = append(shelf, ShelfEntry{item, mark, true})
 		}
 	}
+	endingFacts, facts, lessons := []Fact{}, []Fact{}, []childLesson{}
+	if !p.QuietEnding {
+		endingFacts = sampleFacts(s.childFacts(p, p.EndingTopic, nil), maxEndingFacts)
+	}
+	if p.Kind == "classroom" {
+		facts = sampleFacts(s.childFacts(p, "", subjects), maxChildFacts)
+		lessons = s.childLessons(p)
+	}
 	resume := float64(0)
 	if p.ResumeVideos {
 		resume = marks[v.Current].Position
 	}
-	write(w, 200, map[string]any{"rotation": v.Rotation, "items": items, "list": list, "shelf": shelf, "resume": resume, "page": 0, "pages": 1, "discovery": p.Discovery, "current": current, "deadline": v.cutoff(), "server_time": now.UnixMilli(), "captions": p.Captions, "avatar": p.Avatar, "navigation": p.Navigation, "reduced_motion": p.ReducedMotion, "large_text": p.LargeText, "high_contrast": p.HighContrast, "ending_topic": p.EndingTopic, "quiet_ending": p.QuietEnding, "ending_music": p.EndingMusic && !p.QuietEnding})
+	write(w, 200, map[string]any{"rotation": v.Rotation, "items": items, "list": list, "shelf": shelf, "resume": resume, "page": 0, "pages": 1, "discovery": p.Discovery, "current": current, "deadline": v.cutoff(), "server_time": now.UnixMilli(), "captions": p.Captions, "avatar": p.Avatar, "navigation": p.Navigation, "reduced_motion": p.ReducedMotion, "large_text": p.LargeText, "high_contrast": p.HighContrast, "ending_topic": p.EndingTopic, "quiet_ending": p.QuietEnding, "ending_music": p.EndingMusic && !p.QuietEnding, "kind": p.Kind, "ending_facts": endingFacts, "facts": facts, "lessons": lessons})
 }
 func (s *Server) watchAction(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()

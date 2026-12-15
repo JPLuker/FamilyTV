@@ -22,7 +22,7 @@ function catalogGroups(media:Media[]){
   }
   return [...groups].sort(([a],[b])=>a.localeCompare(b,undefined,{numeric:true}))
 }
-export default function MediaLibrary({onApproval,profileRevision}:{profileRevision:number;onApproval:(approved:boolean)=>void}){
+export default function MediaLibrary({onApproval,profileRevision,onMedia}:{profileRevision:number;onApproval:(approved:boolean)=>void;onMedia?:()=>void}){
   const [media,setMedia]=useState<Media[]>([])
   const [loaded,setLoaded]=useState(false)
   const [selected,setSelected]=useState<Media>()
@@ -42,6 +42,7 @@ export default function MediaLibrary({onApproval,profileRevision}:{profileRevisi
     return ()=>{active=false}
   },[reload,profileRevision])
   useEffect(()=>{if(loaded)onApproval(media.some(m=>Boolean(m.review.profiles?.length)))},[loaded,media,onApproval])
+  useEffect(()=>{if(loaded)onMedia?.()},[loaded,media,onMedia])
   async function add(e:React.FormEvent){
     e.preventDefault();setBusy(true);setError('')
     try{

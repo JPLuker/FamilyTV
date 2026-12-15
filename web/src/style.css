@@ -68,3 +68,6 @@ li{overflow-wrap:anywhere}video{width:100%;height:auto}
 .review-dialog h3{margin-top:0}
 body:has(.review-dialog[open]){overflow:hidden}
 .review-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}.review-heading h3{margin:.4rem 0}
+.fact-list{list-style:none;padding:0;display:grid;gap:.6rem}
+.fact-list li{border:1px solid var(--ink);border-radius:.75rem;padding:.6rem .8rem}
+.fact-list p{margin:0 0 .25rem}.hidden-fact{opacity:.65}

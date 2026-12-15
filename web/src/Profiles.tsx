@@ -3,11 +3,14 @@ import DiscoverySettings,{discoveryDefaults,type Discovery} from './DiscoverySet
 import SessionControls from './SessionControls'
 import {ApiError, errorMessage, request} from './api'
 
-import {factTopics} from "./endingFacts"
+import {grades} from './FactLibrary'
 import ProfileTime,{type Policy} from './ProfileTime'
 import {avatars} from './avatars'
 
 type Settings = {
+ kind?:string
+ grade?:string
+ subjects?:string
  ending_topic?:string
  viewing_policy?:Policy
  resume_videos?:boolean
@@ -30,7 +33,13 @@ const defaults: Settings = {quiet_ending:false,discovery:discoveryDefaults,name:
 const navigationModes: Record<string,string> = {visual:'Pictures', 'visual-text':'Pictures and text', text:'Text'}
 const toggles = [['resume_videos','Resume a video from its saved position'], ['captions','Captions'], ['audio_description','Audio description'], ['reduced_motion','Reduced motion'], ['large_text','Larger text'], ['high_contrast','High contrast'], ['ending_music','Session-ending music'], ['quiet_ending','Quiet ending (message only)']] as const
 
-export default function Profiles({onExpired,onProfiles,onChanged}: {onExpired: () => void;onProfiles:(present:boolean)=>void;onChanged:()=>void}) {
+export default function Profiles({onExpired,onProfiles,onChanged,factRevision}: {onExpired: () => void;onProfiles:(present:boolean)=>void;onChanged:()=>void;factRevision:number}) {
+  const [topics,setTopics] = useState<string[]>([])
+  useEffect(()=>{
+    let active=true
+    request<{subjects:string[]}>('facts').then(result=>{if(active)setTopics(result.subjects)}).catch(()=>{/* The topic list falls back to Any topic. */})
+    return ()=>{active=false}
+  },[factRevision])
   const [profiles,setProfiles] = useState<Profile[]>([])
   const [loading,setLoading] = useState(true)
   const [error,setError] = useState('')
@@ -103,7 +112,7 @@ export default function Profiles({onExpired,onProfiles,onChanged}: {onExpired: (
     {error && <p role="alert">{error} <button onClick={() => setReload(n => n+1)}>Reload profiles</button></p>}
     {!error && !loading && !profiles.length && <p>Add a profile to choose a child’s viewing preferences.</p>}
     <ul>{profiles.map(p => <li key={p.id}>
-      <strong><span aria-hidden="true">{avatars[p.avatar||'']}</span> {p.name}</strong> · {[navigationModes[p.navigation],...toggles.filter(([key])=>p[key]).map(([,label])=>label)].filter(Boolean).join(' · ')}
+      <strong><span aria-hidden="true">{avatars[p.avatar||'']}</span> {p.name}</strong> · {[p.kind==='classroom'?'Classroom':'',p.grade?(p.grade==='K'?'Kindergarten':'Grade '+p.grade):'',navigationModes[p.navigation],...toggles.filter(([key])=>p[key]).map(([,label])=>label)].filter(Boolean).join(' · ')}
       <div className="actions">
         <button disabled={busy} aria-label={'Viewing session for '+p.name} onClick={()=>setSessionProfile(p)}>Session</button>
         <button disabled={busy} onClick={() => edit(p)} aria-label={'Edit '+p.name}>Edit</button>
@@ -115,6 +124,13 @@ export default function Profiles({onExpired,onProfiles,onChanged}: {onExpired: (
       <h3>{editing ? 'Edit profile' : 'New profile'}</h3>
       <label htmlFor="child-name">Profile name</label>
       <input ref={nameInput} id="child-name" value={settings.name} maxLength={50} required onChange={e => setSettings({...settings,name:e.target.value})}/>
+      <label>Profile type<select value={settings.kind||''} onChange={e=>setSettings({...settings,kind:e.target.value})}>
+        <option value="">Family</option><option value="classroom">Classroom</option>
+      </select></label>
+      <label>Grade<select value={settings.grade||''} onChange={e=>setSettings({...settings,grade:e.target.value})}>
+        <option value="">Any grade</option>{grades.map(g=><option key={g} value={g}>{g==='K'?'Kindergarten':'Grade '+g}</option>)}
+      </select></label>
+      {settings.kind==='classroom'&&<label>Classroom subjects (one per line; leave empty for all)<textarea rows={3} maxLength={512} value={settings.subjects||''} onChange={e=>setSettings({...settings,subjects:e.target.value})}/></label>}
       <label>Profile avatar<select value={settings.avatar||''} onChange={e=>setSettings({...settings,avatar:e.target.value})}>
         <option value="">None</option>{Object.entries(avatars).map(([name,symbol])=><option value={name} key={name}>{symbol} {name}</option>)}
       </select></label>
@@ -127,7 +143,7 @@ export default function Profiles({onExpired,onProfiles,onChanged}: {onExpired: (
         {([['blocked_series','Blocked series'],['blocked_creators','Blocked creators'],['blocked_categories','Blocked custom categories']] as const).map(([key,label])=><label key={key}>{label}<textarea rows={3} maxLength={2048} value={settings[key]||''} onChange={e=>setSettings({...settings,[key]:e.target.value})}/></label>)}
       </details>
       <ProfileTime key={editing||"new"} value={settings.viewing_policy||{}} change={viewing_policy=>setSettings({...settings,viewing_policy})}/>
-      <label>Ending fact topic<select value={settings.ending_topic||''} onChange={e=>setSettings({...settings,ending_topic:e.target.value})}><option value="">Any topic</option>{factTopics.map(topic=><option key={topic}>{topic}</option>)}</select></label>
+      <label>Ending fact topic<select value={settings.ending_topic||''} onChange={e=>setSettings({...settings,ending_topic:e.target.value})}><option value="">Any topic</option>{[...new Set([...topics,...(settings.ending_topic?[settings.ending_topic]:[])])].map(topic=><option key={topic}>{topic}</option>)}</select></label>
       <DiscoverySettings value={settings.discovery} change={discovery=>setSettings({...settings,discovery})}/>
       {toggles.map(([key,label]) => <label className="toggle" key={key}><input type="checkbox" checked={settings[key]} onChange={e=>setSettings({...settings,[key]:e.target.checked})}/> {label}</label>)}
       <button disabled={busy||loading}>{editing ? 'Save changes' : 'Add profile'}</button>

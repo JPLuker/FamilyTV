@@ -42,6 +42,9 @@ type state struct {
 	Account          *account                       `json:"account,omitempty"`
 	Sessions         map[string]int64               `json:"sessions,omitempty"`
 	Profiles         []ChildProfile                 `json:"profiles,omitempty"`
+	CustomFacts      []Fact                         `json:"custom_facts,omitempty"`
+	HiddenFacts      []string                       `json:"hidden_facts,omitempty"`
+	Lessons          []Lesson                       `json:"lessons,omitempty"`
 }
 type Server struct {
 	scanner       *LibraryScanner
@@ -355,6 +358,17 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("DELETE /api/profiles/{id}", s.deleteProfile)
 	mux.HandleFunc("PUT /api/profiles/{id}", s.updateProfile)
 	mux.HandleFunc("GET /api/profiles/export", s.exportProfiles)
+	mux.HandleFunc("GET /api/facts", s.listFacts)
+	mux.HandleFunc("POST /api/facts", s.saveFact)
+	mux.HandleFunc("GET /api/facts/export", s.exportFacts)
+	mux.HandleFunc("POST /api/facts/import", s.importFacts)
+	mux.HandleFunc("PUT /api/facts/{id}", s.saveFact)
+	mux.HandleFunc("DELETE /api/facts/{id}", s.deleteFact)
+	mux.HandleFunc("PUT /api/facts/{id}/visibility", s.factVisibility)
+	mux.HandleFunc("GET /api/lessons", s.listLessons)
+	mux.HandleFunc("POST /api/lessons", s.saveLesson)
+	mux.HandleFunc("PUT /api/lessons/{id}", s.saveLesson)
+	mux.HandleFunc("DELETE /api/lessons/{id}", s.deleteLesson)
 	mux.HandleFunc("GET /api/admin", func(w http.ResponseWriter, r *http.Request) {
 		s.mu.Lock()
 		defer s.mu.Unlock()

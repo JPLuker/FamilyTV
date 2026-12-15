@@ -5,6 +5,8 @@ import Viewer from './Viewer'
 import DevicePairing from './DevicePairing'
 import Profiles from './Profiles'
 import MediaLibrary from './MediaLibrary'
+import FactLibrary from './FactLibrary'
+import Lessons from './Lessons'
 import {ApiError,errorMessage,request} from './api'
 import './style.css'
 import './childViewer.css'
@@ -49,6 +51,9 @@ function App() {
   const [phase,setPhase]=useState<Phase>('loading')
   const [pin,setPin]=useState('')
   const [profileRevision,setProfileRevision]=useState(0)
+  const [factRevision,setFactRevision]=useState(0)
+  const [mediaRevision,setMediaRevision]=useState(0)
+  const mediaChanged=useCallback(()=>setMediaRevision(n=>n+1),[])
   const [hasProfiles,setHasProfiles]=useState<boolean>()
   const [hasApproval,setHasApproval]=useState<boolean>()
   const [password,setPassword]=useState('')
@@ -103,8 +108,10 @@ function App() {
         </details>
       </nav>}
       <DevicePairing challenge={incomingTV} onPaired={()=>setIncomingTV(undefined)} profileRevision={profileRevision}/> 
-      <Profiles onExpired={onExpired} onProfiles={setHasProfiles} onChanged={()=>setProfileRevision(n=>n+1)}/>
-      <MediaLibrary profileRevision={profileRevision} onApproval={setHasApproval}/>
+      <Profiles onExpired={onExpired} onProfiles={setHasProfiles} onChanged={()=>setProfileRevision(n=>n+1)} factRevision={factRevision}/>
+      <MediaLibrary profileRevision={profileRevision} onApproval={setHasApproval} onMedia={mediaChanged}/>
+      <FactLibrary onExpired={onExpired} onChanged={()=>setFactRevision(n=>n+1)}/>
+      <Lessons onExpired={onExpired} revision={profileRevision+factRevision+mediaRevision}/>
       <ParentPin onExpired={onExpired}/>
       {error&&<p role="alert">{error}</p>}
       <p><button onClick={logout}>Sign out</button></p>

@@ -10,6 +10,10 @@ import (
 )
 
 type ChildProfile struct {
+	// Kind is "" for a family profile or "classroom" for teacher-led viewing.
+	Kind              string        `json:"kind,omitempty"`
+	Grade             string        `json:"grade,omitempty"`
+	Subjects          string        `json:"subjects,omitempty"`
 	EndingTopic       string        `json:"ending_topic,omitempty"`
 	Policy            ViewingPolicy `json:"viewing_policy,omitempty"`
 	ResumeVideos      bool          `json:"resume_videos,omitempty"`
@@ -49,7 +53,7 @@ func (s *Server) createProfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p, ok := readProfile(w, r)
-	if !ok {
+	if !ok || !s.knownTopic(w, p) {
 		return
 	}
 	if len(s.data.Profiles) >= 20 {
@@ -92,6 +96,7 @@ func (s *Server) deleteProfile(w http.ResponseWriter, r *http.Request) {
 				}
 				s.data.Devices[householdDevices] = account
 			}
+			s.data.Lessons = slices.DeleteFunc(slices.Clone(before.Lessons), func(l Lesson) bool { return l.Profile == id })
 			s.data.Media = slices.Clone(before.Media)
 			for j, m := range s.data.Media {
 				if slices.Contains(m.Review.Profiles, id) {
@@ -132,8 +137,8 @@ func readProfile(w http.ResponseWriter, r *http.Request) (ChildProfile, bool) {
 		write(w, 400, map[string]string{"error": "invalid navigation mode"})
 		return p, false
 	}
-	if !slices.Contains([]string{"", "Space", "Animals", "Weather", "Plants", "Measurement"}, p.EndingTopic) {
-		write(w, 400, map[string]string{"error": "Unknown ending topic."})
+	if _, ok := gradeNumber(p.Grade); !ok || (p.Kind != "" && p.Kind != "classroom") || len(p.Subjects) > 512 {
+		write(w, 400, map[string]string{"error": "Check the profile type, grade and subjects."})
 		return p, false
 	}
 	if !p.Policy.valid() {
@@ -158,7 +163,7 @@ func (s *Server) updateProfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p, ok := readProfile(w, r)
-	if !ok {
+	if !ok || !s.knownTopic(w, p) {
 		return
 	}
 	for i, old := range s.data.Profiles {
@@ -185,4 +190,12 @@ func (s *Server) exportProfiles(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Disposition", `attachment; filename="familytv-profiles.json"`)
 	write(w, 200, map[string]any{"version": 1, "profiles": append([]ChildProfile{}, s.data.Profiles...)})
+}
+
+func (s *Server) knownTopic(w http.ResponseWriter, p ChildProfile) bool {
+	if p.EndingTopic == "" || slices.ContainsFunc(s.factSubjects(), func(t string) bool { return strings.EqualFold(t, p.EndingTopic) }) {
+		return true
+	}
+	write(w, 400, map[string]string{"error": "Unknown ending topic."})
+	return false
 }

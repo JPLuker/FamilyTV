@@ -1,0 +1,362 @@
+[
+ {
+  "id": "starter-001",
+  "text": "The Sun is the star at the center of our solar system.",
+  "subject": "Space",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "NASA Science",
+  "url": "https://science.nasa.gov/solar-system/solar-system-facts/"
+ },
+ {
+  "id": "starter-002",
+  "text": "Eight planets travel around the Sun.",
+  "subject": "Space",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "NASA Science",
+  "url": "https://science.nasa.gov/solar-system/solar-system-facts/"
+ },
+ {
+  "id": "starter-003",
+  "text": "Mercury has no moons.",
+  "subject": "Space",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "NASA Science",
+  "url": "https://science.nasa.gov/solar-system/solar-system-facts/"
+ },
+ {
+  "id": "starter-004",
+  "text": "Venus has no moons either.",
+  "subject": "Space",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "NASA Science",
+  "url": "https://science.nasa.gov/solar-system/solar-system-facts/"
+ },
+ {
+  "id": "starter-005",
+  "text": "Pluto is a dwarf planet beyond Neptune.",
+  "subject": "Space",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "NASA Science",
+  "url": "https://science.nasa.gov/solar-system/solar-system-facts/"
+ },
+ {
+  "id": "starter-006",
+  "text": "Our solar system is part of the Milky Way galaxy.",
+  "subject": "Space",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "NASA Science",
+  "url": "https://science.nasa.gov/solar-system/solar-system-facts/"
+ },
+ {
+  "id": "starter-007",
+  "text": "The icy region beyond Neptune is called the Kuiper Belt.",
+  "subject": "Space",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "NASA Science",
+  "url": "https://science.nasa.gov/solar-system/solar-system-facts/"
+ },
+ {
+  "id": "starter-008",
+  "text": "Some asteroids have moons of their own.",
+  "subject": "Space",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "NASA Science",
+  "url": "https://science.nasa.gov/solar-system/solar-system-facts/"
+ },
+ {
+  "id": "starter-009",
+  "text": "A bee has six legs. Try counting three on each side.",
+  "subject": "Animals",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "Smithsonian National Museum of Natural History",
+  "url": "https://naturalhistory.si.edu/education/teaching-resources/life-science/what-insect"
+ },
+ {
+  "id": "starter-010",
+  "text": "A spider has eight legs.",
+  "subject": "Animals",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "Smithsonian National Museum of Natural History",
+  "url": "https://naturalhistory.si.edu/education/teaching-resources/life-science/what-insect"
+ },
+ {
+  "id": "starter-011",
+  "text": "An insect’s legs grow from its middle body section.",
+  "subject": "Animals",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "Smithsonian National Museum of Natural History",
+  "url": "https://naturalhistory.si.edu/education/teaching-resources/life-science/what-insect"
+ },
+ {
+  "id": "starter-012",
+  "text": "A butterfly has two pairs of wings.",
+  "subject": "Animals",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "Smithsonian National Museum of Natural History",
+  "url": "https://naturalhistory.si.edu/education/teaching-resources/life-science/what-insect"
+ },
+ {
+  "id": "starter-013",
+  "text": "A beetle keeps its flying wings under hard covers.",
+  "subject": "Animals",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "Smithsonian National Museum of Natural History",
+  "url": "https://naturalhistory.si.edu/education/teaching-resources/life-science/what-insect"
+ },
+ {
+  "id": "starter-014",
+  "text": "A fly has tiny balancing organs shaped like clubs.",
+  "subject": "Animals",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "Smithsonian National Museum of Natural History",
+  "url": "https://naturalhistory.si.edu/education/teaching-resources/life-science/what-insect"
+ },
+ {
+  "id": "starter-015",
+  "text": "An insect can sense its surroundings with two antennae.",
+  "subject": "Animals",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "Smithsonian National Museum of Natural History",
+  "url": "https://naturalhistory.si.edu/education/teaching-resources/life-science/what-insect"
+ },
+ {
+  "id": "starter-016",
+  "text": "A flea is an insect without wings.",
+  "subject": "Animals",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "Smithsonian National Museum of Natural History",
+  "url": "https://naturalhistory.si.edu/education/teaching-resources/life-science/what-insect"
+ },
+ {
+  "id": "starter-017",
+  "text": "Whales breathe air through lungs.",
+  "subject": "Animals",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "NOAA",
+  "url": "https://www.noaa.gov/education/resource-collections/marine-life/marine-mammals"
+ },
+ {
+  "id": "starter-018",
+  "text": "A mother dolphin feeds her calf milk.",
+  "subject": "Animals",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "NOAA",
+  "url": "https://www.noaa.gov/education/resource-collections/marine-life/marine-mammals"
+ },
+ {
+  "id": "starter-019",
+  "text": "Seals and sea lions are marine mammals.",
+  "subject": "Animals",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "NOAA",
+  "url": "https://www.noaa.gov/education/resource-collections/marine-life/marine-mammals"
+ },
+ {
+  "id": "starter-020",
+  "text": "Manatees and dugongs belong to the same group of marine mammals.",
+  "subject": "Animals",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "NOAA",
+  "url": "https://www.noaa.gov/education/resource-collections/marine-life/marine-mammals"
+ },
+ {
+  "id": "starter-021",
+  "text": "Wind is moving air.",
+  "subject": "Weather",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "National Weather Service",
+  "url": "https://www.weather.gov/crp/weather_education"
+ },
+ {
+  "id": "starter-022",
+  "text": "A cloud can hold tiny drops of water.",
+  "subject": "Weather",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "National Weather Service",
+  "url": "https://www.weather.gov/crp/weather_education"
+ },
+ {
+  "id": "starter-023",
+  "text": "Cold clouds can hold ice crystals.",
+  "subject": "Weather",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "National Weather Service",
+  "url": "https://www.weather.gov/crp/weather_education"
+ },
+ {
+  "id": "starter-024",
+  "text": "Tiny water drops in a cloud can bump into each other and join.",
+  "subject": "Weather",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "National Weather Service",
+  "url": "https://www.weather.gov/crp/weather_education"
+ },
+ {
+  "id": "starter-025",
+  "text": "When water evaporates from your wet skin, it carries heat away.",
+  "subject": "Weather",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "National Weather Service",
+  "url": "https://www.weather.gov/crp/weather_education"
+ },
+ {
+  "id": "starter-026",
+  "text": "Rain can soak into the ground.",
+  "subject": "Weather",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "National Weather Service",
+  "url": "https://www.weather.gov/crp/weather_education"
+ },
+ {
+  "id": "starter-027",
+  "text": "Water can travel from a stream to a river and on to the ocean.",
+  "subject": "Weather",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "National Weather Service",
+  "url": "https://www.weather.gov/crp/weather_education"
+ },
+ {
+  "id": "starter-028",
+  "text": "Plants release water vapor into the air.",
+  "subject": "Weather",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "National Weather Service",
+  "url": "https://www.weather.gov/crp/weather_education"
+ },
+ {
+  "id": "starter-029",
+  "text": "A bee can carry pollen from one flower to another.",
+  "subject": "Plants",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "US Forest Service",
+  "url": "https://www.fs.usda.gov/wildflowers/pollinators/documents/simpletruthbrochure.pdf"
+ },
+ {
+  "id": "starter-030",
+  "text": "Wind can move pollen between plants.",
+  "subject": "Plants",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "US Forest Service",
+  "url": "https://www.fs.usda.gov/wildflowers/pollinators/documents/simpletruthbrochure.pdf"
+ },
+ {
+  "id": "starter-031",
+  "text": "Water carries pollen for some plants.",
+  "subject": "Plants",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "US Forest Service",
+  "url": "https://www.fs.usda.gov/wildflowers/pollinators/documents/simpletruthbrochure.pdf"
+ },
+ {
+  "id": "starter-032",
+  "text": "Nectar gives pollinators energy.",
+  "subject": "Plants",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "US Forest Service",
+  "url": "https://www.fs.usda.gov/wildflowers/pollinators/documents/simpletruthbrochure.pdf"
+ },
+ {
+  "id": "starter-033",
+  "text": "Pollen can provide protein for a pollinator.",
+  "subject": "Plants",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "US Forest Service",
+  "url": "https://www.fs.usda.gov/wildflowers/pollinators/documents/simpletruthbrochure.pdf"
+ },
+ {
+  "id": "starter-034",
+  "text": "A flower’s scent can help attract its pollinators.",
+  "subject": "Plants",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "US Forest Service",
+  "url": "https://www.fs.usda.gov/wildflowers/pollinators/documents/simpletruthbrochure.pdf"
+ },
+ {
+  "id": "starter-035",
+  "text": "Some animals visit flowers to collect nest materials.",
+  "subject": "Plants",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "US Forest Service",
+  "url": "https://www.fs.usda.gov/wildflowers/pollinators/documents/simpletruthbrochure.pdf"
+ },
+ {
+  "id": "starter-036",
+  "text": "Pollination helps flowering plants make seeds.",
+  "subject": "Plants",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "US Forest Service",
+  "url": "https://www.fs.usda.gov/wildflowers/pollinators/documents/simpletruthbrochure.pdf"
+ },
+ {
+  "id": "starter-037",
+  "text": "A kilometer is a thousand meters.",
+  "subject": "Measurement",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "National Institute of Standards and Technology",
+  "url": "https://www.nist.gov/system/files/documents/2025/12/23/2026_NIST_HB133_AppendixE-20251222.pdf"
+ },
+ {
+  "id": "starter-038",
+  "text": "Ten millimeters make one centimeter.",
+  "subject": "Measurement",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "National Institute of Standards and Technology",
+  "url": "https://www.nist.gov/system/files/documents/2025/12/23/2026_NIST_HB133_AppendixE-20251222.pdf"
+ },
+ {
+  "id": "starter-039",
+  "text": "A meter is a hundred centimeters.",
+  "subject": "Measurement",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "National Institute of Standards and Technology",
+  "url": "https://www.nist.gov/system/files/documents/2025/12/23/2026_NIST_HB133_AppendixE-20251222.pdf"
+ },
+ {
+  "id": "starter-040",
+  "text": "A liter holds a thousand milliliters.",
+  "subject": "Measurement",
+  "grade_min": 0,
+  "grade_max": 12,
+  "source": "National Institute of Standards and Technology",
+  "url": "https://www.nist.gov/system/files/documents/2025/12/23/2026_NIST_HB133_AppendixE-20251222.pdf"
+ }
+]

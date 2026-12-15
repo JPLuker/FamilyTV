@@ -6,8 +6,10 @@ import type {Discovery} from './DiscoverySettings'
 import {ApiError,errorMessage,request} from './api'
 type Item={id:string;title:string;subject:string;duration_seconds:number;captions:boolean}
 import {avatars} from './avatars'
-type Catalog={rotation:string;ending_topic:string;quiet_ending:boolean;resume:number;avatar?:string;discovery:Discovery;large_text:boolean;high_contrast:boolean;ending_music:boolean;items:Item[];current:Item|null;deadline:number;server_time:number;captions:boolean;navigation:string;reduced_motion:boolean}
-import {chooseFact} from './endingFacts'
+type Step={kind:'video';video:Item}|{kind:'fact';fact:Fact}
+type Lesson={id:string;title:string;steps:Step[]}
+type Catalog={kind?:string;ending_facts?:Fact[];facts?:Fact[];lessons?:Lesson[];rotation:string;ending_topic:string;quiet_ending:boolean;resume:number;avatar?:string;discovery:Discovery;large_text:boolean;high_contrast:boolean;ending_music:boolean;items:Item[];current:Item|null;deadline:number;server_time:number;captions:boolean;navigation:string;reduced_motion:boolean}
+import {chooseFact,type Fact} from './endingFacts'
 const nativePlayer=navigator.userAgent.includes('FamilyTV-AndroidTV')
 const nativeTV=nativePlayer && !navigator.userAgent.includes('FamilyTV-Handheld')
 const joinCode=location.pathname==='/watch'?location.hash.slice(1):''
@@ -28,7 +30,7 @@ export default function Viewer(){
   const [pin,setPin]=useState('')
   const [waiting,setWaiting]=useState(false)
   const [ended,setEnded]=useState(false)
-  const preferences=useRef({ending_topic:"",quiet_ending:true,large_text:false,high_contrast:false,reduced_motion:false,ending_music:false})
+  const preferences=useRef<{ending_facts?:Fact[];ending_topic:string;quiet_ending:boolean;large_text:boolean;high_contrast:boolean;reduced_motion:boolean;ending_music:boolean}>({ending_topic:"",quiet_ending:true,large_text:false,high_contrast:false,reduced_motion:false,ending_music:false})
   const strip=useRef<HTMLDivElement>(null)
   const [edges,setEdges]=useState({back:false,next:false})
   const root=useRef<HTMLElement>(null)
@@ -36,7 +38,8 @@ export default function Viewer(){
   const lastTile=useRef('')
   const position=useRef<number|undefined>(undefined)
   const [busy,setBusy]=useState(false)
-  const [fact,setFact]=useState<ReturnType<typeof chooseFact>>()
+  const [fact,setFact]=useState<Fact>()
+  const [presenting,setPresenting]=useState<{title:string;steps:Step[];index:number}>()
   const localDeadline=useRef(0)
   const [hardStop,setHardStop]=useState(false)
   const [showSignOff,setShowSignOff]=useState(true)
@@ -111,7 +114,7 @@ export default function Viewer(){
   },[catalog,end])
   useEffect(()=>{
     if(!ended)return
-    if(!preferences.current.quiet_ending&&!hardStop)setFact(chooseFact(preferences.current.ending_topic))
+    if(!preferences.current.quiet_ending&&!hardStop)setFact(chooseFact(preferences.current.ending_facts||[]))
     const timer=setTimeout(()=>setShowSignOff(false),12000)
     return ()=>clearTimeout(timer)
   },[ended])
@@ -200,6 +203,7 @@ export default function Viewer(){
   }
   function goBack(){
     if(busy)return true
+    if(presenting&&!current){setPresenting(undefined);return true}
     const detail=root.current?.querySelector<HTMLDetailsElement>('details[open]')
     if(detail){detail.open=false;detail.querySelector('summary')?.focus();return true}
     if(current){void action('leave',current?.id||'');return true}
@@ -233,6 +237,11 @@ export default function Viewer(){
     return ()=>window.removeEventListener('keydown',unfocusedBack)
   })
   const hasCatalog=Boolean(catalog)
+  const presenterStep=presenting?presenting.title+'|'+presenting.index:''
+  useEffect(()=>{
+    if(!presenterStep)return
+    root.current?.querySelector<HTMLElement>('.presenter [data-choice],#presenter-next')?.focus({preventScroll:true})
+  },[presenterStep])
   useEffect(()=>{
     position.current=undefined
     if(!hasCatalog)return
@@ -259,7 +268,34 @@ export default function Viewer(){
         {nativePlayer?<a className="play-native" href="/watch/native">Resume playback</a>:<WatchPlayer key={current.id} id={current.id} duration={current.duration_seconds} captions={current.captions} enableCaptions={catalog.captions}
           resume={catalog.resume} startPlaying={explicitPlay.current===current.id}
           position={seconds=>{position.current=seconds}} finished={()=>void action('finish',current.id)}/>}
-      </section>:<section className="discovery">
+      </section>:presenting?(()=>{
+        const step=presenting.steps[presenting.index], last=presenting.steps.length-1
+        const go=(index:number)=>setPresenting({...presenting,index})
+        return <section className="presenter" aria-labelledby="presenter-title">
+          <div className="player-toolbar"><button aria-label={'Close '+presenting.title} disabled={busy} onClick={()=>setPresenting(undefined)}>←</button><h1 id="presenter-title">{presenting.title}</h1></div>
+          <p className="step-count" aria-live="polite">Step {presenting.index+1} of {presenting.steps.length}</p>
+          {step.kind==='fact'?<figure className="fact-card"><blockquote>{step.fact.text}</blockquote><figcaption>{step.fact.subject} · Source: {step.fact.source}</figcaption></figure>
+          :<div className="lesson-video">
+            {catalog.navigation!=='text'&&<img width="480" height="270" alt="" src={'/api/watch/media/'+step.video.id+'/picture'} onError={e=>{e.currentTarget.hidden=true}}/>}
+            <h2>{step.video.title}</h2><p>{Math.ceil(step.video.duration_seconds/60)} min</p>
+            <button id={'choice-'+step.video.id} data-choice disabled={busy} onClick={()=>action('play',step.video.id)}>Play video</button>
+          </div>}
+          <nav className="presenter-controls" aria-label="Move through the steps">
+            <button disabled={presenting.index===0} onClick={()=>go(presenting.index-1)}>Back</button>
+            {presenting.index<last?<button id="presenter-next" onClick={()=>go(presenting.index+1)}>Next</button>:<button id="presenter-next" onClick={()=>setPresenting(undefined)}>Finish</button>}
+          </nav>
+        </section>
+      })():<section className="discovery">
+        {catalog.kind==='classroom'&&(Boolean(catalog.lessons?.length)||Boolean(catalog.facts?.length))&&<nav className="classroom-start" aria-label="Classroom">
+          <h1>Classroom</h1>
+          <div className="actions">
+            {catalog.lessons?.map(lesson=><button key={lesson.id} data-choice disabled={busy} onClick={()=>setPresenting({title:lesson.title,steps:lesson.steps,index:0})}>{lesson.title}</button>)}
+            {Boolean(catalog.facts?.length)&&<button className="surprise" disabled={busy} onClick={()=>{
+              const cards=[...(catalog.facts||[])].sort(()=>Math.random()-.5).slice(0,20).map(fact=>({kind:'fact' as const,fact}))
+              setPresenting({title:'Fact cards',steps:cards,index:0})
+            }}>Fact cards</button>}
+          </div>
+        </nav>}
         <div className="discovery-heading"><h1>Choose a video</h1>
           <nav className="quick-bar" aria-label="Viewing choices">
             {visible.length>0&&<button className="surprise" disabled={busy} onClick={()=>action('play',visible[Math.floor(Math.random()*visible.length)].id)}>Surprise me</button>}
