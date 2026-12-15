@@ -1,0 +1,161 @@
+---
+layout: guide
+title: Using FamilyTV
+---
+
+# Use FamilyTV every day
+
+This guide covers what you do after setup: profiles, approving videos, sessions, screens, fun facts and Classroom Mode. If FamilyTV isn't running yet, start with the [setup guide](../setup/).
+
+<nav class="jump" aria-label="Guide sections">
+<a href="#profiles">Profiles</a>
+<a href="#approve-videos">Approve videos</a>
+<a href="#sessions">Sessions</a>
+<a href="#screens">Screens</a>
+<a href="#fun-facts">Fun facts</a>
+<a href="#classroom-mode">Classroom Mode</a>
+<a href="#accessibility">Accessibility</a>
+<a href="#backups-and-updates">Backups and updates</a>
+<a href="#using-ai-to-help-manage-your-library">Using AI</a>
+</nav>
+
+## Profiles
+
+Open **Child profiles** in the dashboard. A profile holds how a child browses and what they may watch. There are three types.
+
+- **Family:** one child. Videos appear only after you approve them for this child.
+- **Watch together:** two to six children watching at once. A group has no approvals of its own. Under **Videos to show**, **Only videos approved for every child here** is the default and suits siblings of different ages. **Videos approved for any child here** shows everything any of them may watch. The group's own blocks, video length limit and time limits apply on top. To delete a child who belongs to a group, take them out of the group first.
+- **Classroom:** a teacher-led screen with a grade and a list of subjects. See [Classroom Mode](#classroom-mode).
+
+Each profile also has:
+
+- **Navigation:** pictures, pictures and text, or text.
+- **Maximum video length:** longer videos stay hidden.
+- **Content restrictions:** series, creators or categories that stay blocked even if you approved a video from them.
+- **Viewing windows and daily allowances:** when viewing can happen and how many minutes a day, overall or per category.
+- **Ending fact topic:** the subject of the fact shown when a session ends.
+- **Discovery preferences:** how many choices appear, favorite subjects, reading detail and how suggestions are spread out.
+
+Choose **Export profile settings** to save every profile as a JSON file.
+
+## Approve videos
+
+Nothing plays until you approve it.
+
+1. Under **Media library**, choose **Scan now**. FamilyTV imports new videos from your media folder and its subfolders, skips duplicates and checks again every hour. It accepts MP4, MKV and WebM. A WebVTT caption file with the same name, such as `Forest.vtt` beside `Forest.mp4`, is picked up as captions.
+2. For one video, choose **Preview**, then **Review**. Tick each child under **Approved for**, set the **Subject**, and choose **Save review**. If a profile needs captions or audio description, mark them as verified here.
+3. For many videos, open **Approval queue and library coverage**, choose a child, select videos and choose **Approve**. **Revoke** takes approval away again. The coverage panel shows how many approved videos the child can actually play, and why the rest are hidden.
+
+You approve videos for children, not for watch-together groups. A group uses its members' approvals.
+
+The subject you enter in Review decides where a video sits on the child's board and which icon it gets. Icons come from the subject's name, never from the video's picture.
+
+## Sessions
+
+A child's screen only plays during a session. Start one from **Session** on a child's profile and choose when it ends:
+
+- **When I stop it**
+- **After one video**
+- **After a duration**
+- **Finish by a clock time.** Only videos that fit the time left appear.
+
+Videos never start on their own. When the session ends, the screen shows a short fun fact, or just a message if you turned on **Quiet ending**. You can add your own ending music by putting `session-ending.ogg` in your media folder and turning on **Session-ending music** in the profile.
+
+## Screens
+
+Under **Household devices**, choose **Get pairing code**, give the screen a name such as "Den TV", and type the code on the screen. Screens show their name, not a number.
+
+Each screen shows one profile at a time; pick it with **Viewing profile**. If you allow starts on a screen, then when a session ends the screen asks **Who is watching** and for your parent PIN. You can choose any child or watch-together group. The screen then shows that choice and starts one video. Five wrong PINs pause starts on every screen for five minutes.
+
+On an Android phone or tablet you use as a parent, choose **A parent's device** and **Parent mode**. The whole dashboard opens inside the app. Leaving parent mode signs you out.
+
+**Disconnect all devices** signs out every paired screen at once.
+
+## Fun facts
+
+Open **Fun facts** in the dashboard. FamilyTV comes with 40 starter facts. Every fact needs a subject, a grade range and a source.
+
+- **Browse, add and import facts:** filter by subject, search, hide a fact you don't want, or add your own.
+- Hidden facts never appear on a child's screen.
+- **Import or export facts** takes a JSON file of up to 8 MB. It can be a list of facts, or an object with a `facts` list. Each fact needs `text` (up to 280 characters), `subject` (up to 40 characters, no commas; `topic` also works) and `source` (up to 120 characters). `grade_min` and `grade_max` are 0 to 12, where 0 is kindergarten; leave them out for all grades. `url` or `source_url` is optional. Other fields are ignored. Facts you already have are skipped, and the import tells you which rows had problems.
+- **Export the facts you added** saves your own facts in the same format, so you can edit them and import them again.
+
+```json
+[
+  {"text": "Owls can turn their heads about 270 degrees.", "subject": "Animals", "grade_min": 1, "grade_max": 6, "source": "Your source", "url": "https://example.org/owls"}
+]
+```
+
+## Classroom Mode
+
+Create a profile with **Profile type: Classroom**. Choose a grade and, if you like, a list of subjects, one per line. The classroom screen then shows only approved videos and facts in those subjects and that grade.
+
+Under **Classroom lessons**, build a lesson: give it a title, add approved videos and facts, and put them in order. On the classroom screen, open the lesson. You move through it with **Back** and **Next**; videos play only when you choose **Play video**. **Fact cards** steps through up to 20 facts for the class.
+
+## Accessibility
+
+Each profile can turn on captions, audio description, reduced motion, larger text and high contrast. Under **Discovery preferences**, a profile can also speak focused titles aloud with the device's voice. If you require captions or audio description, only videos you've marked as verified for them appear. The child viewer works with a TV remote, a keyboard and touch.
+
+## Backups and updates
+
+PostgreSQL keeps profiles, approvals, facts, lessons and screens. Your videos stay in your own folder; back them up separately. Follow [backup and recovery](https://github.com/JPLuker/FamilyTV/blob/main/docs/BACKUPS.md) before every update.
+
+To update, run these on the server in the FamilyTV folder:
+
+```sh
+git pull
+docker compose up -d --build
+```
+
+The [changelog](https://github.com/JPLuker/FamilyTV/blob/main/CHANGELOG.md) lists what changed in each version.
+
+## Using AI to Help Manage Your Library
+
+You don't need AI to use FamilyTV, and FamilyTV never sends anything to an AI service. These prompts are for a chat assistant you already use. Copy one, fill in the parts in brackets, and paste it in. Check every suggestion yourself before you act on it: AI can be wrong about what's in a video and about facts.
+
+**Screen a show for a young child**
+
+```text
+I'm deciding whether a video is right for my [age]-year-old. The video is "[title]" from [creator or series]. Tell me what you know about its content, pacing, scary or upsetting moments, and anything parents commonly flag. Say clearly where you're unsure, and give me sources I can check. Don't guess if you don't know the episode.
+```
+
+**Find gaps in my library**
+
+```text
+Here is a list of video titles and their subjects from my child's library:
+[paste the list]
+My child is [age] and likes [interests]. Which subjects are thin or missing? Suggest kinds of videos to look for, not specific downloads, and explain why each would help.
+```
+
+**Choose subjects and age bands**
+
+```text
+For each title below, suggest one short subject (one or two words, no commas) and an age band. Use the same subject names wherever you can so similar videos group together. Mark anything you're unsure about.
+[paste titles]
+```
+
+**Plan a classroom lesson**
+
+```text
+I teach grade [grade]. Plan a [minutes]-minute lesson on [topic] that mixes short videos and fun facts. I have these approved videos: [paste titles and lengths]. Put them in a sensible order, say where a fact card fits between videos, and suggest a question to ask after each video.
+```
+
+**Write fun facts I can import**
+
+```text
+Write [number] fun facts about [subject] for grades [from] to [to]. Each fact must be true, under 280 characters, and come from a reliable source I can check. Return only JSON in this format, with a real source name and link for each fact:
+[{"text": "...", "subject": "[subject]", "grade_min": [from], "grade_max": [to], "source": "...", "url": "https://..."}]
+Use 0 for kindergarten. Don't use commas in the subject.
+```
+
+Check each fact against its source before you import the file. You can hide any fact later.
+
+**Troubleshoot setup**
+
+```text
+I'm running FamilyTV, a self-hosted Docker Compose app with a Go API and PostgreSQL, on [Ubuntu version]. [Describe what happened.] Here is the output of `docker compose ps` and `docker compose logs --tail=50 api db`:
+[paste output, with any passwords removed]
+What is the most likely cause, and what single step should I try first?
+```
+
+Remove passwords, PINs and pairing codes before you paste anything into an AI assistant.
