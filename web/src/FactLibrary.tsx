@@ -1,10 +1,11 @@
 import {useEffect,useState} from 'react'
 import {ApiError,errorMessage,request} from './api'
 
-export type Fact={id:string;text:string;subject:string;grade_min:number;grade_max:number;source:string;url?:string;custom?:boolean;hidden?:boolean}
+export type Quiz={question?:string;answer?:string;wrong?:string[];false?:string}
+export type Fact={id:string;text:string;subject:string;grade_min:number;grade_max:number;source:string;url?:string;custom?:boolean;hidden?:boolean;quiz?:Quiz}
 export const grades=['K','1','2','3','4','5','6','7','8','9','10','11','12']
 export const gradeLabel=(min:number,max:number)=>min===0&&max===12?'All grades':`Grades ${grades[min]}–${grades[max]}`
-const blank={text:'',subject:'',grade_min:0,grade_max:12,source:'',url:''}
+const blank={text:'',subject:'',grade_min:0,grade_max:12,source:'',url:'',question:'',answer:'',wrong:'',false:''}
 const pageSize=25
 
 export default function FactLibrary({onExpired,onChanged}:{onExpired:()=>void;onChanged:()=>void}){
@@ -48,14 +49,14 @@ export default function FactLibrary({onExpired,onChanged}:{onExpired:()=>void;on
       <div className="actions">
         <button disabled={busy} aria-label={(f.hidden?'Show ':'Hide ')+'fact: '+f.text} onClick={()=>mutate(async()=>{await request('facts/'+encodeURIComponent(f.id)+'/visibility','PUT',{hidden:!f.hidden});return f.hidden?'Fact shown.':'Fact hidden.'})}>{f.hidden?'Show':'Hide'}</button>
         {f.custom&&<>
-          <button disabled={busy} aria-label={'Edit fact: '+f.text} onClick={()=>{setEditing(f.id);setDraft({text:f.text,subject:f.subject,grade_min:f.grade_min,grade_max:f.grade_max,source:f.source,url:f.url||''})}}>Edit</button>
+          <button disabled={busy} aria-label={'Edit fact: '+f.text} onClick={()=>{setEditing(f.id);setDraft({text:f.text,subject:f.subject,grade_min:f.grade_min,grade_max:f.grade_max,source:f.source,url:f.url||'',question:f.quiz?.question||'',answer:f.quiz?.answer||'',wrong:(f.quiz?.wrong||[]).join('\n'),false:f.quiz?.false||''})}}>Edit</button>
           <button disabled={busy} aria-label={'Delete fact: '+f.text} onClick={()=>{if(confirm('Delete this fact? It also leaves any lesson that uses it.'))void mutate(async()=>{await request('facts/'+encodeURIComponent(f.id),'DELETE');return 'Fact deleted.'})}}>Delete</button>
         </>}
       </div>
     </li>)}</ul>
     {matching.length>shown&&<button onClick={()=>setShown(n=>n+pageSize)}>Show more facts</button>}
     <form onSubmit={e=>{e.preventDefault();void mutate(async()=>{
-      await request(editing?'facts/'+encodeURIComponent(editing):'facts',editing?'PUT':'POST',{...draft,text:draft.text.trim()})
+      await request(editing?'facts/'+encodeURIComponent(editing):'facts',editing?'PUT':'POST',factBody(draft))
       setDraft(blank);setEditing(undefined);return editing?'Fact saved.':'Fact added.'
     })}}>
       <h3>{editing?'Edit fact':'Add a fact'}</h3>
@@ -68,6 +69,13 @@ export default function FactLibrary({onExpired,onChanged}:{onExpired:()=>void;on
       </div>
       <label>Fact source<input required maxLength={120} value={draft.source} onChange={e=>setDraft({...draft,source:e.target.value})}/></label>
       <label>Source link (optional)<input type="url" maxLength={500} placeholder="https://" value={draft.url} onChange={e=>setDraft({...draft,url:e.target.value})}/></label>
+      <details><summary>Game questions (optional)</summary>
+        <p className="hint">Games use these if you fill them in. Check each answer against the source.</p>
+        <label>Quiz question<input maxLength={160} value={draft.question} onChange={e=>setDraft({...draft,question:e.target.value})}/></label>
+        <label>Right answer<input maxLength={60} required={Boolean(draft.question.trim())} value={draft.answer} onChange={e=>setDraft({...draft,answer:e.target.value})}/></label>
+        <label>Wrong answers (one per line, up to 3)<textarea rows={3} required={Boolean(draft.question.trim())} value={draft.wrong} onChange={e=>setDraft({...draft,wrong:e.target.value})}/></label>
+        <label>A false version of the fact, for true or false<textarea maxLength={280} rows={2} value={draft.false} onChange={e=>setDraft({...draft,false:e.target.value})}/></label>
+      </details>
       <div><button disabled={busy}>{editing?'Save fact':'Add fact'}</button>{editing&&<button type="button" onClick={()=>{setEditing(undefined);setDraft(blank)}}>Cancel</button>}</div>
     </form>
     <details><summary>Import or export facts</summary>
@@ -88,4 +96,10 @@ export default function FactLibrary({onExpired,onChanged}:{onExpired:()=>void;on
     {notice&&<p role="status" className="notice">{notice}</p>}
     {error&&<p role="alert">{error}</p>}
   </section>
+}
+
+function factBody(d:typeof blank){
+  const {question,answer,wrong,false:untrue,...rest}=d
+  const quiz={question:question.trim(),answer:answer.trim(),wrong:wrong.split('\n').map(w=>w.trim()).filter(Boolean),false:untrue.trim()}
+  return {...rest,text:rest.text.trim(),quiz:quiz.question||quiz.false?quiz:undefined}
 }

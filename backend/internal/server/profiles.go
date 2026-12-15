@@ -38,6 +38,7 @@ type ChildProfile struct {
 	ReducedMotion     bool          `json:"reduced_motion"`
 	AudioDescription  bool          `json:"audio_description"`
 	Navigation        string        `json:"navigation"`
+	Arcade            Arcade        `json:"arcade,omitzero"`
 }
 
 func (s *Server) listProfiles(w http.ResponseWriter, r *http.Request) {
@@ -164,6 +165,10 @@ func readProfile(w http.ResponseWriter, r *http.Request) (ChildProfile, bool) {
 	}
 	if !slices.Contains([]string{"", "sun", "moon", "star", "leaf", "fish"}, p.Avatar) || p.MaxVideoMinutes < 0 || p.MaxVideoMinutes > 1440 {
 		write(w, 400, map[string]string{"error": "Invalid avatar or maximum video length."})
+		return p, false
+	}
+	if !p.Arcade.valid() {
+		write(w, 400, map[string]string{"error": "Invalid game settings."})
 		return p, false
 	}
 	if len(p.BlockedSeries) > 2048 || len(p.BlockedCreators) > 2048 || len(p.BlockedCategories) > 2048 || !p.Discovery.valid() {

@@ -8,11 +8,12 @@ import MediaLibrary from './MediaLibrary'
 import FactLibrary from './FactLibrary'
 import Lessons from './Lessons'
 import GettingStarted from './GettingStarted'
+import SetupGuide from './SetupGuide'
 import {ApiError,errorMessage,request} from './api'
 import './style.css'
 import './childViewer.css'
 
-type Phase='loading'|'setup'|'login'|'dashboard'
+type Phase='loading'|'setup'|'login'|'dashboard'|'guide'
 function ParentPin({onExpired,onSaved}:{onExpired:()=>void;onSaved:()=>void}){
   const [pin,setPin]=useState('')
   const [busy,setBusy]=useState(false)
@@ -63,6 +64,8 @@ function App() {
   const [error,setError]=useState('')
   const [busy,setBusy]=useState(false)
   const [attempt,setAttempt]=useState(0)
+  const [guideStep,setGuideStep]=useState<number>()
+
   const onExpired=useCallback(()=>{setPhase('login');setError('Sign in again to continue.')},[])
   useEffect(()=>{
     let active=true
@@ -85,13 +88,13 @@ function App() {
     setBusy(true)
     setError('')
     try {
-      if(phase==='setup'){
-        await request('setup','POST',{password,pin})
-        setPhase('login')
-      }
-      await request('login','POST',{password,pin})
+      const fresh=phase==='setup'
+      if(fresh)await request('setup','POST',{password})
+      await request('login','POST',{password,pin:fresh?'':pin})
       setPassword('');setPin('')
-      setPhase('dashboard')
+      setGuideStep(undefined)
+      // A new account goes straight into the setup guide. Returning parents land on the dashboard.
+      setPhase(fresh?'guide':'dashboard')
     } catch(error){setError(errorMessage(error))} finally {setBusy(false)}
   }
   async function logout(){
@@ -99,13 +102,14 @@ function App() {
     try{await request('logout','POST');setPhase('login')}catch(error){setError(errorMessage(error))}
   }
   return <main className="parent">
-    <header><Brand/><span>Parent dashboard · Development preview</span></header>
+    <header><Brand/>{(phase==='dashboard'||phase==='guide')&&<button className="quiet" onClick={logout}>Sign out</button>}</header>
     {phase==='loading' ? <>
       <p role="status">{error||'Connecting…'}</p>
       {error && <button onClick={()=>{setError('');setAttempt(n=>n+1)}}>Retry connection</button>}
-    </> : phase==='dashboard' ? <section aria-labelledby="welcome">
+    </> : phase==='guide' ? <SetupGuide start={guideStep} onExpired={onExpired} onChanged={()=>setSetupRevision(n=>n+1)} onClose={()=>{setGuideStep(undefined);setPhase('dashboard')}}/>
+    : phase==='dashboard' ? <section aria-labelledby="welcome">
       <div className="welcome-card"><h1 id="welcome">Dashboard</h1><ToyTV/></div>
-      <GettingStarted revision={profileRevision+mediaRevision+setupRevision+(hasApproval?1:0)}/>
+      <GettingStarted revision={profileRevision+mediaRevision+setupRevision+(hasApproval?1:0)} open={step=>{setGuideStep(step);setPhase('guide')}}/>
       <DevicePairing challenge={incomingTV} onPaired={()=>{setIncomingTV(undefined);setSetupRevision(n=>n+1)}} profileRevision={profileRevision}/> 
       <Profiles onExpired={onExpired} onProfiles={setHasProfiles} onChanged={()=>setProfileRevision(n=>n+1)} factRevision={factRevision}/>
       <MediaLibrary profileRevision={profileRevision} onApproval={setHasApproval} onMedia={mediaChanged}/>
@@ -113,18 +117,17 @@ function App() {
       <Lessons onExpired={onExpired} revision={profileRevision+factRevision+mediaRevision}/>
       <ParentPin onExpired={onExpired} onSaved={()=>setSetupRevision(n=>n+1)}/>
       {error&&<p role="alert">{error}</p>}
-      <p><button onClick={logout}>Sign out</button></p>
     </section> : <section aria-labelledby="heading">
       <div className="welcome-card"><h1 id="heading">{phase==='setup'?'Create parent account':'Parent sign in'}</h1><ToyTV/></div>
-      {phase==='setup'?<><p>Welcome to FamilyTV. Only parents use this dashboard, on a phone, tablet or computer.</p>
-        <p>Choose a password of at least 12 characters. A PIN is optional now; you’ll need one later to start videos on a TV.</p></>:<p>Enter your parent password.</p>}
+      {phase==='setup'&&<p>Only parents sign in here. You’ll add your children next.</p>}
       <form onSubmit={submit}>
         <label htmlFor="password">Password</label>
-        <input id="password" type="password" autoComplete={phase==='setup'?'new-password':'current-password'} minLength={12} maxLength={256} required value={password} onChange={e=>setPassword(e.target.value)}/>
-        <label htmlFor="parent-pin">{phase==='setup'?'Parent PIN (optional, 6–12 digits)':'Parent PIN (if configured)'}</label>
-        <input id="parent-pin" type="password" inputMode="numeric" autoComplete="off" pattern="[0-9]{6,12}" maxLength={12} value={pin} onChange={e=>setPin(e.target.value)}/>
+        <input id="password" type="password" aria-describedby={phase==='setup'?'password-hint':undefined} autoComplete={phase==='setup'?'new-password':'current-password'} minLength={12} maxLength={256} required value={password} onChange={e=>setPassword(e.target.value)}/>
+        {phase==='setup'&&<p id="password-hint" className="hint">At least 12 characters</p>}
+        {phase==='login'&&<><label htmlFor="parent-pin">Parent PIN, if you set one</label>
+        <input id="parent-pin" type="password" inputMode="numeric" autoComplete="off" pattern="[0-9]{6,12}" maxLength={12} value={pin} onChange={e=>setPin(e.target.value)}/></>}
         {error&&<p role="alert">{error}</p>}
-        <button disabled={busy}>{busy?'Working…':phase==='setup'?'Create account':'Sign in'}</button>
+        <button className="primary" disabled={busy}>{busy?'Working…':phase==='setup'?'Create account':'Sign in'}</button>
       </form>
     </section>}
   </main>

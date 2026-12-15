@@ -1,0 +1,200 @@
+package server
+
+import (
+	"math/rand/v2"
+	"net/http"
+	"slices"
+	"strings"
+)
+
+// Arcade holds a profile's game settings. Games are off until a parent turns
+// them on. Off lists formats the parent switched off, so a new format starts on.
+type Arcade struct {
+	Enabled   bool     `json:"enabled,omitempty"`
+	Off       []string `json:"off,omitempty"`
+	Easy      bool     `json:"easy,omitempty"`
+	Sound     bool     `json:"sound,omitempty"`
+	ReadAloud bool     `json:"read_aloud,omitempty"`
+	Teams     bool     `json:"teams,omitempty"`
+}
+
+type arcadeFormat struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+var arcadeFormats = []arcadeFormat{{"quiz", "Quiz"}, {"truefalse", "True or false"}}
+
+// A round is short and finite. Nothing starts another one by itself.
+const arcadeRoundLength = 5
+
+func (a Arcade) valid() bool {
+	if len(a.Off) > len(arcadeFormats) {
+		return false
+	}
+	for _, id := range a.Off {
+		if !slices.ContainsFunc(arcadeFormats, func(f arcadeFormat) bool { return f.ID == id }) {
+			return false
+		}
+	}
+	return true
+}
+
+type arcadeQuestion struct {
+	Prompt  string   `json:"prompt"`
+	Fact    string   `json:"fact,omitempty"`
+	Choices []string `json:"choices"`
+	Answer  int      `json:"answer"`
+	Source  string   `json:"source"`
+}
+
+func choiceCount(easy bool) int {
+	if easy {
+		return 2
+	}
+	return 3
+}
+
+// quizRound asks prepared questions first. A fact without one becomes
+// "Which topic is this about?", answered by the fact's own subject.
+func quizRound(facts []Fact, easy bool, rng *rand.Rand) []arcadeQuestion {
+	n := choiceCount(easy)
+	subjects := []string{}
+	for _, f := range facts {
+		if !slices.ContainsFunc(subjects, func(s string) bool { return strings.EqualFold(s, f.Subject) }) {
+			subjects = append(subjects, f.Subject)
+		}
+	}
+	pool := slices.Clone(facts)
+	rng.Shuffle(len(pool), func(i, j int) { pool[i], pool[j] = pool[j], pool[i] })
+	slices.SortStableFunc(pool, func(a, b Fact) int {
+		return boolRank(a.Quiz == nil || a.Quiz.Question == "") - boolRank(b.Quiz == nil || b.Quiz.Question == "")
+	})
+	out := []arcadeQuestion{}
+	for _, f := range pool {
+		if len(out) == arcadeRoundLength {
+			break
+		}
+		var q arcadeQuestion
+		if f.Quiz != nil && f.Quiz.Question != "" {
+			wrong := slices.Clone(f.Quiz.Wrong)
+			rng.Shuffle(len(wrong), func(i, j int) { wrong[i], wrong[j] = wrong[j], wrong[i] })
+			q = arcadeQuestion{Prompt: f.Quiz.Question, Choices: append([]string{f.Quiz.Answer}, wrong[:min(n-1, len(wrong))]...)}
+		} else {
+			others := slices.DeleteFunc(slices.Clone(subjects), func(s string) bool { return strings.EqualFold(s, f.Subject) })
+			if len(others) < n-1 {
+				continue
+			}
+			rng.Shuffle(len(others), func(i, j int) { others[i], others[j] = others[j], others[i] })
+			q = arcadeQuestion{Prompt: "Which topic is this fact about?", Fact: f.Text, Choices: append([]string{f.Subject}, others[:n-1]...)}
+		}
+		q.Source = f.Source
+		rng.Shuffle(len(q.Choices), func(i, j int) { q.Choices[i], q.Choices[j] = q.Choices[j], q.Choices[i] })
+		q.Answer = slices.Index(q.Choices, choiceAnswer(f))
+		out = append(out, q)
+	}
+	return out
+}
+func choiceAnswer(f Fact) string {
+	if f.Quiz != nil && f.Quiz.Question != "" {
+		return f.Quiz.Answer
+	}
+	return f.Subject
+}
+func boolRank(b bool) int {
+	if b {
+		return 1
+	}
+	return 0
+}
+
+// trueFalseRound mixes true facts with prepared false versions. False
+// statements only ever come from a parent's or the starter library's
+// written false version, never from changing a fact automatically.
+func trueFalseRound(facts []Fact, rng *rand.Rand) []arcadeQuestion {
+	pool := slices.Clone(facts)
+	rng.Shuffle(len(pool), func(i, j int) { pool[i], pool[j] = pool[j], pool[i] })
+	falses := slices.DeleteFunc(slices.Clone(pool), func(f Fact) bool { return f.Quiz == nil || f.Quiz.False == "" })
+	if len(falses) < 2 || len(pool) < arcadeRoundLength {
+		return nil
+	}
+	wantFalse := 2 + rng.IntN(2)
+	used := map[string]bool{}
+	out := []arcadeQuestion{}
+	for _, f := range falses[:min(wantFalse, len(falses))] {
+		used[f.ID] = true
+		out = append(out, arcadeQuestion{Prompt: f.Quiz.False, Fact: f.Text, Choices: []string{"True", "False"}, Answer: 1, Source: f.Source})
+	}
+	for _, f := range pool {
+		if len(out) == arcadeRoundLength {
+			break
+		}
+		if !used[f.ID] {
+			out = append(out, arcadeQuestion{Prompt: f.Text, Choices: []string{"True", "False"}, Answer: 0, Source: f.Source})
+		}
+	}
+	rng.Shuffle(len(out), func(i, j int) { out[i], out[j] = out[j], out[i] })
+	return out
+}
+
+func (s *Server) arcadeFacts(p ChildProfile) []Fact {
+	subjects := []string{}
+	if p.Kind == "classroom" {
+		subjects = splitList(p.Subjects)
+	}
+	return s.childFacts(p, "", subjects)
+}
+
+// arcadeRound builds one round, or nil when the format is off or there isn't
+// enough verified content for it.
+func (s *Server) arcadeRound(p ChildProfile, format string, rng *rand.Rand) []arcadeQuestion {
+	if !p.Arcade.Enabled || slices.Contains(p.Arcade.Off, format) {
+		return nil
+	}
+	facts := s.arcadeFacts(p)
+	var round []arcadeQuestion
+	switch format {
+	case "quiz":
+		round = quizRound(facts, p.Arcade.Easy, rng)
+	case "truefalse":
+		round = trueFalseRound(facts, rng)
+	}
+	if len(round) < 3 {
+		return nil
+	}
+	return round
+}
+
+// arcadeMenu lists the formats this profile can play right now.
+func (s *Server) arcadeMenu(p ChildProfile) map[string]any {
+	if !p.Arcade.Enabled {
+		return nil
+	}
+	formats := []arcadeFormat{}
+	rng := rand.New(rand.NewPCG(1, 2))
+	for _, f := range arcadeFormats {
+		if s.arcadeRound(p, f.ID, rng) != nil {
+			formats = append(formats, f)
+		}
+	}
+	if len(formats) == 0 {
+		return nil
+	}
+	return map[string]any{"formats": formats, "sound": p.Arcade.Sound, "read_aloud": p.Arcade.ReadAloud, "teams": p.Arcade.Teams && p.Kind == "classroom"}
+}
+
+func (s *Server) arcadeGame(w http.ResponseWriter, r *http.Request) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	_, p, ok := s.viewer(r)
+	if !ok {
+		write(w, 403, map[string]string{"error": "Session ended."})
+		return
+	}
+	round := s.arcadeRound(p, r.PathValue("format"), rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64())))
+	if round == nil {
+		write(w, 404, map[string]string{"error": "This game is off."})
+		return
+	}
+	write(w, 200, map[string]any{"questions": round})
+}

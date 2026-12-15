@@ -8,8 +8,9 @@ type Item={id:string;title:string;subject:string;duration_seconds:number;caption
 import {avatars} from './avatars'
 type Step={kind:'video';video:Item}|{kind:'fact';fact:Fact}
 type Lesson={id:string;title:string;steps:Step[]}
-type Catalog={kind?:string;ending_facts?:Fact[];facts?:Fact[];lessons?:Lesson[];rotation:string;ending_topic:string;quiet_ending:boolean;resume:number;avatar?:string;discovery:Discovery;large_text:boolean;high_contrast:boolean;ending_music:boolean;items:Item[];current:Item|null;deadline:number;server_time:number;captions:boolean;navigation:string;reduced_motion:boolean}
+type Catalog={arcade?:ArcadeMenu|null;kind?:string;ending_facts?:Fact[];facts?:Fact[];lessons?:Lesson[];rotation:string;ending_topic:string;quiet_ending:boolean;resume:number;avatar?:string;discovery:Discovery;large_text:boolean;high_contrast:boolean;ending_music:boolean;items:Item[];current:Item|null;deadline:number;server_time:number;captions:boolean;navigation:string;reduced_motion:boolean}
 import {chooseFact,type Fact} from './endingFacts'
+import Arcade,{type ArcadeMenu} from './Arcade'
 const nativePlayer=navigator.userAgent.includes('FamilyTV-AndroidTV')
 const nativeTV=nativePlayer && !navigator.userAgent.includes('FamilyTV-Handheld')
 const joinCode=location.pathname==='/watch'?location.hash.slice(1):''
@@ -42,6 +43,7 @@ export default function Viewer(){
   const [busy,setBusy]=useState(false)
   const [fact,setFact]=useState<Fact>()
   const [presenting,setPresenting]=useState<{title:string;steps:Step[];index:number}>()
+  const [game,setGame]=useState('')
   const localDeadline=useRef(0)
   const [hardStop,setHardStop]=useState(false)
   const [showSignOff,setShowSignOff]=useState(true)
@@ -119,6 +121,7 @@ export default function Viewer(){
   },[catalog,end])
   useEffect(()=>{
     if(!ended)return
+    setGame('')
     if(!preferences.current.quiet_ending&&!hardStop)setFact(chooseFact(preferences.current.ending_facts||[]))
     const timer=setTimeout(()=>setShowSignOff(false),12000)
     return ()=>clearTimeout(timer)
@@ -209,6 +212,7 @@ export default function Viewer(){
   function goBack(){
     if(busy)return true
     if(presenting&&!current){setPresenting(undefined);return true}
+    if(game&&!current){setGame('');return true}
     const detail=root.current?.querySelector<HTMLDetailsElement>('details[open]')
     if(detail){detail.open=false;detail.querySelector('summary')?.focus();return true}
     if(current){void action('leave',current?.id||'');return true}
@@ -242,6 +246,7 @@ export default function Viewer(){
     return ()=>window.removeEventListener('keydown',unfocusedBack)
   })
   const hasCatalog=Boolean(catalog)
+  const gameFormat=game?catalog?.arcade?.formats.find(f=>f.id===game):undefined
   const presenterStep=presenting?presenting.title+'|'+presenting.index:''
   useEffect(()=>{
     if(!presenterStep)return
@@ -290,7 +295,9 @@ export default function Viewer(){
             {presenting.index<last?<button id="presenter-next" onClick={()=>go(presenting.index+1)}>Next</button>:<button id="presenter-next" onClick={()=>setPresenting(undefined)}>Finish</button>}
           </nav>
         </section>
-      })():<section className="discovery">
+      })():gameFormat?<Arcade key={gameFormat.id} format={gameFormat.id} name={gameFormat.name} menu={catalog.arcade!} classroom={catalog.kind==='classroom'}
+        close={()=>{setGame('');requestAnimationFrame(()=>document.getElementById('game-'+gameFormat.id)?.focus())}} expired={()=>void refresh()}/>
+      :<section className="discovery">
         {catalog.kind==='classroom'&&(Boolean(catalog.lessons?.length)||Boolean(catalog.facts?.length))&&<nav className="classroom-start" aria-label="Classroom">
           <h1>Classroom</h1>
           <div className="actions">
@@ -304,6 +311,7 @@ export default function Viewer(){
         <div className="discovery-heading"><h1>Choose a video</h1>
           <nav className="quick-bar" aria-label="Viewing choices">
             {visible.length>0&&<button className="surprise" disabled={busy} onClick={()=>action('play',visible[Math.floor(Math.random()*visible.length)].id)}>Surprise me</button>}
+            {catalog.arcade?.formats.map(f=><button key={f.id} id={'game-'+f.id} className="game-start" disabled={busy} onClick={()=>setGame(f.id)}>{f.name}</button>)}
           </nav>
         </div>
         <div className="choice-board" ref={strip} onScroll={updateEdges}>{lanes.map((lane,laneIndex)=><div className="choice-lane" key={laneIndex}>{lane.map(group=><section className="subject-row" key={group.items[0].subject.trim().toLowerCase()} aria-label={group.label}>

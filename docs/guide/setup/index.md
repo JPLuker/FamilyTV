@@ -76,11 +76,11 @@ On the server, open `http://127.0.0.1:8080`. If the server has no desktop, run t
 ssh -L 18081:127.0.0.1:8080 user@server
 ```
 
-1. Create the parent account. Add a 6 to 12 digit parent PIN now if you can; you'll need it to start videos on a TV. FamilyTV signs you in and shows **Set up family viewing**, a list of five steps that ticks off as you go. Create a child profile.
+1. Create the parent account with a password of at least 12 characters. FamilyTV signs you in and walks you through five steps, one screen at a time: add a child, find your videos, choose what they can watch, set a 6 to 12 digit parent PIN (you need it to start videos on a TV), and link a TV or tablet. **Skip** moves past a step, and **Finish later** takes you to the dashboard. Until every step is done, the dashboard shows a **Setup** card with **Continue setup**.
 2. Under **Media library**, choose **Scan now**. The server imports the whole mounted folder and its subfolders, skips duplicates and checks hourly for additions.
 3. For a reviewed batch, open **Approval queue and library coverage**, choose the child, select matching videos and choose **Approve**. For an individual file, choose **Preview** to check it. Open **Review**, check the child under **Approved for**, then choose **Save review**. If the profile requires captions or described audio, verify those settings in the review too.
 
-You can now test in a browser. Under **Household devices**, choose **Get pairing code**. Paste the one-time viewer link into a separate browser profile or private window on the same computer. Opening it in your parent browser signs that browser out. The paired screen waits until you start a viewing session.
+You can now test in a browser. Under **Screens**, open **Link a screen** and choose **Get pairing code**. Paste the one-time viewer link into a separate browser profile or private window on the same computer. Opening it in your parent browser signs that browser out. The paired screen waits until you start a viewing session.
 
 ## Connect your phone and TV
 

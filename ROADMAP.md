@@ -48,6 +48,9 @@ Install on a phone and tablet and verify app-drawer launch, touch and rotation d
 
 ## M7B Educational Arcade acceptance
 
+**Status (0.38.0):** Quiz Show (multiple choice) and True/False are built, with parent and teacher controls and optional two-team classroom scoring. Picture Detective, Memory Match and matching are deferred: they need licensed pictures, which the fact library doesn't have yet.
+
+
 Treat the arcade as a bonus, not a release dependency. Budget at most one working week (40 engineering hours, excluding independent content acquisition). Prioritize multiple-choice Quiz Show and True/False, then Picture Detective, Memory Match and picture/name/concept matching if time and approved assets permit. Classroom quizzes reuse the same quiz engine with teacher-controlled pacing. Reuse existing web and TV components; no separate game engine, elaborate animation, network multiplayer, progression systems or explorable worlds. Ship only tested formats; if the time budget expires or verified content is unavailable, disable unfinished formats and proceed to M8. Use prevalidated questions or deterministic templates, verified answers and distractors, age/subject metadata and licensed assets; no runtime AI dependency. Audit eligible content rather than promising question counts.
 
 Post-v1.0 optional backlog (not release gates): odd one out, clue identification, fact explorer, bigger/smaller, higher/lower, timeline, geography, habitats, classification, fill in the blank, word scramble, image puzzles, fact-based arithmetic, larger knowledge adventures and expanded classroom competition. Reassess demand after release.

@@ -19,10 +19,12 @@ export default function DevicePairing({challenge,onPaired,profileRevision}:{
   const [code,setCode]=useState('')
   const [notice,setNotice]=useState('')
   const [busy,setBusy]=useState(false)
+  const [linkOpen,setLinkOpen]=useState(false)
+  const [loaded,setLoaded]=useState(false)
   useEffect(()=>{
     let mounted=true
     async function refresh(){
-      try{const value=await request<{devices:typeof screens}>(path);if(mounted)setScreens(value.devices)}
+      try{const value=await request<{devices:typeof screens}>(path);if(mounted){setScreens(value.devices);setLoaded(true)}}
       catch(e){if(mounted)setNotice(errorMessage(e))}
     }
     void refresh()
@@ -39,16 +41,16 @@ export default function DevicePairing({challenge,onPaired,profileRevision}:{
       if(method==='PUT'){onPaired();setNotice('TV authorized. Choose Open paired viewer on the TV.')}
     }catch(e){setNotice(errorMessage(e))}finally{setBusy(false)}
   }
-  return <section id="household-devices" aria-label="Household devices"><h2>Household devices</h2>
-    <p>Link phones, tablets and TVs to your account. Assign a viewing profile when the screen is ready to use.</p>
+  return <section id="household-devices" aria-label="Household devices"><h2>Screens</h2>
+    {challenge&&<button className="primary" disabled={busy} onClick={()=>change('PUT')}>Pair TV {challenge.slice(0,8)}</button>}
+    <details className="form-panel" open={linkOpen||(loaded&&!screens.length)||Boolean(code)||Boolean(challenge)} onToggle={e=>setLinkOpen(e.currentTarget.open)}><summary>Link a screen</summary>
     <label>New screen name (optional)<input value={name} maxLength={60} placeholder="Living room TV" onChange={e=>setName(e.target.value)}/></label>
-    <label className="toggle"><input type="checkbox" checked={allowStart} onChange={e=>setAllowStart(e.target.checked)}/> Allow the new device to start a one-video session with the parent PIN</label>
-    <p>Set your PIN under Parent sign-in settings.</p>
-    {challenge&&<button disabled={busy} onClick={()=>change('PUT')}>Pair TV {challenge.slice(0,8)}</button>}
-    <button disabled={busy} onClick={()=>change('POST')}>{code?'Replace pairing code':'Get pairing code'}</button>
+    <label className="toggle"><input type="checkbox" checked={allowStart} onChange={e=>setAllowStart(e.target.checked)}/> Start videos here with the parent PIN</label>
+    <button className={challenge?'quiet':'primary'} disabled={busy} onClick={()=>change('POST')}>{code?'Replace pairing code':'Get pairing code'}</button>
     {code&&<><p>Device pairing code <strong>{code}</strong> · valid for 10 minutes</p>
       <label>One-time viewer link<input readOnly value={location.origin+'/watch#'+code} onFocus={e=>e.target.select()}/></label>
       <p>Use this link in the child’s browser. Opening it in the parent browser signs you out.</p></>}
+    </details>
     {screens.map((screen,index)=>{
       const title=screen.name||'Screen '+(index+1)
       return <div key={screen.id}><h3>{title}</h3>
@@ -57,8 +59,8 @@ export default function DevicePairing({challenge,onPaired,profileRevision}:{
         try{await request(path,'PATCH',{device:screen.id,name:draft.trim()});setScreens(old=>old.map(d=>d.id===screen.id?{...d,name:draft.trim()}:d));setEditing('')}
         catch(err){setNotice(errorMessage(err))}finally{setBusy(false)}
       }}><label>Screen name<input autoFocus required maxLength={60} value={draft} onChange={e=>setDraft(e.target.value)}/></label>
-        <button disabled={busy||!draft.trim()}>Save name</button><button type="button" disabled={busy} onClick={()=>setEditing('')}>Cancel</button></form>:
-        <button onClick={()=>{setDraft(screen.name||'');setEditing(screen.id)}}>Rename {title}</button>}
+        <button className="primary" disabled={busy||!draft.trim()}>Save name</button><button type="button" disabled={busy} onClick={()=>setEditing('')}>Cancel</button></form>:
+        <button className="quiet" onClick={()=>{setDraft(screen.name||'');setEditing(screen.id)}}>Rename {title}</button>}
       <label>Viewing profile for {title}
       <select disabled={busy} value={screen.profile} onChange={async e=>{
         const profile=e.target.value

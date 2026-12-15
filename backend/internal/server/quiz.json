@@ -1,0 +1,356 @@
+{
+ "starter-001": {
+  "question": "What is the star at the center of our solar system?",
+  "answer": "The Sun",
+  "wrong": [
+   "The Moon",
+   "Earth"
+  ],
+  "false": "The Moon is the star at the center of our solar system."
+ },
+ "starter-002": {
+  "question": "How many planets travel around the Sun?",
+  "answer": "Eight",
+  "wrong": [
+   "Three",
+   "Twenty"
+  ],
+  "false": "Twenty planets travel around the Sun."
+ },
+ "starter-003": {
+  "question": "How many moons does Mercury have?",
+  "answer": "None",
+  "wrong": [
+   "Two",
+   "Ten"
+  ],
+  "false": "Mercury has ten moons."
+ },
+ "starter-004": {
+  "question": "How many moons does Venus have?",
+  "answer": "None",
+  "wrong": [
+   "Four",
+   "Twenty"
+  ],
+  "false": "Venus has four moons."
+ },
+ "starter-005": {
+  "question": "What kind of planet is Pluto?",
+  "answer": "A dwarf planet",
+  "wrong": [
+   "A giant gas planet",
+   "A star"
+  ],
+  "false": "Pluto is a star beyond Neptune."
+ },
+ "starter-006": {
+  "question": "Which galaxy is our solar system part of?",
+  "answer": "The Milky Way",
+  "wrong": [
+   "The Andromeda galaxy",
+   "The Kuiper Belt"
+  ],
+  "false": "Our solar system is part of the Andromeda galaxy."
+ },
+ "starter-007": {
+  "question": "What is the icy region beyond Neptune called?",
+  "answer": "The Kuiper Belt",
+  "wrong": [
+   "The Milky Way",
+   "The Sahara"
+  ],
+  "false": "The icy region beyond Neptune is called the Sahara."
+ },
+ "starter-008": {
+  "question": "What can some asteroids have?",
+  "answer": "Moons of their own",
+  "wrong": [
+   "Forests",
+   "Cities"
+  ],
+  "false": "No asteroid has a moon."
+ },
+ "starter-009": {
+  "question": "How many legs does a bee have?",
+  "answer": "Six",
+  "wrong": [
+   "Four",
+   "Ten"
+  ],
+  "false": "A bee has ten legs."
+ },
+ "starter-010": {
+  "question": "How many legs does a spider have?",
+  "answer": "Eight",
+  "wrong": [
+   "Six",
+   "Four"
+  ],
+  "false": "A spider has four legs."
+ },
+ "starter-011": {
+  "question": "Which part of an insect's body do its legs grow from?",
+  "answer": "The middle section",
+  "wrong": [
+   "The head",
+   "The tip of the tail"
+  ],
+  "false": "An insect's legs grow from its head."
+ },
+ "starter-012": {
+  "question": "How many pairs of wings does a butterfly have?",
+  "answer": "Two",
+  "wrong": [
+   "One",
+   "Six"
+  ],
+  "false": "A butterfly has six pairs of wings."
+ },
+ "starter-013": {
+  "question": "Where does a beetle keep its flying wings?",
+  "answer": "Under hard covers",
+  "wrong": [
+   "On its head",
+   "Inside its legs"
+  ],
+  "false": "A beetle keeps its flying wings inside its legs."
+ },
+ "starter-014": {
+  "question": "What shape are a fly's tiny balancing organs?",
+  "answer": "Like clubs",
+  "wrong": [
+   "Like stars",
+   "Like cubes"
+  ],
+  "false": "A fly has tiny balancing organs shaped like stars."
+ },
+ "starter-015": {
+  "question": "How many antennae does an insect have?",
+  "answer": "Two",
+  "wrong": [
+   "Six",
+   "Ten"
+  ],
+  "false": "An insect has ten antennae."
+ },
+ "starter-016": {
+  "question": "What does a flea not have?",
+  "answer": "Wings",
+  "wrong": [
+   "Legs",
+   "A head"
+  ],
+  "false": "A flea is an insect with four wings."
+ },
+ "starter-017": {
+  "question": "How do whales breathe air?",
+  "answer": "Through lungs",
+  "wrong": [
+   "Through gills",
+   "Through their tails"
+  ],
+  "false": "Whales breathe through their tails."
+ },
+ "starter-018": {
+  "question": "What does a mother dolphin feed her calf?",
+  "answer": "Milk",
+  "wrong": [
+   "Seaweed",
+   "Sand"
+  ],
+  "false": "A mother dolphin feeds her calf sand."
+ },
+ "starter-019": {
+  "question": "What kind of animals are seals and sea lions?",
+  "answer": "Marine mammals",
+  "wrong": [
+   "Insects",
+   "Birds"
+  ],
+  "false": "Seals and sea lions are insects."
+ },
+ "starter-020": {
+  "question": "Which animals belong to the same group as manatees?",
+  "answer": "Dugongs",
+  "wrong": [
+   "Sharks",
+   "Octopuses"
+  ],
+  "false": "Manatees and octopuses belong to the same group of marine mammals."
+ },
+ "starter-021": {
+  "question": "What is wind?",
+  "answer": "Moving air",
+  "wrong": [
+   "Moving rock",
+   "Falling sand"
+  ],
+  "false": "Wind is moving rock."
+ },
+ "starter-022": {
+  "question": "What can a cloud hold?",
+  "answer": "Tiny drops of water",
+  "wrong": [
+   "Tiny pebbles",
+   "Tiny seashells"
+  ],
+  "false": "A cloud is made of tiny pebbles."
+ },
+ "starter-023": {
+  "question": "What can cold clouds hold?",
+  "answer": "Ice crystals",
+  "wrong": [
+   "Pebbles",
+   "Feathers"
+  ],
+  "false": "Cold clouds can hold feathers."
+ },
+ "starter-024": {
+  "question": "What can tiny water drops in a cloud do when they bump into each other?",
+  "answer": "Join together",
+  "wrong": [
+   "Turn into rocks",
+   "Turn into stars"
+  ],
+  "false": "Water drops in a cloud turn into stars when they bump into each other."
+ },
+ "starter-025": {
+  "question": "When water evaporates from your wet skin, what does it carry away?",
+  "answer": "Heat",
+  "wrong": [
+   "Your shadow",
+   "Your voice"
+  ],
+  "false": "When water evaporates from your wet skin, it makes you warmer."
+ },
+ "starter-026": {
+  "question": "Where can rain soak into?",
+  "answer": "The ground",
+  "wrong": [
+   "The Sun",
+   "The Moon"
+  ],
+  "false": "Rain can never soak into the ground."
+ },
+ "starter-027": {
+  "question": "Where can water from a stream end up?",
+  "answer": "The ocean",
+  "wrong": [
+   "The Moon",
+   "The Sun"
+  ],
+  "false": "Water in a stream can never reach the ocean."
+ },
+ "starter-028": {
+  "question": "What do plants release into the air?",
+  "answer": "Water vapor",
+  "wrong": [
+   "Sand",
+   "Pebbles"
+  ],
+  "false": "Plants never release water into the air."
+ },
+ "starter-029": {
+  "question": "What can a bee carry from one flower to another?",
+  "answer": "Pollen",
+  "wrong": [
+   "Pebbles",
+   "Sand"
+  ],
+  "false": "A bee can never carry pollen."
+ },
+ "starter-030": {
+  "question": "What can move pollen between plants?",
+  "answer": "Wind",
+  "wrong": [
+   "Moonlight",
+   "Shadows"
+  ],
+  "false": "Wind can never move pollen."
+ },
+ "starter-031": {
+  "question": "Besides wind and animals, what carries pollen for some plants?",
+  "answer": "Water",
+  "wrong": [
+   "Moonlight",
+   "Shadows"
+  ],
+  "false": "No plant ever has its pollen carried by water."
+ },
+ "starter-032": {
+  "question": "What does nectar give pollinators?",
+  "answer": "Energy",
+  "wrong": [
+   "Wings",
+   "Stripes"
+  ],
+  "false": "Nectar gives pollinators wings."
+ },
+ "starter-033": {
+  "question": "What can pollen provide for a pollinator?",
+  "answer": "Protein",
+  "wrong": [
+   "Feathers",
+   "Wings"
+  ],
+  "false": "Pollen gives pollinators their wings."
+ },
+ "starter-034": {
+  "question": "What can help a flower attract its pollinators?",
+  "answer": "Its scent",
+  "wrong": [
+   "The soil",
+   "Its roots"
+  ],
+  "false": "A flower's scent always drives its pollinators away."
+ },
+ "starter-035": {
+  "false": "No animal ever takes nest materials from flowers."
+ },
+ "starter-036": {
+  "question": "What does pollination help flowering plants make?",
+  "answer": "Seeds",
+  "wrong": [
+   "Rocks",
+   "Clouds"
+  ],
+  "false": "Pollination stops flowering plants from making seeds."
+ },
+ "starter-037": {
+  "question": "How many meters are in a kilometer?",
+  "answer": "1,000",
+  "wrong": [
+   "10",
+   "100"
+  ],
+  "false": "A kilometer is ten meters."
+ },
+ "starter-038": {
+  "question": "How many millimeters make one centimeter?",
+  "answer": "10",
+  "wrong": [
+   "100",
+   "1,000"
+  ],
+  "false": "A hundred millimeters make one centimeter."
+ },
+ "starter-039": {
+  "question": "How many centimeters are in a meter?",
+  "answer": "100",
+  "wrong": [
+   "10",
+   "1,000"
+  ],
+  "false": "A meter is ten centimeters."
+ },
+ "starter-040": {
+  "question": "How many milliliters does a liter hold?",
+  "answer": "1,000",
+  "wrong": [
+   "10",
+   "100"
+  ],
+  "false": "A liter holds ten milliliters."
+ }
+}

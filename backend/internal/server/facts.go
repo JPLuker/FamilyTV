@@ -23,6 +23,16 @@ type Fact struct {
 	Source   string `json:"source"`
 	URL      string `json:"url,omitempty"`
 	Custom   bool   `json:"custom,omitempty"`
+	Quiz     *Quiz  `json:"quiz,omitempty"`
+}
+
+// Quiz holds a fact's prepared game content. Answer comes from the fact itself;
+// Wrong lists plainly wrong choices; False is a false version for True or false.
+type Quiz struct {
+	Question string   `json:"question,omitempty"`
+	Answer   string   `json:"answer,omitempty"`
+	Wrong    []string `json:"wrong,omitempty"`
+	False    string   `json:"false,omitempty"`
 }
 
 // LessonStep points at an approved video or a fact. Video steps still pass the
@@ -48,10 +58,20 @@ const (
 
 //go:embed facts.json
 var starterFactsJSON []byte
+
+//go:embed quiz.json
+var starterQuizJSON []byte
 var starterFacts = func() []Fact {
 	var facts []Fact
+	var quizzes map[string]*Quiz
 	if err := json.Unmarshal(starterFactsJSON, &facts); err != nil {
 		panic(err)
+	}
+	if err := json.Unmarshal(starterQuizJSON, &quizzes); err != nil {
+		panic(err)
+	}
+	for i := range facts {
+		facts[i].Quiz = quizzes[facts[i].ID]
 	}
 	return facts
 }()
@@ -147,6 +167,12 @@ func cleanFact(f Fact) (Fact, string) {
 	case f.Source == "" || len([]rune(f.Source)) > 120:
 		return f, "Name the source in 1 to 120 characters."
 	}
+	if problem := cleanQuiz(f.Quiz); problem != "" {
+		return f, problem
+	}
+	if f.Quiz != nil && f.Quiz.Question == "" && f.Quiz.False == "" {
+		f.Quiz = nil
+	}
 	if f.URL != "" {
 		u, err := url.Parse(f.URL)
 		if err != nil || len(f.URL) > 500 || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" {
@@ -154,6 +180,38 @@ func cleanFact(f Fact) (Fact, string) {
 		}
 	}
 	return f, ""
+}
+
+// cleanQuiz trims a fact's game content in place. A question needs its answer
+// and one to three different wrong choices.
+func cleanQuiz(q *Quiz) string {
+	if q == nil {
+		return ""
+	}
+	q.Question, q.Answer, q.False = strings.TrimSpace(q.Question), strings.TrimSpace(q.Answer), strings.TrimSpace(q.False)
+	wrong := []string{}
+	for _, w := range q.Wrong {
+		if w = strings.TrimSpace(w); w != "" {
+			wrong = append(wrong, w)
+		}
+	}
+	q.Wrong = wrong
+	seen := map[string]bool{strings.ToLower(q.Answer): true}
+	for _, w := range wrong {
+		if seen[strings.ToLower(w)] || len([]rune(w)) > 60 {
+			return "Make each quiz choice different and up to 60 characters."
+		}
+		seen[strings.ToLower(w)] = true
+	}
+	switch {
+	case len([]rune(q.Question)) > 160 || len([]rune(q.Answer)) > 60 || len([]rune(q.False)) > 280:
+		return "Keep the quiz question to 160 characters, choices to 60 and the false version to 280."
+	case q.Question != "" && (q.Answer == "" || len(wrong) == 0 || len(wrong) > 3):
+		return "A quiz question needs its answer and one to three wrong choices."
+	case q.Question == "" && (q.Answer != "" || len(wrong) > 0):
+		return "Write the quiz question for this answer."
+	}
+	return ""
 }
 
 func (s *Server) parentOnly(w http.ResponseWriter, r *http.Request) bool {
@@ -307,6 +365,7 @@ type importRow struct {
 	Source    string `json:"source"`
 	URL       string `json:"url"`
 	SourceURL string `json:"source_url"`
+	Quiz      *Quiz  `json:"quiz"`
 }
 
 func (s *Server) importFacts(w http.ResponseWriter, r *http.Request) {
@@ -341,7 +400,7 @@ func (s *Server) importFacts(w http.ResponseWriter, r *http.Request) {
 	}
 	added, skipped, problems := []Fact{}, 0, []rowError{}
 	for i, row := range rows {
-		f := Fact{Text: row.Text, Subject: cmp(row.Subject, row.Topic), Source: row.Source, URL: cmp(row.URL, row.SourceURL), GradeMax: 12}
+		f := Fact{Text: row.Text, Subject: cmp(row.Subject, row.Topic), Source: row.Source, URL: cmp(row.URL, row.SourceURL), GradeMax: 12, Quiz: row.Quiz}
 		if row.GradeMin != nil {
 			f.GradeMin = *row.GradeMin
 		}

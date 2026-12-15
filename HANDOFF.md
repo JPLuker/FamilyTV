@@ -2,9 +2,9 @@
 
 ## Start here
 
-**Status:** web and server 0.37.3, Android 0.37.0 (version code 37). Feature work for v1.0 is in: Classroom Mode and the fun-fact library (M7A), watch-together profiles, starting any child on any screen, in-app parent mode on Android, and a dashboard setup list. M8 automated validation is recorded in `docs/VALIDATION.md`. The user guides are in `docs/guide/` (setup and everyday use, including the AI prompts section). What remains needs Joseph on real hardware. Do not tag a release candidate until Joseph signs off.
+**Status:** web and server 0.38.0, Android 0.38.0 (version code 38). Feature work for v1.0 is in: Classroom Mode and the fun-fact library (M7A), watch-together profiles, starting any child on any screen, in-app parent mode on Android, a guided first-run setup (one step per screen), and two optional games, Quiz and True or false (M7B). M8 automated validation is recorded in `docs/VALIDATION.md`. The user guides are in `docs/guide/` (setup and everyday use, including the AI prompts section). What remains needs Joseph on real hardware. Do not tag a release candidate until Joseph signs off.
 
-**Verified here:** Go tests with PostgreSQL and `go vet`, Playwright with axe (6 of 6), `scripts/compose-smoke.sh` against a local image build, and a LukerPlus-like Compose run on port 8095. Android only builds and tests in CI because this sandbox has no Android SDK. See `CHANGELOG.md` for each version.
+**Verified here:** Go tests with PostgreSQL and `go vet`, Playwright with axe (7 of 7), `scripts/compose-smoke.sh` against a local image build, and a LukerPlus-like Compose run on port 8095. Android only builds and tests in CI because this sandbox has no Android SDK. See `CHANGELOG.md` for each version.
 
 ### Joseph's test on LukerPlus, phone and TV
 
@@ -18,6 +18,10 @@ Android APK: [FamilyTV-Android-debug from CI run 49590294091](https://github.com
 6. TV: do it again with the watch-together group. Only videos approved for both children appear.
 7. TV: the round subject icons on the board are pictures for the subject, not video thumbnails.
 8. Optional: create a Classroom profile and a two-step lesson, then present it on the TV with the remote (Next, Play video, Back).
+9. Phone browser, fresh install only: create the account. Setup walks through five screens, one at a time. Try **Skip** and **Finish later**, then **Continue setup** on the dashboard.
+10. Dashboard: **Edit** a child, open **Games**, tick **Show games**, save.
+11. TV: start that child's session. **Quiz** and **True or false** appear next to **Surprise me**. Play a Quiz round with the remote only (arrows, OK, Back). Check the right answer and its source show after each pick, the score shows at the end, and nothing starts a new round by itself.
+12. TV: turn on **Read questions aloud** and **Sounds** for that child and play a True or false round. Note whether the TV speaks and plays sounds; this depends on the TV's browser.
 
 ### Open issues
 
@@ -30,7 +34,7 @@ Android APK: [FamilyTV-Android-debug from CI run 49590294091](https://github.com
 
 - A watch-together group shows only videos approved for every child unless a parent switches it to "any child".
 - Facts have no pictures yet. The roadmap's "authentic-image library" for facts is not built.
-- The Educational Arcade (M7B) is optional and not started.
+- Games (M7B): Quiz and True or false are built and off by default. Picture games are deferred until facts have licensed pictures.
 
 ## Parent dashboard, web 0.34.0
 

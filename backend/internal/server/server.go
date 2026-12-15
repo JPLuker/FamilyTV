@@ -327,6 +327,7 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("GET /api/watch/device", s.deviceStatus)
 	mux.HandleFunc("POST /api/watch/join", s.joinViewing)
 	mux.HandleFunc("GET /api/watch", s.watchCatalog)
+	mux.HandleFunc("GET /api/watch/arcade/{format}", s.arcadeGame)
 	mux.HandleFunc("GET /api/watch/ending-music", s.endingMusic)
 	mux.HandleFunc("POST /api/watch/bookmark", s.bookmark)
 	mux.HandleFunc("POST /api/watch/leave", s.watchAction)

@@ -6,6 +6,7 @@ import {ApiError, errorMessage, request} from './api'
 import {grades} from './FactLibrary'
 import ProfileTime,{type Policy} from './ProfileTime'
 import {avatars} from './avatars'
+import GameSettings,{type ArcadeSettings} from './GameSettings'
 
 type Settings = {
  kind?:string
@@ -29,6 +30,7 @@ type Settings = {
   high_contrast:boolean
   ending_music:boolean
   reduced_motion: boolean
+ arcade?:ArcadeSettings
 }
 type Profile = Settings & {id: string}
 const defaults: Settings = {quiet_ending:false,discovery:discoveryDefaults,name:'', navigation:'visual', captions:false, audio_description:false, reduced_motion:false,large_text:false,high_contrast:false,ending_music:false}
@@ -37,6 +39,7 @@ const toggles = [['resume_videos','Resume a video from its saved position'], ['c
 
 export default function Profiles({onExpired,onProfiles,onChanged,factRevision}: {onExpired: () => void;onProfiles:(present:boolean)=>void;onChanged:()=>void;factRevision:number}) {
   const [topics,setTopics] = useState<string[]>([])
+  const [formOpen,setFormOpen] = useState(false)
   useEffect(()=>{
     let active=true
     request<{subjects:string[]}>('facts').then(result=>{if(active)setTopics(result.subjects)}).catch(()=>{/* The topic list falls back to Any topic. */})
@@ -71,10 +74,12 @@ export default function Profiles({onExpired,onProfiles,onChanged,factRevision}: 
     if(!loading && !error)onProfiles(profiles.length>0)
   },[loading,error,profiles,onProfiles])
   function reset() {
+    setFormOpen(false)
     setEditing(undefined)
     setSettings(defaults)
   }
   function edit({id,...values}:Profile) {
+    setFormOpen(true)
     setEditing(id)
     setSettings({...values,discovery:{...discoveryDefaults,...values.discovery}})
     setNotice('')
@@ -115,17 +120,18 @@ export default function Profiles({onExpired,onProfiles,onChanged,factRevision}: 
     {loading && <p role="status">Loading profiles…</p>}
     {error && <p role="alert">{error} <button onClick={() => setReload(n => n+1)}>Reload profiles</button></p>}
     {!error && !loading && !profiles.length && <p>Add a profile to choose a child’s viewing preferences.</p>}
-    <ul aria-label="Child profiles">{profiles.map(p => <li key={p.id}>
-      <strong><span aria-hidden="true">{avatars[p.avatar||'']}</span> {p.name}</strong> · {[p.kind==='classroom'?'Classroom':'',p.kind==='together'?'Watch together: '+(p.members||[]).map(id=>profiles.find(c=>c.id===id)?.name).filter(Boolean).join(' and '):'',p.grade?(p.grade==='K'?'Kindergarten':'Grade '+p.grade):'',navigationModes[p.navigation],...toggles.filter(([key])=>p[key]).map(([,label])=>label)].filter(Boolean).join(' · ')}
+    <ul aria-label="Child profiles" className="profile-list">{profiles.map(p => <li key={p.id}>
+      <strong><span aria-hidden="true">{avatars[p.avatar||'']}</span> {p.name}</strong> · {[p.kind==='classroom'?'Classroom':'',p.kind==='together'?'Watch together: '+(p.members||[]).map(id=>profiles.find(c=>c.id===id)?.name).filter(Boolean).join(' and '):'',p.grade?(p.grade==='K'?'Kindergarten':'Grade '+p.grade):'',navigationModes[p.navigation],...toggles.filter(([key])=>p[key]).map(([,label])=>label),p.arcade?.enabled?'Games':''].filter(Boolean).join(' · ')}
       <div className="actions">
-        <button disabled={busy} aria-label={'Viewing session for '+p.name} onClick={()=>setSessionProfile(p)}>Session</button>
-        <button disabled={busy} onClick={() => edit(p)} aria-label={'Edit '+p.name}>Edit</button>
-        <button disabled={busy} onClick={() => remove(p)} aria-label={'Remove '+p.name}>Remove</button>
+        <button className="quiet" disabled={busy} aria-label={'Viewing session for '+p.name} onClick={()=>setSessionProfile(p)}>Session</button>
+        <button className="quiet" disabled={busy} onClick={() => edit(p)} aria-label={'Edit '+p.name}>Edit</button>
+        <button className="quiet" disabled={busy} onClick={() => remove(p)} aria-label={'Remove '+p.name}>Remove</button>
       </div>
     </li>)}</ul>
     {sessionProfile&&<SessionControls key={"session-"+sessionProfile.id} profile={sessionProfile} close={()=>setSessionProfile(undefined)}/>}
+    <details className="form-panel" open={formOpen||(!loading&&!error&&!profiles.length)||Boolean(editing)} onToggle={e=>setFormOpen(e.currentTarget.open)}>
+    <summary>{editing ? 'Edit profile' : 'Add a profile'}</summary>
     <form onSubmit={save}>
-      <h3>{editing ? 'Edit profile' : 'New profile'}</h3>
       <label htmlFor="child-name">Profile name</label>
       <input ref={nameInput} id="child-name" value={settings.name} maxLength={50} required onChange={e => setSettings({...settings,name:e.target.value})}/>
       <label>Profile type<select value={settings.kind||''} onChange={e=>setSettings({...settings,kind:e.target.value})}>
@@ -156,11 +162,13 @@ export default function Profiles({onExpired,onProfiles,onChanged,factRevision}: 
       </details>
       <ProfileTime key={editing||"new"} value={settings.viewing_policy||{}} change={viewing_policy=>setSettings({...settings,viewing_policy})}/>
       <label>Ending fact topic<select value={settings.ending_topic||''} onChange={e=>setSettings({...settings,ending_topic:e.target.value})}><option value="">Any topic</option>{[...new Set([...topics,...(settings.ending_topic?[settings.ending_topic]:[])])].map(topic=><option key={topic}>{topic}</option>)}</select></label>
+      <GameSettings value={settings.arcade||{}} classroom={settings.kind==='classroom'} change={arcade=>setSettings({...settings,arcade})}/>
       <DiscoverySettings value={settings.discovery} change={discovery=>setSettings({...settings,discovery})}/>
       {toggles.map(([key,label]) => <label className="toggle" key={key}><input type="checkbox" checked={settings[key]} onChange={e=>setSettings({...settings,[key]:e.target.checked})}/> {label}</label>)}
-      <button disabled={busy||loading}>{editing ? 'Save changes' : 'Add profile'}</button>
-      {editing && <button type="button" onClick={reset} disabled={busy}>Cancel</button>}
+      <button className="primary" disabled={busy||loading}>{editing ? 'Save changes' : 'Add profile'}</button>
+      {editing && <button type="button" className="quiet" onClick={reset} disabled={busy}>Cancel</button>}
     </form>
+    </details>
     <p role="status">{notice}</p>
     <a href="/api/profiles/export" download>Export profile settings</a>
   </>

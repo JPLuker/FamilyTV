@@ -419,7 +419,7 @@ func (s *Server) watchCatalog(w http.ResponseWriter, r *http.Request) {
 	if p.ResumeVideos {
 		resume = marks[v.Current].Position
 	}
-	write(w, 200, map[string]any{"rotation": v.Rotation, "items": items, "list": list, "shelf": shelf, "resume": resume, "page": 0, "pages": 1, "discovery": p.Discovery, "current": current, "deadline": v.cutoff(), "server_time": now.UnixMilli(), "captions": p.Captions, "avatar": p.Avatar, "navigation": p.Navigation, "reduced_motion": p.ReducedMotion, "large_text": p.LargeText, "high_contrast": p.HighContrast, "ending_topic": p.EndingTopic, "quiet_ending": p.QuietEnding, "ending_music": p.EndingMusic && !p.QuietEnding, "kind": p.Kind, "ending_facts": endingFacts, "facts": facts, "lessons": lessons})
+	write(w, 200, map[string]any{"rotation": v.Rotation, "items": items, "list": list, "shelf": shelf, "resume": resume, "page": 0, "pages": 1, "discovery": p.Discovery, "current": current, "deadline": v.cutoff(), "server_time": now.UnixMilli(), "captions": p.Captions, "avatar": p.Avatar, "navigation": p.Navigation, "reduced_motion": p.ReducedMotion, "large_text": p.LargeText, "high_contrast": p.HighContrast, "ending_topic": p.EndingTopic, "quiet_ending": p.QuietEnding, "ending_music": p.EndingMusic && !p.QuietEnding, "kind": p.Kind, "ending_facts": endingFacts, "facts": facts, "lessons": lessons, "arcade": s.arcadeMenu(p)})
 }
 func (s *Server) watchAction(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()

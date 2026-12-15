@@ -5,7 +5,7 @@ title: Using FamilyTV
 
 # Use FamilyTV every day
 
-This guide covers what you do after setup: profiles, approving videos, sessions, screens, fun facts and Classroom Mode. If FamilyTV isn't running yet, start with the [setup guide](../setup/).
+This guide covers what you do after setup: profiles, approving videos, sessions, screens, fun facts, Classroom Mode and games. If FamilyTV isn't running yet, start with the [setup guide](../setup/).
 
 <nav class="jump" aria-label="Guide sections">
 <a href="#profiles">Profiles</a>
@@ -14,6 +14,7 @@ This guide covers what you do after setup: profiles, approving videos, sessions,
 <a href="#screens">Screens</a>
 <a href="#fun-facts">Fun facts</a>
 <a href="#classroom-mode">Classroom Mode</a>
+<a href="#games">Games</a>
 <a href="#accessibility">Accessibility</a>
 <a href="#backups-and-updates">Backups and updates</a>
 <a href="#using-ai-to-help-manage-your-library">Using AI</a>
@@ -77,7 +78,8 @@ Open **Fun facts** in the dashboard. FamilyTV comes with 40 starter facts. Every
 
 - **Browse, add and import facts:** filter by subject, search, hide a fact you don't want, or add your own.
 - Hidden facts never appear on a child's screen.
-- **Import or export facts** takes a JSON file of up to 8 MB. It can be a list of facts, or an object with a `facts` list. Each fact needs `text` (up to 280 characters), `subject` (up to 40 characters, no commas; `topic` also works) and `source` (up to 120 characters). `grade_min` and `grade_max` are 0 to 12, where 0 is kindergarten; leave them out for all grades. `url` or `source_url` is optional. Other fields are ignored. Facts you already have are skipped, and the import tells you which rows had problems.
+- **Import or export facts** takes a JSON file of up to 8 MB. It can be a list of facts, or an object with a `facts` list. Each fact needs `text` (up to 280 characters), `subject` (up to 40 characters, no commas; `topic` also works) and `source` (up to 120 characters). `grade_min` and `grade_max` are 0 to 12, where 0 is kindergarten; leave them out for all grades. `url` or `source_url` is optional. `quiz` is optional too; see [Games](#games). Other fields are ignored. Facts you already have are skipped, and the import tells you which rows had problems.
+- **Game questions (optional)** on a fact you add: a quiz question with its right answer and up to three wrong answers, and a false version of the fact for True or false. Check each answer against the fact's source.
 - **Export the facts you added** saves your own facts in the same format, so you can edit them and import them again.
 
 ```json
@@ -91,6 +93,28 @@ Open **Fun facts** in the dashboard. FamilyTV comes with 40 starter facts. Every
 Create a profile with **Profile type: Classroom**. Choose a grade and, if you like, a list of subjects, one per line. The classroom screen then shows only approved videos and facts in those subjects and that grade.
 
 Under **Classroom lessons**, build a lesson: give it a title, add approved videos and facts, and put them in order. On the classroom screen, open the lesson. You move through it with **Back** and **Next**; videos play only when you choose **Play video**. **Fact cards** steps through up to 20 facts for the class.
+
+## Games
+
+Games are off until you turn them on. Open a profile with **Edit**, open **Games** and tick **Show games**. Then choose:
+
+- **Games to show:** **Quiz** (pick the right answer) and **True or false**.
+- **Easier quiz:** two answers instead of three.
+- **Sounds for right and wrong answers** and **Read questions aloud.**
+- **Keep score for two teams** (Classroom profiles only).
+
+The game buttons sit next to **Surprise me** on the child's screen. A round is five questions with no timer. After each answer the screen shows the right answer and the fact's source, and the child chooses **Next question**. At the end it shows the score with **Play again** and **Back to videos**; another round never starts by itself. When viewing time ends, the game closes with the session.
+
+Questions come only from the fact library, for the profile's grade and, in a classroom, its subjects. The 40 starter facts have prepared questions and false versions. A fact without a prepared question becomes "Which topic is this fact about?", which needs facts from at least two subjects for an easier quiz and three for the normal one. True or false uses only false versions someone wrote; FamilyTV never changes a fact to make it false. If there isn't enough for a round, that game's button doesn't show.
+
+On a classroom screen with team scoring, the teacher picks the answer the class agrees on, then marks **Team A got it** or **Team B got it** before **Next question**.
+
+In a fact file, `quiz` looks like this. All parts are optional, but a question needs its answer and one to three wrong answers.
+
+```json
+{"text": "Owls can turn their heads about 270 degrees.", "subject": "Animals", "source": "Your source",
+ "quiz": {"question": "How far can an owl turn its head?", "answer": "About 270 degrees", "wrong": ["About 90 degrees", "All the way around"], "false": "Owls cannot turn their heads at all."}}
+```
 
 ## Accessibility
 

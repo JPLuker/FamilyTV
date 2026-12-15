@@ -165,3 +165,23 @@ main.child-world.playing {min-height:100dvh;max-width:none;margin:0;background:#
 .lesson-video h2,.lesson-video p{margin:0}
 .presenter-controls{display:flex;gap:.6rem;flex-wrap:wrap}
 .viewer.contrast .fact-card{background:#111}
+.child-world .game-start{background:#d9f3e4;color:#1e4a37;border:0;box-shadow:none}
+.game{display:grid;gap:1rem;align-content:start;max-width:52rem;width:100%;margin-inline:auto}
+.game .player-toolbar{display:flex;align-items:center;gap:.75rem}.game .player-toolbar h1{margin:0}
+.game .player-toolbar button{min-width:48px;min-height:48px;font-size:1.4rem}
+.game .step-count{margin:0;font-weight:650}
+.game-card blockquote{font-size:clamp(1.4em,3.8vw,2.6em)}
+.game-fact{margin:.8rem 0 0;font-size:1.1em}
+.game-choices,.game-teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.7rem}
+.game-choices button,.game-teams button{min-height:64px;font-size:1.25em;border-radius:1.1rem;background:var(--card);color:var(--sky-ink)}
+.game-choices button[aria-disabled=true]{cursor:default}
+.game-choices button.right{background:#bfeccf;outline:4px solid #1f7a4a}
+.game-choices button.right::after{content:" ✓"}
+.game-choices button.wrong{background:#ffd9d2}
+.game-choices button.wrong::after{content:" ✗"}
+.game-teams button[aria-pressed=true]{background:#ffe09c}
+.game-feedback{display:grid;gap:.3rem}.game-feedback p{margin:0;font-size:1.15em}
+.game .game-next{justify-self:start;min-height:56px;padding-inline:1.6em;background:var(--sky-ink);color:white}
+.game-end h2{font-size:clamp(1.6em,4vw,2.4em);margin:.5rem 0 1rem}
+.viewer.contrast .game-choices button.right{background:#0a3;color:#fff}
+.viewer.contrast .game-choices button.wrong{background:#a10;color:#fff}

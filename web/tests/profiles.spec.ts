@@ -1,7 +1,7 @@
 import {finishInstants} from '../src/finishTime'
 import {createHash,randomUUID} from 'node:crypto'
 import AxeBuilder from '@axe-core/playwright'
-import {test,expect} from '@playwright/test'
+import {test,expect,type Page} from '@playwright/test'
 
 test('parent can edit, export and remove a returning child profile',async({page,browser})=>{
   test.setTimeout(90000)
@@ -28,12 +28,19 @@ test('parent can edit, export and remove a returning child profile',async({page,
     await page.getByLabel('Password').fill(password)
     await page.getByRole('button',{name:'Sign in'}).click()
   }
-  // Creating the account signs the parent straight in, to a short setup list.
-  const setupList=page.getByRole('navigation',{name:'Set up family viewing'})
-  await expect(setupList.getByText('0 of 5 steps done',{exact:false})).toBeVisible()
+  // Creating the account signs the parent straight in, to a setup guide that shows one step at a time.
+  for(const [i,title] of ['Add a child','Find your videos','Choose what they can watch','Set a parent PIN','Link a TV or tablet'].entries()){
+    await expect(page.getByRole('heading',{name:title,level:1})).toBeVisible()
+    await expect(page.getByText(`Step ${i+1} of 5`)).toBeVisible()
+    await checkAccessibility(page)
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
+    await page.getByRole('button',{name:'Skip'}).click()
+  }
+  await expect(page.getByRole('heading',{name:'Setup paused'})).toBeVisible()
+  await page.getByRole('button',{name:'Open dashboard'}).click()
+  const setupCard=page.getByRole('navigation',{name:'Setup'})
+  await expect(setupCard.getByText('0 of 5 steps done',{exact:false})).toBeVisible()
   await checkAccessibility(page)
-  await page.getByRole('link',{name:'Create your first child profile'}).click()
-  await expect(page.getByLabel('Profile name')).toBeFocused()
   await page.getByText('Discovery preferences',{exact:true}).click()
   await page.getByLabel('Reading detail').selectOption('detail')
   await page.getByLabel('Profile avatar').selectOption('leaf')
@@ -46,7 +53,7 @@ test('parent can edit, export and remove a returning child profile',async({page,
   await page.getByLabel('Larger text').check()
   await page.getByLabel('Navigation').selectOption('visual-text')
   await page.getByRole('button',{name:'Add profile'}).click()
-  await expect(page.getByRole('link',{name:'Scan your media folder'})).toBeVisible()
+  await expect(setupCard.getByText('Next: Find your videos')).toBeVisible()
   await expect(page.getByRole('status')).toHaveText('Saved Robin.')
   await page.getByRole('button',{name:'Sign out'}).click()
   await signIn()
@@ -68,7 +75,7 @@ test('parent can edit, export and remove a returning child profile',async({page,
   await page.getByRole('button',{name:'Sign out'}).click()
   await signIn()
   await expect(page.getByRole('alert')).toHaveText('invalid credentials')
-  await page.getByLabel('Parent PIN (if configured)').fill('082463')
+  await page.getByLabel('Parent PIN, if you set one').fill('082463')
   await signIn()
   await expect(page.getByRole('button',{name:'Edit Robin'})).toBeVisible()
   const exported=await page.request.get('/api/profiles/export')
@@ -383,6 +390,7 @@ test('a teacher builds a lesson and presents it one step at a time',async({page,
   test.setTimeout(60000)
   expect((await page.request.post('/api/login',{data:{password:'temporary browser test password',pin:'082463'}})).status()).toBe(200)
   await page.goto('/')
+  await openProfileForm(page)
   await page.getByLabel('Profile name').fill('Room 4')
   await page.getByLabel('Profile type').selectOption('classroom')
   await page.getByRole('combobox',{name:'Grade',exact:true}).selectOption('2')
@@ -450,6 +458,7 @@ test('two children watch together on a screen a parent starts with the PIN',asyn
   const forest=(await (await page.request.get('/api/media')).json()).media.find((m:{title:string})=>m.title==='forest')
   expect((await page.request.put('/api/media/'+forest.id+'/review',{data:{profiles:[ana,ben],subject:'Forests',caption_quality:'verified',audio_description:'unknown'}})).status()).toBe(200)
   await page.goto('/')
+  await openProfileForm(page)
   await page.getByLabel('Profile name').fill('Ana and Ben')
   await page.getByLabel('Profile type').selectOption('together')
   const who=page.getByRole('group',{name:'Who watches together'})
@@ -478,6 +487,64 @@ test('two children watch together on a screen a parent starts with the PIN',asyn
   for(const id of [group.id,ana,ben])expect((await page.request.delete('/api/profiles/'+id)).status()).toBe(200)
 })
 
+test('a parent turns on games and a child plays a round with the remote',async({page,browser})=>{
+  test.setTimeout(60000)
+  expect((await page.request.post('/api/login',{data:{password:'temporary browser test password',pin:'082463'}})).status()).toBe(200)
+  const kid=(await (await page.request.post('/api/profiles',{data:{name:'Gia',grade:'2'}})).json()).id as string
+  const forest=(await (await page.request.get('/api/media')).json()).media.find((m:{title:string})=>m.title==='forest')
+  expect((await page.request.put('/api/media/'+forest.id+'/review',{data:{profiles:[kid],subject:'Forests',caption_quality:'verified',audio_description:'unknown'}})).status()).toBe(200)
+  await page.goto('/')
+  await page.getByRole('button',{name:'Edit Gia'}).click()
+  await page.getByText('Games',{exact:true}).click()
+  await page.getByLabel('Show games').check()
+  await page.getByLabel('True or false',{exact:true}).uncheck()
+  await page.getByLabel('True or false',{exact:true}).check()
+  await page.getByRole('button',{name:'Save changes'}).click()
+  await expect(page.getByText(/Gia.*Games/)).toBeVisible()
+
+  const started=await (await page.request.post('/api/profiles/'+kid+'/session',{data:{mode:'manual'}})).json()
+  const tvContext=await browser.newContext({viewport:{width:1280,height:720}})
+  const tv=await tvContext.newPage()
+  expect((await tv.request.post('/api/watch/join',{data:{code:started.code}})).status()).toBe(200)
+  await tv.goto('/watch')
+  await tv.getByRole('button',{name:'Quiz',exact:true}).click()
+  await expect(tv.getByRole('heading',{name:'Quiz'})).toBeVisible()
+  for(let i=1;i<=5;i++){
+    await expect(tv.getByText('Question '+i+' of 5')).toBeVisible()
+    // The first answer has focus, so the remote's OK button picks it.
+    await expect(tv.getByRole('group',{name:'Answers'}).getByRole('button').first()).toBeFocused()
+    await tv.keyboard.press('Enter')
+    await expect(tv.getByRole('status').filter({hasText:/Right!|Not quite/})).toBeVisible()
+    await expect(tv.getByText(/^Source: /)).toBeVisible()
+    if(i===1){
+      const {violations}=await new AxeBuilder({page:tv}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze()
+      expect(violations.map(v=>v.id)).toEqual([])
+    }
+    await expect(tv.locator('.game-next')).toBeFocused()
+    await tv.keyboard.press('Enter')
+  }
+  await expect(tv.getByRole('heading',{name:/You got \d of 5/})).toBeVisible()
+  // Nothing starts another round by itself.
+  await tv.waitForTimeout(1500)
+  await expect(tv.getByRole('heading',{name:/You got \d of 5/})).toBeVisible()
+  await tv.getByRole('button',{name:'Back to videos'}).click()
+  await expect(tv.getByRole('button',{name:'Quiz',exact:true})).toBeFocused()
+
+  await tv.getByRole('button',{name:'True or false'}).click()
+  await expect(tv.getByRole('group',{name:'Answers'}).getByRole('button')).toHaveText(['True','False'])
+  await tv.getByRole('button',{name:'False',exact:true}).click()
+  await expect(tv.getByText(/Right!|Not quite/)).toBeVisible()
+  await tv.getByRole('button',{name:'Close True or false'}).click()
+  await expect(tv.getByRole('heading',{name:'Choose a video'})).toBeVisible()
+
+  // A parent switching games off removes them from the screen.
+  expect((await page.request.put('/api/profiles/'+kid,{data:{name:'Gia',grade:'2'}})).status()).toBe(200)
+  expect((await tv.request.get('/api/watch/arcade/quiz')).status()).toBe(404)
+  await tvContext.close()
+  expect((await page.request.delete('/api/profiles/'+kid+'/session')).status()).toBe(200)
+  expect((await page.request.delete('/api/profiles/'+kid)).status()).toBe(200)
+})
+
 test.describe('Android handheld viewer', () => {
   test.use({userAgent:'FamilyTV-AndroidTV FamilyTV-Handheld',hasTouch:true,viewport:{width:390,height:730}})
   test('keeps native playback available to touch after rotation', async ({page}) => {
@@ -495,3 +562,11 @@ test.describe('Android handheld viewer', () => {
     await expect(page).toHaveURL(/\/watch\/native$/)
   })
 })
+
+// The add form folds away once profiles exist and opens by itself when there are none.
+async function openProfileForm(page:Page){
+  await expect(page.getByRole('heading',{name:'Child profiles'})).toBeVisible()
+  await expect(page.getByText('Loading profiles…')).toHaveCount(0)
+  if(!await page.getByLabel('Profile name').isVisible()) await page.getByText('Add a profile',{exact:true}).click()
+  await expect(page.getByLabel('Profile name')).toBeVisible()
+}
