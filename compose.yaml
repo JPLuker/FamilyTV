@@ -21,7 +21,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    ports: ["127.0.0.1:8080:8080"]
+    # Set FAMILYTV_BIND_ADDRESS and FAMILYTV_PORT in .env. See .env.example.
+    ports: ["${FAMILYTV_BIND_ADDRESS:-127.0.0.1}:${FAMILYTV_PORT:-8080}:8080"]
     environment:
       FAMILYTV_MEDIA_DIR: /media
       FAMILYTV_SECURE_COOKIES: "${FAMILYTV_SECURE_COOKIES:-false}"

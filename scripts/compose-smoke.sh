@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Host address and port come from .env (issue #4). Check the defaults and a custom pair.
+render() { env -u FAMILYTV_BIND_ADDRESS -u FAMILYTV_PORT "$@" docker compose -f compose.yaml config --format json | jq -c '.services.api.ports[0] | {host_ip, published}'; }
+test "$(render)" = '{"host_ip":"127.0.0.1","published":"8080"}'
+test "$(render FAMILYTV_BIND_ADDRESS=0.0.0.0 FAMILYTV_PORT=8095)" = '{"host_ip":"0.0.0.0","published":"8095"}'
+
 # A separate project keeps the test away from household data.
 tmp=$(mktemp -d)
 project="familytv-smoke-${tmp##*.}"
