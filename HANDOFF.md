@@ -2,13 +2,13 @@
 
 ## Start here
 
-**Status:** web and server 0.38.0, Android 0.38.0 (version code 38). Feature work for v1.0 is in: Classroom Mode and the fun-fact library (M7A), watch-together profiles, starting any child on any screen, in-app parent mode on Android, a guided first-run setup (one step per screen), and two optional games, Quiz and True or false (M7B). M8 automated validation is recorded in `docs/VALIDATION.md`. The user guides are in `docs/guide/` (setup and everyday use, including the AI prompts section). What remains needs Joseph on real hardware. Do not tag a release candidate until Joseph signs off.
+**Status:** web and server 0.38.1, Android 0.38.0 (version code 38). Feature work for v1.0 is in: Classroom Mode and the fun-fact library (M7A), watch-together profiles, starting any child on any screen, in-app parent mode on Android, a guided first-run setup (one step per screen), and two optional games, Quiz and True or false (M7B). M8 automated validation is recorded in `docs/VALIDATION.md`. The user guides are in `docs/guide/` (setup and everyday use, including the AI prompts section). What remains needs Joseph on real hardware. Do not tag a release candidate until Joseph signs off.
 
 **Verified here:** Go tests with PostgreSQL and `go vet`, Playwright with axe (7 of 7), `scripts/compose-smoke.sh` against a local image build, and a LukerPlus-like Compose run on port 8095. Android only builds and tests in CI because this sandbox has no Android SDK. See `CHANGELOG.md` for each version.
 
 ### Joseph's test on LukerPlus, phone and TV
 
-Android APK: [FamilyTV-Android-debug from CI run 49590294091](https://github.com/JPLuker/FamilyTV/actions/runs/49590294091/artifacts/16904082838) (0.37.0; later commits changed no Android code).
+Android APK: [FamilyTV-Android-debug from CI run 49618598811](https://github.com/JPLuker/FamilyTV/actions/runs/49618598811/artifacts/16917321940) (0.38.0).
 
 1. LukerPlus: `git pull`, put `FAMILYTV_PORT=8095` and `FAMILYTV_BIND_ADDRESS=192.168.86.163` in `.env`, remove any `ports` block from `compose.override.yaml`, run `docker compose up -d --build`. If the API won't start, run `docker compose -f compose.yaml -f compose.snap.yaml up -d --build` and note which one worked on #3.
 2. Phone browser: open the dashboard on port 8095 and sign in. Run **Scan now** twice; the second scan adds nothing and new videos stay unapproved (#2).

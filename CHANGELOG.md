@@ -2,6 +2,10 @@
 
 Versions follow `web/package.json`. History before 0.35.0 is in HANDOFF.md.
 
+## [0.38.1] — 2026-12-15
+### Changed
+- `HANDOFF.md` links the 0.38.0 Android build.
+
 ## [0.38.0] — 2026-12-15
 ### Added
 - Games (M7B): **Quiz** and **True or false** on the child's screen, off until a parent turns them on per profile. Rounds are five untimed questions with the right answer and source after each pick, a score at the end and no automatic next round. Games close when the session ends.
