@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#291749">
-<meta name="description" content="FamilyTV is a self-hosted video shelf. Import local videos, choose what each child can watch, and set a finish time.">
+<meta name="description" content="FamilyTV is a video shelf that runs on your home computer. Import local videos, choose what each child can watch, and set a finish time.">
 <title>FamilyTV | Pick what plays.</title>
 <link rel="stylesheet" href="./assets/playroom.css">
 <script src="./assets/guide.js" defer></script>
@@ -32,13 +32,13 @@
 </div>
 </section>
 <aside class="status">
-<div class="wrap status-inner"><strong>Development preview</strong><span>Try sample videos on a trusted home network. Not ready for unsupervised use or public internet exposure.</span></div>
+<div class="wrap status-inner"><strong>Early test version</strong><span>Try it yourself with sample videos on your home Wi-Fi before letting children use it.</span></div>
 </aside>
 <section class="feature library"><div class="wrap feature-grid">
   <div>
     <p class="eyebrow">01 / Build the shelf</p>
     <h2>Start with videos you already have.</h2>
-    <p>Choose a folder, scan it, and approve videos for each profile. FamilyTV can read the same files as Plex or Jellyfin without moving them.</p>
+    <p>Pick the folder where you keep your videos, then choose which ones each child can see. FamilyTV leaves your files where they are.</p>
     <a class="inline" href="./setup/#approve-a-video">Import and approve a video <span aria-hidden="true">→</span></a>
   </div>
   <figure class="shot"><img src="./img/setup-approval.webp" width="1280" height="720" loading="lazy" alt="FamilyTV's setup step for selecting videos to approve for a demo profile"><figcaption>Choose what each profile can see during setup.</figcaption></figure>
@@ -47,7 +47,7 @@
   <div>
     <p class="eyebrow">02 / Set the session</p>
     <h2>Give watching a finish time.</h2>
-    <p>Start a session from the parent dashboard. Choose a timer or a finish time; the viewer shows approved videos that fit the time left.</p>
+    <p>Set a timer or pick a finish time from the parent controls. Kids only see approved videos that fit in the time left.</p>
     <a class="inline" href="./use/#sessions">How viewing sessions work <span aria-hidden="true">→</span></a>
   </div>
   <figure class="shot"><img src="./img/parent-dashboard.webp" width="1280" height="720" loading="lazy" alt="The FamilyTV parent dashboard with session controls for a demo profile"><figcaption>Start or end a session from the parent dashboard.</figcaption></figure>
@@ -56,14 +56,16 @@
   <p class="eyebrow">03 / Try it at home</p>
   <h2>Set up once. Watch on your devices.</h2>
   <div class="paths">
-    <a href="./setup/#on-a-windows-or-mac-computer"><span aria-hidden="true">01</span><strong>Windows or Mac</strong><small>Set up the computer that holds your videos.</small></a>
-    <a href="./setup/#install-on-your-server"><span aria-hidden="true">02</span><strong>Linux server</strong><small>Use Docker Compose on your home network.</small></a>
-    <a href="./setup/#connect-your-phone-and-tv"><span aria-hidden="true">03</span><strong>TV, tablet or browser</strong><small>Connect a viewer after the server is running.</small></a>
+    <a href="./setup/#setup-windows"><strong>Windows</strong><small>Set up the PC that has your videos.</small></a>
+    <a href="./setup/#setup-mac"><strong>Mac</strong><small>Set up the Mac that has your videos.</small></a>
+    <a href="./setup/#connect-your-phone-and-tv"><strong>Android phones, tablets and TVs</strong><small>Connect another screen after setting up your computer.</small></a>
+    <a href="./setup/#setup-browser"><strong>Web browser</strong><small>Watch without installing another app.</small></a>
+    <a href="./setup/#install-on-your-server"><strong>Linux server</strong><small>Advanced setup for people who already use Docker.</small></a>
   </div>
-  <p class="compat-note">Downloads are development builds. The setup guide shows where to get them and how to verify which build you have.</p>
+  <p class="compat-note">Downloads are test versions. Pick your device to see what you need and how to get started.</p>
 </div></section>
 <section class="more"><div class="wrap more-grid">
-  <div><p class="eyebrow">Your home server</p><h2>No account with us.</h2><p>Your parent login, profiles and videos live on your FamilyTV server. The optional imports and downloads that use the internet are listed in the project’s network notes.</p><a class="inline" href="https://github.com/JPLuker/FamilyTV#network-connections">See network connections</a></div>
+  <div><p class="eyebrow">At home</p><h2>No account with us.</h2><p>Set up a parent account on your own computer. That’s where your profiles and videos stay. Optional features like adding YouTube videos use the internet.</p><a class="inline" href="https://github.com/JPLuker/FamilyTV#network-connections">See network connections</a></div>
   <div><p class="eyebrow">Need a hand?</p><h2>Start with the guide.</h2><p>Use the walkthrough to pair a viewer, test a session, or save a backup. Report bugs on GitHub without including pairing codes, IP addresses, or family details.</p><a class="inline" href="https://github.com/JPLuker/FamilyTV/issues/new/choose">Report an issue</a></div>
 </div></section>
 </main>
