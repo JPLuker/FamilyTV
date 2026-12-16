@@ -13,6 +13,8 @@ confetti pieces, background colors, the FamilyTV wordmark (text in the Jua font)
 | `game-host` | Games: beside every question, and on the end screen | About 84–210 px wide on the question screen, 120–260 px on the end screen, taller than wide (about 16:17) | `idle`, `think` (waiting for an answer), `happy` (right answer), `oops` (wrong answer), `cheer` (end screen); shown as `data-state` | The "Telly" TV character drawn in code in 0.39.0 |
 | `welcome-picture` | Parent sign-in and Dashboard headings | About 58 × 42 px | One | A small toy TV drawn in CSS |
 | `ending-night` | Child's screen when viewing time is over (hidden with a quiet ending) | About 112 × 88 px on a dark blue background | One | A crescent moon and stars drawn in CSS |
+| `setup-welcome` | First setup screen, above “Welcome to FamilyTV” | About 230 × 172 px (4:3) on a phone, up to 256 × 192 px on a computer | One | New in 0.50.0 |
+| `setup-done` | Last setup screen when some steps were skipped (“Nice work. You’re nearly there”) | About 230–256 px wide (4:3) | One. When every step is done, a ✓ with confetti shows instead | New in 0.50.0 |
 
 ## Not AI-made, kept for now
 

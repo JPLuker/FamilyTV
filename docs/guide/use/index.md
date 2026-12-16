@@ -56,7 +56,7 @@ The subject you enter in Review decides where a video sits on the child's board 
 
 ## Add videos from YouTube
 
-**Add from YouTube** shows when **Add videos from YouTube** is ticked under **Setup choices**. Under **Media library → Add from YouTube**, paste a link to one video or a playlist and choose **Add to library**. FamilyTV downloads it on your server, up to 1080p, with English captions when the uploader added them. A playlist adds its first 25 videos. The list under the box shows each link's progress. New videos land in the approval queue, so nothing plays until you approve it. Removing a downloaded video also deletes its file.
+**Add from YouTube** shows when you answered yes to **Add videos from YouTube links?** in setup. To change it, open **Setup choices** on the dashboard and choose **Change setup choices**. Under **Media library → Add from YouTube**, paste a link to one video or a playlist and choose **Add to library**. FamilyTV downloads it on your server, up to 1080p, with English captions when the uploader added them. A playlist adds its first 25 videos. The list under the box shows each link's progress. New videos land in the approval queue, so nothing plays until you approve it. Removing a downloaded video also deletes its file.
 
 Only add videos you have the right to keep. YouTube's terms allow downloads only through its own download button or with the owner's permission, so this fits your own videos, videos with a Creative Commons license, and videos the owner said you can save. Copyright still applies to anything you download.
 
@@ -115,7 +115,7 @@ Open **Fun facts** in the dashboard. FamilyTV comes with about 1,500 facts acros
 
 ## Classroom Mode
 
-Classroom Mode shows only if you chose **In a classroom** in setup. If you chose **At home**, open **Setup choices** on the dashboard and choose **In a classroom**. **Classroom lessons** shows when **Lessons** is ticked there too. Nothing is deleted when you switch back.
+Classroom Mode shows only if you chose **In a classroom** in setup. If you chose **At home**, open **Setup choices** on the dashboard, choose **Change setup choices**, then **In a classroom**. **Classroom lessons** shows when you answer yes to planning lessons there too. Nothing is deleted when you switch back.
 
 Add a class under **Classes**. Choose a grade and, if you like, a list of subjects, one per line. The classroom screen then shows only approved videos and facts in those subjects and that grade.
 
@@ -123,7 +123,7 @@ Under **Classroom lessons**, build a lesson: give it a title, add approved video
 
 ## Games
 
-Games are off until you turn them on. They need **Learning games** and **Fun facts** ticked under **Setup choices**. Then open a profile with **Edit**, open **Games** and tick **Show games**. Then choose:
+Games are off until you turn them on. They need fun facts and learning games turned on under **Setup choices → Change setup choices**. Then open a profile with **Edit**, open **Games** and tick **Show games**. Then choose:
 
 - **Games to show:** **Quiz** (pick the right answer), **True or false**, **Picture Detective** (name what's in a picture) and **Memory Match** (match each picture with its name).
 - **Easier games:** two answers instead of three, and three pairs instead of four in Memory Match.

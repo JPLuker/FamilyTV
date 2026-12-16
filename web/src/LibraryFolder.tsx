@@ -1,10 +1,10 @@
 import {useCallback,useEffect,useState} from 'react'
 import {ApiError,errorMessage,request} from './api'
 
-type Folder={selected:string;path:string;folders:string[]}
-type Place={name:string;path:string}
-type Offer={version:string;built_by:string;license:string;license_url:string;source_url:string;release_url:string;size_mb:number;rosetta:boolean}
-type Places={places:Place[];current:string;video_tools:boolean;video_tools_status?:string;video_tools_error?:string;video_tools_dir?:string;video_tools_offer?:Offer|null;system:string}
+export type Folder={selected:string;path:string;folders:string[]}
+export type Place={name:string;path:string}
+export type Offer={version:string;built_by:string;license:string;license_url:string;source_url:string;release_url:string;size_mb:number;rosetta:boolean}
+export type Places={places:Place[];current:string;video_tools:boolean;video_tools_status?:string;video_tools_error?:string;video_tools_dir?:string;video_tools_offer?:Offer|null;system:string}
 
 // On the computer app, a parent first picks where the videos are (a folder or a drive),
 // then which folder inside it. On a server install the videos folder is set at install.
@@ -89,20 +89,28 @@ export default function LibraryFolder({scanning,onScan,onReady}:{scanning:boolea
 
 // Before FFmpeg downloads, the parent sees what it is, who built it, its
 // license and where its source code is, and chooses whether to download it.
-function VideoToolsOffer({places,busy,onDownload}:{places:Places;busy:boolean;onDownload:()=>void}){
+// The setup shows the same words on a page of their own.
+export function VideoToolsDetails({places}:{places:Places}){
   const offer=places.video_tools_offer
   const failed=places.video_tools_status==='failed'
-  return <div className="notice warn" role={failed?'alert':undefined}>
-    <p><strong>FamilyTV needs FFmpeg to read your videos.</strong> FFmpeg is a free program made by the FFmpeg project, not by FamilyTV.</p>
+  return <>
     {offer&&<>
       <p>FamilyTV can download FFmpeg {offer.version} for you, about {offer.size_mb} MB. This copy was built by {offer.built_by} and is shared through the ffmpeg-static project on GitHub. FamilyTV checks the download against a fingerprint before using it, and nothing downloads until you choose to.</p>
       {offer.rosetta&&<p>This copy is made for Intel Macs. Macs with Apple chips run it with Apple's Rosetta, and FamilyTV tells you how to add Rosetta if your Mac needs it.</p>}
       <p>FFmpeg is free software under the <a href={offer.license_url} target="_blank" rel="noreferrer">{offer.license}</a>. You don't need to agree to anything to use it. The license lets anyone use, share and change FFmpeg, and anyone who shares it must also offer its source code. Here is the <a href={offer.source_url} target="_blank" rel="noreferrer">source code for FFmpeg {offer.version}</a> and <a href={offer.release_url} target="_blank" rel="noreferrer">where the download comes from</a>.</p>
       {failed&&<p className="problem">{places.video_tools_error||'The download didn\'t work.'}</p>}
-      <button className="primary" disabled={busy} onClick={onDownload}>{failed?'Try the download again':'Download FFmpeg'}</button>
     </>}
     {places.system==='windows'?<p>Or install it yourself: open the Start menu, type <strong>cmd</strong>, open Command Prompt, then type <code>winget install Gyan.FFmpeg</code> and press Enter. Then reload this page.</p>:
      places.system==='darwin'?<p>Or download FFmpeg and ffprobe for Mac from <a href="https://ffmpeg.org/download.html" target="_blank" rel="noreferrer">ffmpeg.org</a> and put both files in {places.video_tools_dir?<code>{places.video_tools_dir}</code>:'the same folder as FamilyTV'}. Then reload this page.</p>:
      <p>Or install the <strong>ffmpeg</strong> package from your system's software center. Then reload this page.</p>}
+  </>
+}
+
+function VideoToolsOffer({places,busy,onDownload}:{places:Places;busy:boolean;onDownload:()=>void}){
+  const failed=places.video_tools_status==='failed'
+  return <div className="notice warn" role={failed?'alert':undefined}>
+    <p><strong>FamilyTV needs FFmpeg to read your videos.</strong> FFmpeg is a free program made by the FFmpeg project, not by FamilyTV.</p>
+    <VideoToolsDetails places={places}/>
+    {places.video_tools_offer&&<button className="primary" disabled={busy} onClick={onDownload}>{failed?'Try the download again':'Download FFmpeg'}</button>}
   </div>
 }

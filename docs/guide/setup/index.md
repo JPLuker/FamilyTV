@@ -124,27 +124,29 @@ In the parent dashboard, go to **Media library → Choose folder**. Choose a fol
 <h2 id="approve-a-video">Add your first video</h2>
 
 <figure>
-<img src="../img/setup-account.webp" width="1280" height="720" loading="lazy" alt="The first FamilyTV setup step, asking whether FamilyTV is used at home or in a classroom">
-<figcaption>Setup asks one thing per screen. You can change every answer later.</figcaption>
+<img src="../img/setup-account.webp" width="1280" height="720" loading="lazy" alt="The FamilyTV welcome screen, with a placeholder for welcome art and a Let’s start button">
+<figcaption>Setup asks one question per screen. You can change every answer later.</figcaption>
 </figure>
 
-On the computer running FamilyTV, setup walks you through eight steps, one per screen:
+On the computer running FamilyTV, setup starts with a welcome screen, then asks one question per screen. A bar at the top shows which of the eight steps you're on:
 
-1. **Where will you use FamilyTV?** Choose **At home** or **In a classroom**. At home you add each child. In a classroom you add a class instead, so students don't need their own profiles.
-2. **Create your parent account:** choose a password with at least 12 characters. Only grown-ups sign in.
-3. **Choose what FamilyTV does:** tick the parts you want, such as **Fun facts**, **Learning games**, **Watch together** (at home), **Lessons** (in a classroom) and **Add videos from YouTube**. Anything you leave off stays hidden. Videos, approvals, time limits and the parent PIN are always on.
-4. **Find your videos:** choose the folder where you keep your videos. If FamilyTV asks for a free tool called FFmpeg, choose **Download FFmpeg** to let it read them.
-5. **Add a child** or **Add a class:** a child gets a name, a picture and how menus look. A class gets a name, like Room 12, and a grade.
-6. **Choose what they can watch:** select a sample and approve it. Scanning does **not** approve videos.
-7. **Set a parent PIN:** choose 6–12 digits if you want to allow a linked screen to start a one-video session with a parent's PIN.
-8. **Link a TV or tablet:** generate a pairing code, or skip until you're ready.
+1. **Where:** choose **At home** or **In a classroom**. At home you add each child. In a classroom you add a class instead, so students don't need their own profiles.
+2. **Your account:** choose a parent password with at least 12 characters, then **Create account**. Only grown-ups sign in.
+3. **Extras:** answer one question each about **fun facts**, **learning games** (only asked if fun facts are on), **watching together** (at home) or **lessons** (in a classroom), and **videos from YouTube links**. The suggested answer is already picked. Videos, approvals, time limits and the parent PIN are always on.
+4. **Videos:** if FamilyTV asks for a free tool called FFmpeg, read what it is and choose **Download FFmpeg** or **Not now**. Then pick where your videos are, open folders until you see the right one, and choose **Use this folder**. FamilyTV tells you how many videos it found.
+5. **Children** or **Classes:** type a child's name, pick their picture, choose how menus look, then **Add** them. For a class, type its name, like Room 12, pick its grade, then **Add** it. Then say whether to add another.
+6. **What they watch:** tick the videos each child or class may watch, then **Approve**. Scanning does **not** approve videos.
+7. **Parent PIN:** type 6–12 digits, then type them again to check. You use it on a screen to start a video.
+8. **TV** or **Classroom screen:** name the screen, say whether it can start videos with your PIN, then **Get pairing code**. Type the code on the screen. Setup tells you when it's linked.
+
+When you finish, setup shows what's done and how to open FamilyTV on your phone.
 
 <figure>
-<img src="../img/setup-approval.webp" width="1280" height="720" loading="lazy" alt="FamilyTV’s setup review step with several demo videos selected for approval">
-<figcaption>Only approve the videos you want this profile to see.</figcaption>
+<img src="../img/setup-approval.webp" width="1280" height="720" loading="lazy" alt="The FamilyTV setup question What can Robin watch?, with two videos ticked and an Approve 2 for Robin button">
+<figcaption>Only approve the videos you want each child to see.</figcaption>
 </figure>
 
-**Back** returns to the step before. **Skip** moves past a step. **Finish later** opens the dashboard. The **Setup → Continue setup** card takes you back to unfinished steps. To change where you use FamilyTV or what it does, open **Setup choices** on the dashboard. Nothing you made is deleted when you turn something off.
+**Back** returns to the question before. **Skip this step** moves on to the next step. **Finish later** opens the dashboard, and the **Setup → Continue setup** card takes you back to unfinished steps. To change where you use FamilyTV or its extras, open **Setup choices** on the dashboard and choose **Change setup choices**. It asks the same questions again, one per screen. Nothing you made is deleted when you turn something off.
 
 To review an individual video later, open **Media library**, choose **Preview**, then **Review**. Select **Approved for**, check any accessibility requirements and **Save review**. For reviewed batches, use **Approval queue and library coverage**.
 

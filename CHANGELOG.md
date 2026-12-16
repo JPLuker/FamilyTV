@@ -2,6 +2,19 @@
 
 Versions follow `web/package.json`. History before 0.35.0 is in HANDOFF.md.
 
+## [0.50.0] — 2026-12-16
+### Changed
+- Setup asks one question per screen. It opens on a welcome screen, then walks through the same eight steps in the same order, with **Step N of 8** and a bar at the top, big answer cards, **Continue** and **Back** on every screen, and a short slide between screens (off when the device asks for less motion). Enter moves on. **Skip this step** and **Finish later** stay at the bottom.
+- The extras are now one question each: fun facts, learning games (only asked when fun facts are on), watching together at home or lessons in a classroom, and videos from YouTube links. The suggested answer is picked already.
+- Finding videos is split into four screens: the FFmpeg offer (only when it's missing), where the videos are, which folder, and how many videos FamilyTV found.
+- Adding a child is three screens (name, picture, how menus look), a class is two (name, grade), then **Add another?**.
+- The parent PIN is typed twice. Linking a screen asks its name, whether it can start videos with the PIN, then shows the code and says when the screen is linked.
+- Setup ends on **You're all set!** with a check and confetti, a list of what's done and how to open FamilyTV on a phone. If steps were skipped it says **Nice work. You're nearly there** instead.
+- **Setup choices** on the dashboard now lists the current answers and has **Change setup choices**, which asks the same questions again, one per screen.
+### Known limits
+- Two new art spots wait for Joseph's art: `setup-welcome` and `setup-done` (see `docs/ART-NEEDED.md`).
+- If you choose **Finish later** before answering the extras, everything stays on, as before, until you save **Setup choices**.
+
 ## [0.49.0] — 2026-12-16
 ### Added
 - Setup is one flow of eight steps, one per screen, in this order: **Where will you use FamilyTV?**, **Create your parent account**, **Choose what FamilyTV does**, **Find your videos** (with the FFmpeg offer), **Add a child** or **Add a class**, **Choose what they can watch**, **Set a parent PIN** and **Link a TV or tablet**. The first question comes before the account exists, with **Back** to change it. Every step after the account can be skipped and finished later.
@@ -14,7 +27,6 @@ Versions follow `web/package.json`. History before 0.35.0 is in HANDOFF.md.
 - When YouTube is on but yt-dlp is missing, the message says so in plain words and that YouTube can be turned off under **Setup choices**.
 ### Known limits
 - A household that set up before 0.49.0 keeps everything on until it saves **Setup choices**.
-- Setup's Skip on **Choose what FamilyTV does** leaves everything on.
 - The Mac Launchpad entry and the Windows Start menu shortcut are checked only on GitHub's machines. The TV finding a moved computer runs only in the Android build there, and hasn't been tried on a real TV.
 
 ## [0.48.0] — 2026-12-16
