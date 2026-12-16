@@ -2,6 +2,10 @@
 
 Versions follow `web/package.json`. History before 0.35.0 is in HANDOFF.md.
 
+## [0.43.1] — 2026-12-16
+### Added
+- Fact pictures can use the Unsplash License. The form and guide say to skip Unsplash+ photos, which use a paid license, and to download each photo rather than link to it.
+
 ## [0.43.0] — 2026-12-16
 ### Added
 - Fact pictures. **Add picture** on any fact takes a JPEG or PNG of up to 3 MB with what it shows, who made it, its license and an optional source link. The server checks the file is a real JPEG or PNG at least 64 pixels across, keeps it in the downloads folder and serves it to a child's screen only for a fact that profile can see. FamilyTV ships no pictures; the form asks for real, licensed pictures and no AI-made ones.

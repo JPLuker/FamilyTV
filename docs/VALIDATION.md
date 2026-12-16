@@ -1,6 +1,6 @@
 # M8 validation record
 
-This records what was checked automatically for 0.43.0 on 2026-12-16, and what only a person can check. Passing automated checks is not household testing. Joseph signs off M8 on real devices.
+This records what was checked automatically for 0.43.1 on 2026-12-16, and what only a person can check. Passing automated checks is not household testing. Joseph signs off M8 on real devices.
 
 ## Checked automatically
 

@@ -92,8 +92,9 @@ func TestFactPicturesNeedARealImageAndCredit(t *testing.T) {
 
 	// Changing only the details keeps the file; a new file replaces it.
 	details["shows"] = "The planet Saturn"
+	details["license"] = "unsplash"
 	f.ok(f.upload("starter-001", nil, details), 200, &saved)
-	if saved.Picture.Shows != "The planet Saturn" {
+	if saved.Picture.Shows != "The planet Saturn" || saved.Picture.License != "Unsplash License" {
 		t.Fatal(saved.Picture)
 	}
 	f.ok(f.upload("starter-001", testPNG(t, 96, 40), details), 200, nil)

@@ -43,6 +43,7 @@ var pictureLicenses = map[string]string{
 	"cc-by":         "CC BY",
 	"cc-by-sa":      "CC BY-SA",
 	"permission":    "Used with permission",
+	"unsplash":      "Unsplash License",
 }
 
 const maxPictureBytes = 3 << 20
