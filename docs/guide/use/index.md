@@ -187,6 +187,15 @@ Use 0 for kindergarten. Don't use commas in the subject.
 
 Check each fact against its source before you import the file. You can hide any fact later.
 
+**Find real pictures for fun facts**
+
+```text
+I'm adding pictures to fun facts for my child's video app. For each fact below, suggest where to find a real photo or drawing that is public domain or has a Creative Commons license, like NASA, the Library of Congress, the Smithsonian Open Access collection or Wikimedia Commons. For each one, tell me what to search for, the page to look on, and what credit and license to write. Don't make, describe or suggest AI-generated pictures.
+[paste facts]
+```
+
+Open each page yourself and check its license before you download the picture. Then use **Add picture** on the fact and copy the credit and license.
+
 **Troubleshoot setup**
 
 ```text
