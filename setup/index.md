@@ -25,7 +25,9 @@ The computer app runs FamilyTV in the background. It doesn't need Docker or a se
 1. Open [FamilyTV's CI builds](https://github.com/JPLuker/FamilyTV/actions/workflows/ci.yml). Choose a completed run with the **FamilyTV-computer-app** artifact. These ZIPs are development builds, not signed public releases. GitHub may ask you to sign in to download them.
 2. Unzip the package for your computer: **windows-amd64** for 64-bit Intel or AMD Windows, **mac-arm64** for Apple silicon, or **mac-amd64** for Intel Macs. On Mac, **Apple menu → About This Mac** tells you which chip or processor you have. The ZIP set also includes Linux packages, but use Docker for a server without a desktop login.
 3. Open **FamilyTV.exe** on Windows or **FamilyTV** on Mac. Open it on your own computer first. The downloaded launcher installs for your user, opens the browser and, in builds with background installation, sets FamilyTV to start when you sign in. If you're testing an older CI artifact, check its included **READ-ME-FIRST.txt**.
-4. On that computer, choose **Create account**. The [five-step setup](#approve-a-video) follows. Once you have a parent account, you can use the QR code on the dashboard to open it from your phone on the same trusted Wi-Fi.
+4. On that computer, choose **Create account**. The [six-step setup](#approve-a-video) follows. Once you have a parent account, you can use the QR code on the dashboard to open it from your phone on the same trusted Wi-Fi.
+
+FamilyTV uses a free program called FFmpeg to read videos. If your computer doesn't have it, the setup page offers to download it. Read what it says, then choose **Download FFmpeg**. It takes a minute or two. [More about this download.](#about-the-ffmpeg-download)
 
 ### If Windows or your Mac warns you
 
@@ -40,7 +42,17 @@ On the host computer, open the dashboard section **FamilyTV on this computer**. 
 
 ### About the FFmpeg download
 
-FamilyTV uses FFmpeg and FFprobe to read videos. The background computer app checks for FFmpeg and downloads a pinned, checksum-verified copy if it is missing. Let setup finish that download before scanning. If it fails, choose **Try again** or follow the manual steps in the app. Earlier builds may require a manual install.
+FamilyTV doesn't include FFmpeg, so the download stays small. FFmpeg is made by the FFmpeg project, not by FamilyTV. When it's missing, the setup page offers one fixed copy from the [ffmpeg-static](https://github.com/eugeneware/ffmpeg-static/releases/tag/b6.1.1) project on GitHub, and nothing downloads until you choose **Download FFmpeg**. Before you choose, the page says:
+
+- which copy it is: FFmpeg 7.0.2 built by John Van Sickle on Linux, FFmpeg 6.1.1 built by Gyan Doshi (gyan.dev) on Windows, and FFmpeg 6.1.1 built by Helmut K. C. Tessarek (evermeet.cx) on a Mac,
+- that it's free software under the [GNU General Public License, version 3](https://www.gnu.org/licenses/gpl-3.0.html). You don't need to agree to anything to use it. The license lets anyone use, share and change FFmpeg, and anyone who shares it must also offer its source code,
+- where its source code is (the FFmpeg project's own code for that version).
+
+FamilyTV checks every file against a fingerprint built into FamilyTV before using it, and deletes a file that doesn't match. FFmpeg is kept beside FamilyTV, not mixed into it.
+
+On a Mac with an Apple chip, FamilyTV uses the Intel Mac copy, which runs through Apple's Rosetta. The Apple-chip copy in that release is built with parts that FFmpeg marks as not allowed to be shared, so FamilyTV doesn't offer it. If your Mac doesn't have Rosetta yet, the page tells you how to add it.
+
+If the download doesn't work, the setup page has a **Try the download again** button and the steps to install FFmpeg yourself.
 
 ## Install on your server
 
@@ -105,11 +117,12 @@ In the parent dashboard, go to **Media library → Choose folder**. Choose a fol
 
 Set up the first parent account on the host. Use a password of at least 12 characters. The guide then walks through:
 
-1. **Add a child:** make a test profile and choose pictures, pictures and text, or text for the menus.
-2. **Find your videos:** choose or scan the media folder. MP4, MKV and WebM are supported. A same-name WebVTT file such as `Forest.vtt` beside `Forest.mp4` supplies captions.
-3. **Choose what they can watch:** select a sample and approve it for the test profile. Scanning does **not** approve videos.
-4. **Set a parent PIN:** choose 6–12 digits if you want to allow a linked screen to start a one-video session with a parent's PIN.
-5. **Link a TV or tablet:** generate a pairing code, or skip until you're ready.
+1. **Where will you use FamilyTV?** Choose **At home** or **In a classroom**. At home, the classroom tools stay hidden. You can change this any time under **Where you use FamilyTV** on the dashboard.
+2. **Add a child:** make a test profile and choose pictures, pictures and text, or text for the menus.
+3. **Find your videos:** choose or scan the media folder. MP4, MKV and WebM are supported. A same-name WebVTT file such as `Forest.vtt` beside `Forest.mp4` supplies captions.
+4. **Choose what they can watch:** select a sample and approve it for the test profile. Scanning does **not** approve videos.
+5. **Set a parent PIN:** choose 6–12 digits if you want to allow a linked screen to start a one-video session with a parent's PIN.
+6. **Link a TV or tablet:** generate a pairing code, or skip until you're ready.
 
 <figure>
 <img src="../img/setup-approval.webp" width="1280" height="720" loading="lazy" alt="FamilyTV’s setup review step with several demo videos selected for approval">
