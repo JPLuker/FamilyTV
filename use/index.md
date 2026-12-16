@@ -82,7 +82,7 @@ On an Android phone or tablet you use as a parent, choose **A parent's device** 
 
 ## Fun facts
 
-Open **Fun facts** in the dashboard. FamilyTV comes with 40 starter facts. Every fact needs a subject, a grade range and a source.
+Open **Fun facts** in the dashboard. FamilyTV comes with about 1,500 facts across 21 subjects: 40 starter facts and the checked part of the FamilyTV fun-fact library. You can hide any of them, but only edit or delete facts you added. Every fact needs a subject, a grade range and a source. When a child has no ending topic, FamilyTV takes turns between subjects so one big subject doesn't fill every ending.
 
 - **Browse, add and import facts:** filter by subject, search, hide a fact you don't want, or add your own.
 - Hidden facts never appear on a child's screen.
@@ -116,7 +116,7 @@ The child never picks a game; you send one. While a session is running, open tha
 
 The game host and the other pictures are labeled placeholders until real art is added; see [art needed](https://github.com/JPLuker/FamilyTV/blob/main/docs/ART-NEEDED.md).
 
-Questions come only from the fact library, for the profile's grade and, in a classroom, its subjects. The 40 starter facts have prepared questions and false versions. A fact without a prepared question becomes "Which topic is this fact about?", which needs facts from at least two subjects for an easier quiz and three for the normal one. True or false uses only false versions someone wrote; FamilyTV never changes a fact to make it false. If there isn't enough for a round, that game's button doesn't show.
+Questions come only from the fact library, for the profile's grade and, in a classroom, its subjects. The 40 starter facts have prepared questions and false versions; the library facts don't yet. A fact without a prepared question becomes "Which topic is this fact about?", which needs facts from at least two subjects for an easier quiz and three for the normal one. True or false uses only false versions someone wrote; FamilyTV never changes a fact to make it false. If there isn't enough for a round, that game's button doesn't show.
 
 Picture Detective and Memory Match use only the pictures you added to facts, so their buttons show once facts the profile can see have pictures of at least three different things. Picture Detective asks "What is in this picture?" with the other pictures' names as the wrong answers, three questions per round when you have three pictures and up to five with more. Memory Match deals face-down cards: each picture has a card with its name. The child turns two over; a match stays face up, and two that don't match stay up until the next press, so there's no timer and nothing to remember against the clock. Every picture shows its credit and license.
 
