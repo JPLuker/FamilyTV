@@ -8,10 +8,10 @@ type Item={id:string;title:string;subject:string;duration_seconds:number;caption
 import {avatars} from './avatars'
 type Step={kind:'video';video:Item}|{kind:'fact';fact:Fact}
 type Lesson={id:string;title:string;steps:Step[]}
-type Catalog={arcade?:ArcadeMenu|null;kind?:string;ending_facts?:Fact[];facts?:Fact[];lessons?:Lesson[];rotation:string;ending_topic:string;quiet_ending:boolean;resume:number;avatar?:string;discovery:Discovery;large_text:boolean;high_contrast:boolean;ending_music:boolean;items:Item[];current:Item|null;deadline:number;server_time:number;captions:boolean;navigation:string;reduced_motion:boolean}
+type Catalog={arcade?:ArcadeMenu|null;game?:{id:string;format:string}|null;kind?:string;ending_facts?:Fact[];facts?:Fact[];lessons?:Lesson[];rotation:string;ending_topic:string;quiet_ending:boolean;resume:number;avatar?:string;discovery:Discovery;large_text:boolean;high_contrast:boolean;ending_music:boolean;items:Item[];current:Item|null;deadline:number;server_time:number;captions:boolean;navigation:string;reduced_motion:boolean}
 import {chooseFact,type Fact} from './endingFacts'
 import Arcade,{type ArcadeMenu} from './Arcade'
-import Telly from './Telly'
+import ArtPlaceholder from './ArtPlaceholder'
 const nativePlayer=navigator.userAgent.includes('FamilyTV-AndroidTV')
 const nativeTV=nativePlayer && !navigator.userAgent.includes('FamilyTV-Handheld')
 const joinCode=location.pathname==='/watch'?location.hash.slice(1):''
@@ -45,6 +45,9 @@ export default function Viewer(){
   const [fact,setFact]=useState<Fact>()
   const [presenting,setPresenting]=useState<{title:string;steps:Step[];index:number}>()
   const [game,setGame]=useState('')
+  // A parent sends a game from the portal; the child never picks one. Each send has its own id, shown once.
+  const shownGame=useRef('')
+  const sentGame=useRef('')
   const localDeadline=useRef(0)
   const [hardStop,setHardStop]=useState(false)
   const [showSignOff,setShowSignOff]=useState(true)
@@ -120,6 +123,16 @@ export default function Viewer(){
     const timeout=setTimeout(()=>{setHardStop(true);end()},Math.min(2147483647,Math.max(0,catalog.deadline-catalog.server_time)))
     return()=>clearTimeout(timeout)
   },[catalog,end])
+  useEffect(()=>{
+    const sent=catalog?.game
+    if(!sent||catalog?.current||sent.id===shownGame.current||!catalog?.arcade?.formats.some(f=>f.id===sent.format))return
+    shownGame.current=sent.id;sentGame.current=sent.id;setPresenting(undefined);setGame(sent.format)
+  },[catalog])
+  function closeGame(){
+    setGame('')
+    const id=sentGame.current;sentGame.current=''
+    if(id)void request('watch/arcade/done','POST',{id}).catch(()=>{})
+  }
   useEffect(()=>{
     if(!ended)return
     setGame('')
@@ -213,7 +226,7 @@ export default function Viewer(){
   function goBack(){
     if(busy)return true
     if(presenting&&!current){setPresenting(undefined);return true}
-    if(game&&!current){setGame('');return true}
+    if(game&&!current){closeGame();return true}
     const detail=root.current?.querySelector<HTMLDetailsElement>('details[open]')
     if(detail){detail.open=false;detail.querySelector('summary')?.focus();return true}
     if(current){void action('leave',current?.id||'');return true}
@@ -265,7 +278,7 @@ export default function Viewer(){
     const text=(e.target as HTMLElement).getAttribute('aria-label')
     if(text){const voice=speechSynthesis.getVoices().find(v=>v.localService);if(voice){speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.voice=voice;speechSynthesis.speak(utterance)}}
   }}} className={['viewer','child-world',current?'playing':'',catalog&&!current?'choosing':'',ended?'night':'',ended&&preferences.current.quiet_ending?'quiet':'',preferences.current.large_text?'large':'',preferences.current.high_contrast?'contrast':'',preferences.current.reduced_motion?'still':''].join(' ')} onKeyDown={move}>{!ended&&!current&&<header><Brand/>{catalog?.avatar&&<span role="img" aria-label={catalog.avatar+' profile avatar'}>{avatars[catalog.avatar]}</span>}</header>}
-    {ended?<section className="night-ending"><span className="moon" aria-hidden="true"/><h1>{waiting?"Paired and waiting for a session":"Viewing time is over"}</h1>{allowStart&&<form onSubmit={async e=>{
+    {ended?<section className="night-ending"><ArtPlaceholder spot="ending-night" label="Night art" className="moon"/><h1>{waiting?"Paired and waiting for a session":"Viewing time is over"}</h1>{allowStart&&<form onSubmit={async e=>{
       e.preventDefault();setBusy(true);setError('')
       try{await request('watch/device/start','POST',{pin,profile:who});setEnded(false);setWaiting(false);setHardStop(false);setShowSignOff(true)}
       catch(err){setError(errorMessage(err))}finally{setPin('');setBusy(false)}
@@ -297,7 +310,7 @@ export default function Viewer(){
           </nav>
         </section>
       })():gameFormat?<Arcade key={gameFormat.id} format={gameFormat.id} name={gameFormat.name} menu={catalog.arcade!} classroom={catalog.kind==='classroom'}
-        close={()=>{setGame('');requestAnimationFrame(()=>document.getElementById('game-'+gameFormat.id)?.focus())}} expired={()=>void refresh()}/>
+        close={closeGame} expired={()=>void refresh()}/>
       :<section className="discovery">
         {catalog.kind==='classroom'&&(Boolean(catalog.lessons?.length)||Boolean(catalog.facts?.length))&&<nav className="classroom-start" aria-label="Classroom">
           <h1>Classroom</h1>
@@ -312,7 +325,6 @@ export default function Viewer(){
         <div className="discovery-heading"><h1>Choose a video</h1>
           <nav className="quick-bar" aria-label="Viewing choices">
             {visible.length>0&&<button className="surprise" disabled={busy} onClick={()=>action('play',visible[Math.floor(Math.random()*visible.length)].id)}>Surprise me</button>}
-            {catalog.arcade?.formats.map(f=><button key={f.id} id={'game-'+f.id} className={'game-start game-start-'+f.id} disabled={busy} onClick={()=>setGame(f.id)}><Telly mood={f.id==='quiz'?'happy':'think'} className="mini"/><span>{f.name}</span></button>)}
           </nav>
         </div>
         <div className="choice-board" ref={strip} onScroll={updateEdges}>{lanes.map((lane,laneIndex)=><div className="choice-lane" key={laneIndex}>{lane.map(group=><section className="subject-row" key={group.items[0].subject.trim().toLowerCase()} aria-label={group.label}>

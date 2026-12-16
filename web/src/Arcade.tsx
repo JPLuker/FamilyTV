@@ -1,6 +1,8 @@
 import {useEffect,useRef,useState} from 'react'
 import {ApiError,errorMessage,request} from './api'
-import Telly,{type Mood} from './Telly'
+import ArtPlaceholder from './ArtPlaceholder'
+
+type Mood='idle'|'think'|'happy'|'oops'|'cheer'
 
 export type ArcadeMenu={formats:{id:string;name:string}[];sound:boolean;read_aloud:boolean;teams:boolean}
 type Question={prompt:string;fact?:string;learn?:string;choices:string[];answer:number;source:string}
@@ -46,7 +48,6 @@ export default function Arcade({format,name,menu,classroom,close,expired}:{forma
   const [results,setResults]=useState<boolean[]>([])
   const [teams,setTeams]=useState([0,0])
   const [point,setPoint]=useState<number>()
-  const [round,setRound]=useState(0)
   const root=useRef<HTMLElement>(null)
   useEffect(()=>{
     let live=true
@@ -57,7 +58,7 @@ export default function Arcade({format,name,menu,classroom,close,expired}:{forma
       else setError(errorMessage(e))
     })
     return ()=>{live=false}
-  },[format,round])
+  },[format])
   const total=questions?.length||0
   const question=questions?.[index]
   const done=Boolean(questions)&&index>=total
@@ -105,7 +106,7 @@ export default function Arcade({format,name,menu,classroom,close,expired}:{forma
     {!questions&&!error&&<p role="status">Getting questions…</p>}
     {question&&<div className="game-stage">
       <div className="game-host">
-        <Telly mood={mood}/>
+        <ArtPlaceholder spot="game-host" label="Game host" state={mood}/>
         <p className={'bubble'+(revealed?(right||teamPlay?' good':' oops'):'')} role="status">{bubble}</p>
       </div>
       <div className="game-board">
@@ -135,7 +136,7 @@ export default function Arcade({format,name,menu,classroom,close,expired}:{forma
       <div className="confetti" aria-hidden="true">{Array.from({length:24},(_,i)=><i key={i} style={{'--i':i} as React.CSSProperties}/>)}</div>
       <p className="end-banner">Round complete!</p>
       <div className="end-hero">
-        <Telly mood="cheer"/>
+        <ArtPlaceholder spot="game-host" label="Game host" state="cheer"/>
         <div className="end-score">
           {teamPlay?<>
             <h2>Team A {teams[0]} · Team B {teams[1]}</h2>
@@ -148,8 +149,7 @@ export default function Arcade({format,name,menu,classroom,close,expired}:{forma
         </div>
       </div>
       <div className="end-actions">
-        <button className="game-next" onClick={()=>setRound(round+1)}>Play again</button>
-        <button className="game-back" onClick={close}>Back to videos</button>
+        <button className="game-next" onClick={close}>Back to videos</button>
       </div>
     </div>}
   </section>

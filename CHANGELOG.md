@@ -2,6 +2,13 @@
 
 Versions follow `web/package.json`. History before 0.35.0 is in HANDOFF.md.
 
+## [0.40.0] — 2026-12-16
+### Changed
+- Games are sent by a parent, never picked by the child. The **Quiz** and **True or false** buttons are gone from the child's screen. A parent opens a child's **Session** on the dashboard and presses **Send Quiz** or **Send True or false**; the game opens on that child's screen within a couple of seconds (after the current video if one is playing). **Take back** cancels it. The end screen offers only **Back to videos**, and a finished game is cleared so it never comes back by itself. The server plays only the game a parent sent (`POST`/`DELETE /api/profiles/{id}/session/game`, `POST /api/watch/arcade/done`).
+### Removed
+- All AI-made pictures: the game host character from 0.39.0, the toy TV on the sign-in and dashboard headings, and the drawn moon on the ending screen. Each is now a labeled **Art needed** placeholder, listed in `docs/ART-NEEDED.md`.
+- The ending-screen screenshot in the setup guide, which showed the drawn moon.
+
 ## [0.39.0] — 2026-12-15
 ### Changed
 - Games are redone as a full-screen game show for the TV: Telly, an original FamilyTV host, reacts to each answer; answers are big lettered buttons in three colors with a thick focus ring for the remote; a row of five stars tracks the round; and each answer shows a **Did you know?** line with the fact and its source.

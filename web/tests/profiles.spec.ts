@@ -487,7 +487,7 @@ test('two children watch together on a screen a parent starts with the PIN',asyn
   for(const id of [group.id,ana,ben])expect((await page.request.delete('/api/profiles/'+id)).status()).toBe(200)
 })
 
-test('a parent turns on games and a child plays a round with the remote',async({page,browser})=>{
+test('a parent turns on games, sends one, and a child plays it with the remote',async({page,browser})=>{
   test.setTimeout(60000)
   expect((await page.request.post('/api/login',{data:{password:'temporary browser test password',pin:'082463'}})).status()).toBe(200)
   const kid=(await (await page.request.post('/api/profiles',{data:{name:'Gia',grade:'2'}})).json()).id as string
@@ -507,7 +507,15 @@ test('a parent turns on games and a child plays a round with the remote',async({
   const tv=await tvContext.newPage()
   expect((await tv.request.post('/api/watch/join',{data:{code:started.code}})).status()).toBe(200)
   await tv.goto('/watch')
-  await tv.getByRole('button',{name:'Quiz',exact:true}).click()
+  // The child can't pick a game: there is no game button, and the server refuses an unsent game.
+  await expect(tv.getByRole('heading',{name:'Choose a video'})).toBeVisible()
+  await expect(tv.getByRole('button',{name:'Quiz',exact:true})).toHaveCount(0)
+  expect((await tv.request.get('/api/watch/arcade/quiz')).status()).toBe(404)
+  // The parent sends the Quiz from the session controls.
+  await page.getByRole('button',{name:'Viewing session for Gia'}).click()
+  const controls=page.getByRole('region',{name:'Viewing session for Gia'})
+  await controls.getByRole('button',{name:'Send Quiz'}).click()
+  await expect(controls.getByRole('status')).toContainText("Quiz is on Gia's screen")
   await expect(tv.getByRole('heading',{name:'Quiz'})).toBeVisible()
   for(let i=1;i<=5;i++){
     await expect(tv.getByText('Question '+i+' of 5')).toBeVisible()
@@ -527,10 +535,16 @@ test('a parent turns on games and a child plays a round with the remote',async({
   // Nothing starts another round by itself.
   await tv.waitForTimeout(1500)
   await expect(tv.getByRole('heading',{name:/You got \d of 5/})).toBeVisible()
+  await expect(tv.getByRole('button',{name:'Play again'})).toHaveCount(0)
   await tv.getByRole('button',{name:'Back to videos'}).click()
-  await expect(tv.getByRole('button',{name:'Quiz',exact:true})).toBeFocused()
+  await expect(tv.getByRole('heading',{name:'Choose a video'})).toBeVisible()
+  // A finished game is cleared and doesn't come back on the next refresh.
+  await tv.waitForTimeout(2500)
+  await expect(tv.getByRole('heading',{name:'Quiz'})).toHaveCount(0)
+  await controls.getByRole('button',{name:'Refresh session'}).click()
+  await expect(controls.getByRole('button',{name:'Send True or false'})).toBeVisible()
 
-  await tv.getByRole('button',{name:'True or false'}).click()
+  await controls.getByRole('button',{name:'Send True or false'}).click()
   await expect(tv.getByRole('group',{name:'Answers'}).getByRole('button')).toHaveText(['True','False'])
   await tv.getByRole('button',{name:'False',exact:true}).click()
   await expect(tv.getByText(/Right!|Not quite/)).toBeVisible()

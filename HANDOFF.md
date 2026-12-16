@@ -20,8 +20,8 @@ Android APK: [FamilyTV-Android-debug from CI run 49618598811](https://github.com
 8. Optional: create a Classroom profile and a two-step lesson, then present it on the TV with the remote (Next, Play video, Back).
 9. Phone browser, fresh install only: create the account. Setup walks through five screens, one at a time. Try **Skip** and **Finish later**, then **Continue setup** on the dashboard.
 10. Dashboard: **Edit** a child, open **Games**, tick **Show games**, save.
-11. TV: start that child's session. **Quiz** and **True or false** appear next to **Surprise me**. Play a Quiz round with the remote only (arrows, OK, Back). Check the right answer and its source show after each pick, the score shows at the end, and nothing starts a new round by itself.
-12. TV: turn on **Read questions aloud** and **Sounds** for that child and play a True or false round. Note whether the TV speaks and plays sounds; this depends on the TV's browser.
+11. TV: start that child's session. Check there is no game button on the child's screen. On the phone, open that child's **Session** and press **Send Quiz**; within a couple of seconds the Quiz opens on the TV. Play the round with the remote only (arrows, OK, Back). Check the right answer and its source show after each pick, the score shows at the end with only **Back to videos**, and the game doesn't come back after you leave it.
+12. TV: turn on **Read questions aloud** and **Sounds** for that child, send **True or false** from the phone and play the round. Note whether the TV speaks and plays sounds; this depends on the TV's browser.
 
 ### Open issues
 

@@ -31,6 +31,25 @@ func TestArcadeIsOffUntilAParentTurnsItOn(t *testing.T) {
 		t.Fatal("true or false should be off", menu.Arcade.Formats)
 	}
 	f.ok(f.call("GET", "/api/watch/arcade/truefalse", nil, viewer), 404, nil)
+	// The child can't start a game: it plays only what a parent sends.
+	f.ok(f.call("GET", "/api/watch/arcade/quiz", nil, viewer), 404, nil)
+	session := "/api/profiles/" + p.ID + "/session"
+	var status struct {
+		Game  string
+		Games []arcadeFormat
+	}
+	f.ok(f.call("GET", session, nil, f.admin), 200, &status)
+	if len(status.Games) != 1 || status.Games[0].ID != "quiz" || status.Game != "" {
+		t.Fatal("parent sees the games it can send", status)
+	}
+	f.ok(f.call("POST", session+"/game", map[string]any{"format": "truefalse"}, f.admin), 400, nil)
+	f.ok(f.call("POST", session+"/game", map[string]any{"format": "quiz"}, nil), 401, nil)
+	f.ok(f.call("POST", session+"/game", map[string]any{"format": "quiz"}, f.admin), 200, nil)
+	var sent struct{ Game map[string]string }
+	f.ok(f.call("GET", "/api/watch", nil, viewer), 200, &sent)
+	if sent.Game["format"] != "quiz" || sent.Game["id"] == "" {
+		t.Fatal("the child's screen should see the sent game", sent.Game)
+	}
 	var round struct{ Questions []arcadeQuestion }
 	f.ok(f.call("GET", "/api/watch/arcade/quiz", nil, viewer), 200, &round)
 	if len(round.Questions) != arcadeRoundLength {
@@ -43,6 +62,22 @@ func TestArcadeIsOffUntilAParentTurnsItOn(t *testing.T) {
 	}
 	// Without a viewer session there is no game.
 	f.ok(f.call("GET", "/api/watch/arcade/quiz", nil, nil), 403, nil)
+	// Closing the game clears it, so it doesn't come back.
+	f.ok(f.call("POST", "/api/watch/arcade/done", map[string]any{"id": "stale"}, viewer), 200, nil)
+	f.ok(f.call("GET", "/api/watch/arcade/quiz", nil, viewer), 200, nil)
+	f.ok(f.call("POST", "/api/watch/arcade/done", map[string]any{"id": sent.Game["id"]}, viewer), 200, nil)
+	sent.Game = nil
+	f.ok(f.call("GET", "/api/watch", nil, viewer), 200, &sent)
+	if sent.Game != nil {
+		t.Fatal("a finished game should be cleared", sent.Game)
+	}
+	f.ok(f.call("GET", "/api/watch/arcade/quiz", nil, viewer), 404, nil)
+	// A parent can also take a sent game back, and ending the session clears it.
+	f.ok(f.call("POST", session+"/game", map[string]any{"format": "quiz"}, f.admin), 200, nil)
+	f.ok(f.call("DELETE", session+"/game", nil, f.admin), 200, nil)
+	f.ok(f.call("GET", "/api/watch/arcade/quiz", nil, viewer), 404, nil)
+	f.ok(f.call("DELETE", session, nil, f.admin), 200, nil)
+	f.ok(f.call("POST", session+"/game", map[string]any{"format": "quiz"}, f.admin), 409, nil)
 }
 
 func TestArcadeRoundsOnlyUseVerifiedAnswers(t *testing.T) {

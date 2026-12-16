@@ -1,7 +1,7 @@
 import {useCallback,useEffect,useState} from 'react'
 import {finishInstants} from './finishTime'
 import {errorMessage,request} from './api'
-type Status={active:boolean;deadline:number;mode:string;playing:boolean;last:boolean}
+type Status={active:boolean;deadline:number;mode:string;playing:boolean;last:boolean;game?:string;games?:{id:string;name:string}[]}
 export default function SessionControls({profile,close}:{profile:{id:string;name:string};close:()=>void}){
   const [status,setStatus]=useState<Status>()
   const parentMode=new URLSearchParams(location.search).has('parent-mode')
@@ -16,6 +16,15 @@ export default function SessionControls({profile,close}:{profile:{id:string;name
   const path='profiles/'+profile.id+'/session'
   const refresh=useCallback(async()=>setStatus(await request<Status>(path)),[path])
   useEffect(()=>{refresh().catch(e=>setError(errorMessage(e)))},[refresh])
+  async function sendGame(format:string){
+    setBusy(true);setError('')
+    try{
+      if(format)await request(path+'/game','POST',{format})
+      else await request(path+'/game','DELETE')
+      await refresh()
+    }catch(e){setError(errorMessage(e))}finally{setBusy(false)}
+  }
+  const sentName=status?.games?.find(g=>g.id===status.game)?.name||''
   async function change(method:string){
     setBusy(true);setError('')
     try{
@@ -29,6 +38,15 @@ export default function SessionControls({profile,close}:{profile:{id:string;name
       <p>{status.last?'Ends after the current video':status.deadline?'Ends '+new Date(status.deadline).toLocaleString():'Ends when you stop it'}</p>
       <div className="actions"><button disabled={busy} onClick={()=>change('DELETE')}>End now</button>
       {!status.last&&<button disabled={busy} onClick={()=>change('PATCH')}>End after current video</button>}</div>
+      {Boolean(status.games?.length)&&<fieldset className="send-game"><legend>Send a game</legend>
+        {status.game?<>
+          <p role="status">{sentName||'A game'} is on {profile.name}'s screen. It opens when no video is playing and clears when they finish the round.</p>
+          <button className="quiet" disabled={busy} onClick={()=>sendGame('')}>Take back {sentName||'the game'}</button>
+        </>:<>
+          <p>{profile.name}'s screen shows the game you send. {profile.name} can't start one.</p>
+          <div className="actions">{status.games!.map(g=><button key={g.id} disabled={busy} onClick={()=>sendGame(g.id)}>Send {g.name}</button>)}</div>
+        </>}
+      </fieldset>}
     </> : status && <form onSubmit={e=>{e.preventDefault();void change('POST')}}>
       {parentMode&&<label>Parent PIN<input type="password" inputMode="numeric" pattern="[0-9]{6,12}" required value={pin} onChange={e=>setPin(e.target.value)}/></label>}
       <label>Session ends<select value={mode} onChange={e=>setMode(e.target.value)}>

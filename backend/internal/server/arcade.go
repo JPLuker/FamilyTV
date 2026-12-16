@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+	"time"
 )
 
 // Arcade holds a profile's game settings. Games are off until a parent turns
@@ -167,17 +168,23 @@ func (s *Server) arcadeRound(p ChildProfile, format string, rng *rand.Rand) []ar
 }
 
 // arcadeMenu lists the formats this profile can play right now.
-func (s *Server) arcadeMenu(p ChildProfile) map[string]any {
-	if !p.Arcade.Enabled {
-		return nil
-	}
+// arcadeFormatsFor lists the games this profile has turned on and has enough content for.
+func (s *Server) arcadeFormatsFor(p ChildProfile) []arcadeFormat {
 	formats := []arcadeFormat{}
+	if !p.Arcade.Enabled {
+		return formats
+	}
 	rng := rand.New(rand.NewPCG(1, 2))
 	for _, f := range arcadeFormats {
 		if s.arcadeRound(p, f.ID, rng) != nil {
 			formats = append(formats, f)
 		}
 	}
+	return formats
+}
+
+func (s *Server) arcadeMenu(p ChildProfile) map[string]any {
+	formats := s.arcadeFormatsFor(p)
 	if len(formats) == 0 {
 		return nil
 	}
@@ -187,9 +194,14 @@ func (s *Server) arcadeMenu(p ChildProfile) map[string]any {
 func (s *Server) arcadeGame(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	_, p, ok := s.viewer(r)
+	v, p, ok := s.viewer(r)
 	if !ok {
 		write(w, 403, map[string]string{"error": "Session ended."})
+		return
+	}
+	// The child never chooses a game: only the one a parent sent can be played.
+	if v.Game == "" || v.Game != r.PathValue("format") {
+		write(w, 404, map[string]string{"error": "No game was sent to this screen."})
 		return
 	}
 	round := s.arcadeRound(p, r.PathValue("format"), rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64())))
@@ -198,4 +210,65 @@ func (s *Server) arcadeGame(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	write(w, 200, map[string]any{"questions": round})
+}
+
+// sentGame is what the child's screen sees of a game a parent sent: nothing, or its id and format.
+func sentGame(v Viewing) map[string]string {
+	if v.Game == "" {
+		return nil
+	}
+	return map[string]string{"id": v.GameID, "format": v.Game}
+}
+
+// sendGame lets a parent send a game to the screen of an active session, or take it back.
+func (s *Server) sendGame(w http.ResponseWriter, r *http.Request, p ChildProfile, v Viewing, now time.Time) {
+	if !active(v, now) {
+		write(w, 409, map[string]string{"error": "Start a viewing session first."})
+		return
+	}
+	if r.Method == "DELETE" {
+		v.Game, v.GameID = "", ""
+		if s.setViewing(w, p.ID, &v) {
+			write(w, 200, map[string]any{"game": ""})
+		}
+		return
+	}
+	var input struct {
+		Format string `json:"format"`
+	}
+	if !readInput(w, r, &input) {
+		return
+	}
+	if !slices.ContainsFunc(s.arcadeFormatsFor(p), func(f arcadeFormat) bool { return f.ID == input.Format }) {
+		write(w, 400, map[string]string{"error": "That game is off for this profile or doesn't have enough questions yet."})
+		return
+	}
+	v.Game, v.GameID = input.Format, token()[:12]
+	if s.setViewing(w, p.ID, &v) {
+		write(w, 200, map[string]any{"game": v.Game})
+	}
+}
+
+// arcadeDone clears a sent game once the child's screen closes it, so it isn't shown again.
+func (s *Server) arcadeDone(w http.ResponseWriter, r *http.Request) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	v, p, ok := s.viewer(r)
+	if !ok {
+		write(w, 403, map[string]string{"error": "Session ended."})
+		return
+	}
+	var input struct {
+		ID string `json:"id"`
+	}
+	if !readInput(w, r, &input) {
+		return
+	}
+	if v.GameID != "" && v.GameID == input.ID {
+		v.Game, v.GameID = "", ""
+		if !s.setViewing(w, p.ID, &v) {
+			return
+		}
+	}
+	write(w, 200, map[string]bool{"done": true})
 }

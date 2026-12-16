@@ -35,7 +35,8 @@ main.child-world{
 main.child-world.night{background:radial-gradient(ellipse at 50% 100%,#294563 0,transparent 65%),#101b32;color:#fff;display:grid;place-items:center;text-align:center}
 .night-ending{width:min(100%,44rem)}.night-ending h1{font-size:clamp(2.3em,5vw,4em)}
 .night-ending p{font-size:1.25em}.night-ending small,.night-ending audio{display:block;margin:.75em auto}
-.moon{display:block;width:4.6rem;height:4.6rem;margin:0 auto 1.5rem;border-radius:50%;background:radial-gradient(circle at 73% 27%,#17263f 0 42%,transparent 44%),#fee6a8;box-shadow:-9rem 1rem 0 -2.2rem #ffeac6,7rem -1rem 0 -2.16rem #c6e7ff,4rem 5rem 0 -2.22rem #c6e7ff}
+.moon{display:grid;width:7rem;height:5.5rem;margin:0 auto 1.5rem}
+.night .art-slot{color:#fff;background:#ffffff1a}
 main.child-world.quiet{background:#101b32}.quiet .moon{display:none}
 main.child-world.contrast{--sky-ink:white;--card:#111;--cloud:#111;background:#111;color:white}
 .child-world.contrast .topic-strip button,.child-world.contrast .watch-shelves button,.child-world.contrast #viewer-find{color:white;background:#111}
@@ -165,11 +166,11 @@ main.child-world.playing {min-height:100dvh;max-width:none;margin:0;background:#
 .lesson-video h2,.lesson-video p{margin:0}
 .presenter-controls{display:flex;gap:.6rem;flex-wrap:wrap}
 .viewer.contrast .fact-card{background:#111}
-/* Games: a bright, full-screen game show with Telly as host. */
+/* Games: a bright, full-screen game show with a host (art placeholder for now). */
 .child-world .discovery-heading .game-start{display:inline-flex;align-items:center;gap:.45em;min-height:64px;padding:.35em 1em .35em .45em;font:1.25em Jua,ui-rounded,system-ui,sans-serif;color:var(--sky-ink);border:3px solid var(--ink);box-shadow:0 4px var(--ink);border-radius:1.2rem}
 .child-world .discovery-heading .game-start-quiz{background:#ffd27a}
 .child-world .discovery-heading .game-start-truefalse{background:#9fe3c5}
-.game-start .telly.mini{width:2.4em;height:2.4em;flex:none}
+.game-start .art-slot.mini{width:2.4em;height:2.4em;flex:none;font-size:.55em;border-width:2px;border-radius:.6rem}
 .game{--gap:clamp(.7rem,1.6vw,1.4rem);position:relative;overflow:hidden;display:flex;flex-direction:column;gap:var(--gap);min-height:calc(100dvh - 7.5rem);margin:0;padding:clamp(1rem,2.4vw,2rem);border:4px solid var(--ink);border-radius:2rem;box-shadow:0 6px var(--ink);
   background:repeating-conic-gradient(from 0deg at 50% 120%,#5b33a6 0 7deg,#6c41bb 7deg 14deg);color:#fff}
 .game-top{display:flex;align-items:center;gap:var(--gap);flex-wrap:wrap}
@@ -186,7 +187,7 @@ main.child-world.playing {min-height:100dvh;max-width:none;margin:0;background:#
 .game-stage{display:grid;gap:var(--gap);align-items:center;align-content:center}
 @media(min-width:900px) and (orientation:landscape){.game-stage{grid-template-columns:minmax(11rem,22%) 1fr}.game-host{flex-direction:column;align-items:center;text-align:center;position:sticky;top:0}}
 .game-host{display:flex;align-items:center;gap:var(--gap)}
-.game-host .telly{width:clamp(84px,14vw,210px);height:auto;flex:none;filter:drop-shadow(0 5px #0004)}
+.game-host .art-slot{width:clamp(84px,14vw,210px);aspect-ratio:16/17;flex:none;font-size:clamp(.75rem,1.2vw,1.1rem);border-color:#fff;color:#fff;background:#ffffff26}
 .bubble{position:relative;margin:0;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:1.4rem;padding:.7em 1em;font:clamp(1.05em,1.9vw,1.6em)/1.25 Jua,ui-rounded,system-ui,sans-serif;box-shadow:0 4px var(--ink)}
 .bubble.good{background:#c8f5d8}.bubble.oops{background:#ffe3a8}
 .game-board{display:grid;gap:var(--gap);min-width:0}
@@ -219,7 +220,7 @@ main.child-world.playing {min-height:100dvh;max-width:none;margin:0;background:#
 .game-end{position:relative;display:grid;justify-items:center;align-content:center;gap:var(--gap);text-align:center;padding-block:clamp(.5rem,3vh,2rem)}
 .end-banner{margin:0;padding:.2em 1em;font:clamp(1.8em,5vw,4em) Jua,ui-rounded,system-ui,sans-serif;color:var(--ink);background:#ffd23f;border:4px solid var(--ink);border-radius:1.2rem;box-shadow:0 6px var(--ink);transform:rotate(-2deg)}
 .end-hero{display:flex;align-items:center;justify-content:center;gap:clamp(1rem,4vw,3rem);flex-wrap:wrap}
-.end-hero .telly{width:clamp(120px,20vw,260px);height:auto;filter:drop-shadow(0 6px #0004)}
+.end-hero .art-slot{width:clamp(120px,20vw,260px);aspect-ratio:16/17;font-size:clamp(.8rem,1.4vw,1.2rem);border-color:#fff;color:#fff;background:#ffffff26}
 .end-score{display:grid;justify-items:center;gap:.4rem;background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:1.6rem;padding:clamp(1rem,3vw,2rem) clamp(1.4rem,4vw,3rem);box-shadow:0 6px var(--ink)}
 .end-stars{display:flex;gap:.3em}
 .end-stars .star{width:clamp(54px,8vw,110px);height:clamp(54px,8vw,110px);stroke-width:1.4}

@@ -26,6 +26,9 @@ type Viewing struct {
 	JoinHash    string        `json:"join_hash,omitempty"`
 	JoinUntil   int64         `json:"join_until,omitempty"`
 	CookieHash  string        `json:"cookie_hash,omitempty"`
+	// Game is the game a parent sent to this session's screen; GameID tells a new send from the last one.
+	Game   string `json:"game,omitempty"`
+	GameID string `json:"game_id,omitempty"`
 }
 type WatchItem struct {
 	returning bool
@@ -177,8 +180,12 @@ func (s *Server) parentViewing(w http.ResponseWriter, r *http.Request) {
 		s.issueCode(w, id, v, now)
 		return
 	}
+	if strings.HasSuffix(r.URL.Path, "/game") {
+		s.sendGame(w, r, profile, v, now)
+		return
+	}
 	if r.Method == "GET" {
-		write(w, 200, map[string]any{"active": active(v, now), "mode": v.Mode, "deadline": v.cutoff(), "playing": v.Current != "", "last": v.Last})
+		write(w, 200, map[string]any{"active": active(v, now), "mode": v.Mode, "deadline": v.cutoff(), "playing": v.Current != "", "last": v.Last, "game": v.Game, "games": s.arcadeFormatsFor(profile)})
 		return
 	}
 	if r.Method == "DELETE" {
@@ -419,7 +426,7 @@ func (s *Server) watchCatalog(w http.ResponseWriter, r *http.Request) {
 	if p.ResumeVideos {
 		resume = marks[v.Current].Position
 	}
-	write(w, 200, map[string]any{"rotation": v.Rotation, "items": items, "list": list, "shelf": shelf, "resume": resume, "page": 0, "pages": 1, "discovery": p.Discovery, "current": current, "deadline": v.cutoff(), "server_time": now.UnixMilli(), "captions": p.Captions, "avatar": p.Avatar, "navigation": p.Navigation, "reduced_motion": p.ReducedMotion, "large_text": p.LargeText, "high_contrast": p.HighContrast, "ending_topic": p.EndingTopic, "quiet_ending": p.QuietEnding, "ending_music": p.EndingMusic && !p.QuietEnding, "kind": p.Kind, "ending_facts": endingFacts, "facts": facts, "lessons": lessons, "arcade": s.arcadeMenu(p)})
+	write(w, 200, map[string]any{"rotation": v.Rotation, "items": items, "list": list, "shelf": shelf, "resume": resume, "page": 0, "pages": 1, "discovery": p.Discovery, "current": current, "deadline": v.cutoff(), "server_time": now.UnixMilli(), "captions": p.Captions, "avatar": p.Avatar, "navigation": p.Navigation, "reduced_motion": p.ReducedMotion, "large_text": p.LargeText, "high_contrast": p.HighContrast, "ending_topic": p.EndingTopic, "quiet_ending": p.QuietEnding, "ending_music": p.EndingMusic && !p.QuietEnding, "kind": p.Kind, "ending_facts": endingFacts, "facts": facts, "lessons": lessons, "arcade": s.arcadeMenu(p), "game": sentGame(v)})
 }
 func (s *Server) watchAction(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
