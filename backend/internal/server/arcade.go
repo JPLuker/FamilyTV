@@ -244,7 +244,8 @@ func (s *Server) arcadeRound(p ChildProfile, format string, rng *rand.Rand) []ar
 // arcadeFormatsFor lists the games this profile has turned on and has enough content for.
 func (s *Server) arcadeFormatsFor(p ChildProfile) []arcadeFormat {
 	formats := []arcadeFormat{}
-	if !p.Arcade.Enabled {
+	// Every game is built from fun facts, so games need both turned on.
+	if on := s.features(); !p.Arcade.Enabled || !on.Games || !on.Facts {
 		return formats
 	}
 	rng := rand.New(rand.NewPCG(1, 2))

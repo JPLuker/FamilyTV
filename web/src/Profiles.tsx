@@ -7,6 +7,8 @@ import {grades} from './FactLibrary'
 import ProfileTime,{type Policy} from './ProfileTime'
 import {avatars} from './avatars'
 import GameSettings,{type ArcadeSettings} from './GameSettings'
+import {allFeatures,type Features} from './Features'
+import type {Purpose} from './Purpose'
 
 type Settings = {
  kind?:string
@@ -37,7 +39,7 @@ const defaults: Settings = {quiet_ending:false,discovery:discoveryDefaults,name:
 const navigationModes: Record<string,string> = {visual:'Pictures', 'visual-text':'Pictures and text', text:'Text'}
 const toggles = [['resume_videos','Resume a video from its saved position'], ['captions','Captions'], ['audio_description','Audio description'], ['reduced_motion','Reduced motion'], ['large_text','Larger text'], ['high_contrast','High contrast'], ['ending_music','Session-ending music'], ['quiet_ending','Quiet ending (message only)']] as const
 
-export default function Profiles({onExpired,onProfiles,onChanged,factRevision,home=false}: {onExpired: () => void;onProfiles:(present:boolean)=>void;onChanged:()=>void;factRevision:number;home?:boolean}) {
+export default function Profiles({onExpired,onProfiles,onChanged,factRevision,purpose='',features=allFeatures}: {onExpired: () => void;onProfiles:(present:boolean)=>void;onChanged:()=>void;factRevision:number;purpose?:Purpose;features?:Features}) {
   const [topics,setTopics] = useState<string[]>([])
   const [formOpen,setFormOpen] = useState(false)
   useEffect(()=>{
@@ -97,7 +99,7 @@ export default function Profiles({onExpired,onProfiles,onChanged,factRevision,ho
   function save(event:React.FormEvent) {
     event.preventDefault()
     void mutate(async () => {
-      const body={...settings}
+      const body={...settings,kind}
       if(body.kind!=='together'){delete body.members;delete body.mix}
       const p = await request<Profile>(editing ? 'profiles/'+encodeURIComponent(editing) : 'profiles', editing ? 'PUT' : 'POST', body)
       setProfiles(previous => editing ? previous.map(old => old.id===editing ? p : old) : [...previous,p])
@@ -115,13 +117,25 @@ export default function Profiles({onExpired,onProfiles,onChanged,factRevision,ho
       onChanged();setNotice('Removed '+p.name+'.')
     })
   }
+  const classroom=purpose==='classroom'
+  // Home sets up children, a classroom sets up classes. Before the choice is made, every type shows.
+  const kinds:[string,string][]=[]
+  if(purpose!=='classroom')kinds.push(['','Child'])
+  if(purpose!=='home')kinds.push(['classroom','Class'])
+  if(purpose!=='classroom'&&features.together)kinds.push(['together','Watch together'])
+  // Editing keeps the profile's own type, even one that this setup no longer offers.
+  const current=settings.kind||''
+  if(editing&&!kinds.some(([k])=>k===current))kinds.push([current,current==='classroom'?'Class':current==='together'?'Watch together':'Child'])
+  const kind=kinds.some(([k])=>k===current)?current:kinds[0][0]
+  const heading=purpose==='home'?'Children':classroom?'Classes':'Child profiles'
+  const games=features.games&&features.facts
   return <>
-    <h2>Child profiles</h2>
+    <h2>{heading}</h2>
     {loading && <p role="status">Loading profiles…</p>}
     {error && <p role="alert">{error} <button onClick={() => setReload(n => n+1)}>Reload profiles</button></p>}
-    {!error && !loading && !profiles.length && <p>Add a profile to choose a child’s viewing preferences.</p>}
-    <ul aria-label="Child profiles" className="profile-list">{profiles.map(p => <li key={p.id}>
-      <strong><span aria-hidden="true">{avatars[p.avatar||'']}</span> {p.name}</strong> · {[p.kind==='classroom'?'Classroom':'',p.kind==='together'?'Watch together: '+(p.members||[]).map(id=>profiles.find(c=>c.id===id)?.name).filter(Boolean).join(' and '):'',p.grade?(p.grade==='K'?'Kindergarten':'Grade '+p.grade):'',navigationModes[p.navigation],...toggles.filter(([key])=>p[key]).map(([,label])=>label),p.arcade?.enabled?'Games':''].filter(Boolean).join(' · ')}
+    {!error && !loading && !profiles.length && <p>{classroom?'Add a class to choose what it can watch.':'Add a profile to choose a child’s viewing preferences.'}</p>}
+    <ul aria-label={heading} className="profile-list">{profiles.map(p => <li key={p.id}>
+      <strong><span aria-hidden="true">{avatars[p.avatar||'']}</span> {p.name}</strong> · {[p.kind==='classroom'&&!classroom?'Class':'',p.kind==='together'?'Watch together: '+(p.members||[]).map(id=>profiles.find(c=>c.id===id)?.name).filter(Boolean).join(' and '):'',p.grade?(p.grade==='K'?'Kindergarten':'Grade '+p.grade):'',navigationModes[p.navigation],...toggles.filter(([key])=>p[key]).map(([,label])=>label),p.arcade?.enabled&&games?'Games':''].filter(Boolean).join(' · ')}
       <div className="actions">
         <button className="quiet" disabled={busy} aria-label={'Viewing session for '+p.name} onClick={()=>setSessionProfile(p)}>Session</button>
         <button className="quiet" disabled={busy} onClick={() => edit(p)} aria-label={'Edit '+p.name}>Edit</button>
@@ -130,17 +144,14 @@ export default function Profiles({onExpired,onProfiles,onChanged,factRevision,ho
     </li>)}</ul>
     {sessionProfile&&<SessionControls key={"session-"+sessionProfile.id} profile={sessionProfile} close={()=>setSessionProfile(undefined)}/>}
     <details className="form-panel" open={formOpen||(!loading&&!error&&!profiles.length)||Boolean(editing)} onToggle={e=>setFormOpen(e.currentTarget.open)}>
-    <summary>{editing ? 'Edit profile' : 'Add a profile'}</summary>
+    <summary>{editing ? (kind==='classroom'?'Edit class':'Edit profile') : classroom?'Add a class':purpose==='home'?'Add a child':'Add a profile'}</summary>
     <form onSubmit={save}>
-      <label htmlFor="child-name">Profile name</label>
+      <label htmlFor="child-name">{kind==='classroom'?'Class name':'Profile name'}</label>
       <input ref={nameInput} id="child-name" value={settings.name} maxLength={50} required onChange={e => setSettings({...settings,name:e.target.value})}/>
-      <label>Profile type<select value={settings.kind||''} onChange={e=>setSettings({...settings,kind:e.target.value})}>
-        <option value="">Family</option>
-        {/* At home the Classroom type stays hidden, unless this profile already is one, so editing it never changes its type by accident. */}
-        {(!home||settings.kind==='classroom')&&<option value="classroom">Classroom</option>}
-        <option value="together">Watch together</option>
-      </select></label>
-      {settings.kind==='together'&&<fieldset><legend>Who watches together</legend>
+      {kinds.length>1&&<label>Profile type<select value={kind} onChange={e=>setSettings({...settings,kind:e.target.value})}>
+        {kinds.map(([value,label])=><option key={value} value={value}>{label}</option>)}
+      </select></label>}
+      {kind==='together'&&<fieldset><legend>Who watches together</legend>
         {profiles.filter(c=>!c.kind&&c.id!==editing).map(c=><label className="toggle" key={c.id}><input type="checkbox" checked={settings.members?.includes(c.id)||false} onChange={e=>setSettings({...settings,members:e.target.checked?[...(settings.members||[]),c.id]:(settings.members||[]).filter(id=>id!==c.id)})}/> {c.name}</label>)}
         {profiles.filter(c=>!c.kind&&c.id!==editing).length<2&&<p>Add at least two family profiles first.</p>}
         <label>Videos to show<select value={settings.mix||''} onChange={e=>setSettings({...settings,mix:e.target.value})}>
@@ -151,7 +162,7 @@ export default function Profiles({onExpired,onProfiles,onChanged,factRevision,ho
       <label>Grade<select value={settings.grade||''} onChange={e=>setSettings({...settings,grade:e.target.value})}>
         <option value="">Any grade</option>{grades.map(g=><option key={g} value={g}>{g==='K'?'Kindergarten':'Grade '+g}</option>)}
       </select></label>
-      {settings.kind==='classroom'&&<label>Classroom subjects (one per line; leave empty for all)<textarea rows={3} maxLength={512} value={settings.subjects||''} onChange={e=>setSettings({...settings,subjects:e.target.value})}/></label>}
+      {kind==='classroom'&&<label>Classroom subjects (one per line; leave empty for all)<textarea rows={3} maxLength={512} value={settings.subjects||''} onChange={e=>setSettings({...settings,subjects:e.target.value})}/></label>}
       <label>Profile avatar<select value={settings.avatar||''} onChange={e=>setSettings({...settings,avatar:e.target.value})}>
         <option value="">None</option>{Object.entries(avatars).map(([name,symbol])=><option value={name} key={name}>{symbol} {name}</option>)}
       </select></label>
@@ -164,11 +175,11 @@ export default function Profiles({onExpired,onProfiles,onChanged,factRevision,ho
         {([['blocked_series','Blocked series'],['blocked_creators','Blocked creators'],['blocked_categories','Blocked custom categories']] as const).map(([key,label])=><label key={key}>{label}<textarea rows={3} maxLength={2048} value={settings[key]||''} onChange={e=>setSettings({...settings,[key]:e.target.value})}/></label>)}
       </details>
       <ProfileTime key={editing||"new"} value={settings.viewing_policy||{}} change={viewing_policy=>setSettings({...settings,viewing_policy})}/>
-      <label>Ending fact topic<select value={settings.ending_topic||''} onChange={e=>setSettings({...settings,ending_topic:e.target.value})}><option value="">Any topic</option>{[...new Set([...topics,...(settings.ending_topic?[settings.ending_topic]:[])])].map(topic=><option key={topic}>{topic}</option>)}</select></label>
-      <GameSettings value={settings.arcade||{}} classroom={settings.kind==='classroom'} change={arcade=>setSettings({...settings,arcade})}/>
+      {features.facts&&<label>Ending fact topic<select value={settings.ending_topic||''} onChange={e=>setSettings({...settings,ending_topic:e.target.value})}><option value="">Any topic</option>{[...new Set([...topics,...(settings.ending_topic?[settings.ending_topic]:[])])].map(topic=><option key={topic}>{topic}</option>)}</select></label>}
+      {games&&<GameSettings value={settings.arcade||{}} classroom={kind==='classroom'} change={arcade=>setSettings({...settings,arcade})}/>}
       <DiscoverySettings value={settings.discovery} change={discovery=>setSettings({...settings,discovery})}/>
       {toggles.map(([key,label]) => <label className="toggle" key={key}><input type="checkbox" checked={settings[key]} onChange={e=>setSettings({...settings,[key]:e.target.checked})}/> {label}</label>)}
-      <button className="primary" disabled={busy||loading}>{editing ? 'Save changes' : 'Add profile'}</button>
+      <button className="primary" disabled={busy||loading}>{editing ? 'Save changes' : kind==='classroom'?'Add class':'Add profile'}</button>
       {editing && <button type="button" className="quiet" onClick={reset} disabled={busy}>Cancel</button>}
     </form>
     </details>

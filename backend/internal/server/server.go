@@ -29,6 +29,8 @@ type account struct {
 	Hash    string `json:"hash"`
 	// Purpose is "home" or "classroom", chosen in setup. Empty means not chosen yet, and the dashboard shows everything.
 	Purpose string `json:"purpose,omitempty"`
+	// Features is nil until the household chooses; then everything shows.
+	Features *Features `json:"features,omitempty"`
 }
 type loginAttempts struct {
 	Count int   `json:"count"`
@@ -315,6 +317,7 @@ func (s *Server) Routes() http.Handler {
 		write(w, 200, map[string]bool{"saved": true})
 	})
 	// Home or classroom only decides which parts of the dashboard show. It grants and removes nothing.
+	mux.HandleFunc("PUT /api/admin/features", s.saveFeatures)
 	mux.HandleFunc("PUT /api/admin/purpose", func(w http.ResponseWriter, r *http.Request) {
 		s.mu.Lock()
 		defer s.mu.Unlock()
@@ -330,6 +333,10 @@ func (s *Server) Routes() http.Handler {
 		}
 		if input.Purpose != "home" && input.Purpose != "classroom" {
 			write(w, 400, map[string]string{"error": "Choose At home or In a classroom."})
+			return
+		}
+		if s.data.Account == nil {
+			write(w, 409, map[string]string{"error": "Create the parent account first."})
 			return
 		}
 		before := s.data.Account
@@ -441,8 +448,9 @@ func (s *Server) Routes() http.Handler {
 		if s.data.Account != nil {
 			purpose = s.data.Account.Purpose
 		}
-		write(w, 200, map[string]any{"service": "FamilyTV", "stage": "M0", "purpose": purpose, "setup": map[string]any{
+		write(w, 200, map[string]any{"service": "FamilyTV", "stage": "M0", "purpose": purpose, "features": s.features(), "setup": map[string]any{
 			"purpose":  purpose != "",
+			"features": s.data.Account != nil && s.data.Account.Features != nil,
 			"profiles": len(s.data.Profiles) > 0,
 			"videos":   len(s.data.Media) > 0,
 			"approved": approved,

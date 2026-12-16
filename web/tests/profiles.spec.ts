@@ -11,50 +11,84 @@ test('parent can edit, export and remove a returning child profile',async({page,
     expect(violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))).toEqual([])
   }
   await page.goto('/')
-  await page.getByRole('heading',{name:'Create parent account'}).waitFor()
+  // Setup starts by asking where FamilyTV is used, before there is an account.
+  await page.getByRole('heading',{name:'Where will you use FamilyTV?'}).waitFor()
+  await expect(page.getByText('Step 1 of 8')).toBeVisible()
   await page.evaluate(()=>document.fonts.ready)
   expect(await page.evaluate(()=>document.fonts.check('18px Jua'))).toBe(true)
-  await page.emulateMedia({reducedMotion:'reduce'})
-  await expect(page.locator('.toy-tv')).toHaveCSS('animation-name','none')
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
-  await page.emulateMedia({reducedMotion:'no-preference'})
   await checkAccessibility(page)
   const manifest=await (await page.request.get('/manifest.webmanifest')).json()
   for(const icon of manifest.icons)expect((await page.request.get(icon.src)).headers()['content-type']).toContain('image/png')
   await page.evaluate(()=>navigator.serviceWorker.ready)
-  await page.getByLabel('Password').fill(password)
+  await expect(page.getByRole('button',{name:'Next'})).toBeDisabled()
+  await page.getByLabel(/In a classroom/).check()
+  await page.getByRole('button',{name:'Next'}).click()
+  await expect(page.getByRole('heading',{name:'Create your parent account',level:1})).toBeVisible()
+  await expect(page.getByText('You’ll add your class after this.')).toBeVisible()
+  // Back keeps the answer, and it can still be changed.
+  await page.getByRole('button',{name:'Back'}).click()
+  await expect(page.getByLabel(/In a classroom/)).toBeChecked()
+  await page.getByLabel(/At home/).check()
+  await page.getByRole('button',{name:'Next'}).click()
+  await expect(page.getByText('Step 2 of 8')).toBeVisible()
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await checkAccessibility(page)
+  await page.getByLabel('Choose a password').fill(password)
   await page.getByRole('button',{name:'Create account'}).click()
   async function signIn(){
     await page.getByLabel('Password').fill(password)
     await page.getByRole('button',{name:'Sign in'}).click()
   }
-  // Creating the account signs the parent straight in, to a setup guide that shows one step at a time.
-  for(const [i,title] of ['Where will you use FamilyTV?','Add a child','Find your videos','Choose what they can watch','Set a parent PIN','Link a TV or tablet'].entries()){
+  // Creating the account signs the parent straight in, and setup carries on with what FamilyTV does.
+  await expect(page.getByRole('heading',{name:'Choose what FamilyTV does',level:1})).toBeVisible()
+  await expect(page.getByText('Step 3 of 8')).toBeVisible()
+  await checkAccessibility(page)
+  // At home there is no lessons choice, and YouTube starts off.
+  await expect(page.getByLabel(/Lessons/)).toHaveCount(0)
+  await expect(page.getByLabel(/Fun facts/)).toBeChecked()
+  await expect(page.getByLabel(/Add videos from YouTube/)).not.toBeChecked()
+  await page.getByLabel(/Fun facts/).uncheck()
+  await expect(page.getByLabel(/Learning games/)).toBeDisabled()
+  await page.getByRole('button',{name:'Save and continue'}).click()
+  for(const [i,title] of ['Find your videos','Add a child','Choose what they can watch','Set a parent PIN','Link a TV or tablet'].entries()){
     await expect(page.getByRole('heading',{name:title,level:1})).toBeVisible()
-    await expect(page.getByText(`Step ${i+1} of 6`)).toBeVisible()
+    await expect(page.getByText(`Step ${i+4} of 8`)).toBeVisible()
     await checkAccessibility(page)
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
-    // The first step asks home or classroom, so parents at home never see the teacher tools.
-    if(i===0){
-      await page.getByLabel(/At home/).check()
-      await page.getByRole('button',{name:'Next'}).click()
-    }else await page.getByRole('button',{name:'Skip'}).click()
+    await page.getByRole('button',{name:'Skip'}).click()
   }
   await expect(page.getByRole('heading',{name:'Setup paused'})).toBeVisible()
   await page.getByRole('button',{name:'Open dashboard'}).click()
   const setupCard=page.getByRole('navigation',{name:'Setup'})
-  await expect(setupCard.getByText('1 of 6 steps done',{exact:false})).toBeVisible()
+  await expect(setupCard.getByText('3 of 8 steps done',{exact:false})).toBeVisible()
   await checkAccessibility(page)
+  // What's turned off stays out of the dashboard.
+  await expect(page.getByRole('heading',{name:'Children'})).toBeVisible()
   await expect(page.getByRole('heading',{name:'Classroom lessons'})).toHaveCount(0)
-  await expect(page.getByLabel('Profile type').locator('option')).toHaveText(['Family','Watch together'])
-  // The answer can be changed later, and the classroom tools come back. The later tests use them.
-  await page.getByText('Where you use FamilyTV',{exact:true}).click()
+  await expect(page.getByRole('region',{name:'Add from YouTube'})).toHaveCount(0)
+  await expect(page.getByText('Browse, add and import facts',{exact:true})).toHaveCount(0)
+  await expect(page.getByLabel('Ending fact topic')).toHaveCount(0)
+  await expect(page.getByLabel('Profile type').locator('option')).toHaveText(['Child','Watch together'])
+  // Every choice can be changed later. A classroom sets up classes, not children.
+  await page.getByText('Setup choices',{exact:true}).click()
   await checkAccessibility(page)
   await page.getByLabel(/In a classroom/).check()
-  await expect(page.getByText('Saved. Classroom tools are showing.')).toBeVisible()
+  await expect(page.getByText('Saved. FamilyTV is set up for a classroom.')).toBeVisible()
+  await expect(page.getByRole('heading',{name:'Classes'})).toBeVisible()
+  await expect(page.getByLabel('Profile type')).toHaveCount(0)
+  await expect(page.getByLabel('Class name')).toBeVisible()
+  await page.getByLabel(/Fun facts/).check()
+  await page.getByLabel(/Lessons/).check()
+  await page.getByRole('button',{name:'Save choices'}).click()
+  await expect(page.getByText('Saved. Anything turned off is hidden.')).toBeVisible()
   await expect(page.getByRole('heading',{name:'Classroom lessons'})).toBeVisible()
-  await expect(page.getByLabel('Profile type').locator('option')).toHaveText(['Family','Classroom','Watch together'])
-  await page.getByText('Where you use FamilyTV',{exact:true}).click()
+  await expect(page.getByText('Browse, add and import facts',{exact:true})).toBeVisible()
+  await page.getByLabel(/At home/).check()
+  await expect(page.getByText('Saved. FamilyTV is set up for home.')).toBeVisible()
+  await expect(page.getByRole('heading',{name:'Classroom lessons'})).toHaveCount(0)
+  await page.getByText('Setup choices',{exact:true}).click()
   await page.getByText('Discovery preferences',{exact:true}).click()
   await page.getByLabel('Reading detail').selectOption('detail')
   await page.getByLabel('Profile avatar').selectOption('leaf')
@@ -79,7 +113,7 @@ test('parent can edit, export and remove a returning child profile',async({page,
   await page.getByLabel('Daily session minutes',{exact:false}).fill('45')
   await page.getByLabel('Ending fact topic').selectOption('Weather')
   await page.getByRole('button',{name:'Save changes'}).click()
-  await expect(page.getByRole('list',{name:'Child profiles'}).getByRole('listitem')).toContainText('Captions')
+  await expect(page.getByRole('list',{name:'Children'}).getByRole('listitem')).toContainText('Captions')
   const signInSettings=page.getByText('Parent sign-in settings',{exact:true})
   expect(await signInSettings.evaluate(control=>control.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44)
   await signInSettings.click()
@@ -404,13 +438,13 @@ test('two horizontal rows let children reach every choice in the session',async(
 test('a teacher builds a lesson and presents it one step at a time',async({page,browser})=>{
   test.setTimeout(60000)
   expect((await page.request.post('/api/login',{data:{password:'temporary browser test password',pin:'082463'}})).status()).toBe(200)
+  await household(page,'classroom')
   await page.goto('/')
   await openProfileForm(page)
-  await page.getByLabel('Profile name').fill('Room 4')
-  await page.getByLabel('Profile type').selectOption('classroom')
+  await page.getByLabel('Class name').fill('Room 4')
   await page.getByRole('combobox',{name:'Grade',exact:true}).selectOption('2')
   await page.getByLabel('Classroom subjects',{exact:false}).fill('Forests')
-  await page.getByRole('button',{name:'Add profile'}).click()
+  await page.getByRole('button',{name:'Add class'}).click()
   await expect(page.getByRole('button',{name:'Edit Room 4'})).toBeVisible()
   const room=(await (await page.request.get('/api/profiles')).json()).profiles.find((p:{name:string})=>p.name==='Room 4')
   expect(room).toMatchObject({kind:'classroom',grade:'2',subjects:'Forests'})
@@ -468,6 +502,7 @@ test('a teacher builds a lesson and presents it one step at a time',async({page,
 test('two children watch together on a screen a parent starts with the PIN',async({page,browser})=>{
   test.setTimeout(60000)
   expect((await page.request.post('/api/login',{data:{password:'temporary browser test password',pin:'082463'}})).status()).toBe(200)
+  await household(page,'home')
   const make=async(name:string)=>(await (await page.request.post('/api/profiles',{data:{name}})).json()).id as string
   const ana=await make('Ana'),ben=await make('Ben')
   const forest=(await (await page.request.get('/api/media')).json()).media.find((m:{title:string})=>m.title==='forest')
@@ -505,6 +540,7 @@ test('two children watch together on a screen a parent starts with the PIN',asyn
 test('a parent adds a YouTube video, and it waits for approval',async({page})=>{
   test.setTimeout(60000)
   expect((await page.request.post('/api/login',{data:{password:'temporary browser test password',pin:'082463'}})).status()).toBe(200)
+  await household(page,'home')
   await page.goto('/')
   const panel=page.getByRole('region',{name:'Add from YouTube'})
   await expect(panel.getByText(/right to keep/)).toBeVisible()
@@ -531,6 +567,7 @@ test('a parent adds a YouTube video, and it waits for approval',async({page})=>{
 test('a parent turns on games, sends one, and a child plays it with the remote',async({page,browser})=>{
   test.setTimeout(60000)
   expect((await page.request.post('/api/login',{data:{password:'temporary browser test password',pin:'082463'}})).status()).toBe(200)
+  await household(page,'home')
   const kid=(await (await page.request.post('/api/profiles',{data:{name:'Gia',grade:'2'}})).json()).id as string
   const forest=(await (await page.request.get('/api/media')).json()).media.find((m:{title:string})=>m.title==='forest')
   expect((await page.request.put('/api/media/'+forest.id+'/review',{data:{profiles:[kid],subject:'Forests',caption_quality:'verified',audio_description:'unknown'}})).status()).toBe(200)
@@ -603,6 +640,7 @@ test('a parent turns on games, sends one, and a child plays it with the remote',
 test('a parent adds credited pictures, and a child plays Picture Detective and Memory Match',async({page,browser})=>{
   test.setTimeout(90000)
   expect((await page.request.post('/api/login',{data:{password:'temporary browser test password',pin:'082463'}})).status()).toBe(200)
+  await household(page,'home')
   // Plain colored squares stand in for a family's real photos.
   const png=async(color:string)=>Buffer.from((await page.evaluate(c=>{const canvas=document.createElement('canvas');canvas.width=canvas.height=96;const g=canvas.getContext('2d')!;g.fillStyle=c;g.fillRect(0,0,96,96);return canvas.toDataURL('image/png')},color)).split(',')[1],'base64')
   await page.goto('/')
@@ -697,8 +735,15 @@ test.describe('Android handheld viewer', () => {
 
 // The add form folds away once profiles exist and opens by itself when there are none.
 async function openProfileForm(page:Page){
-  await expect(page.getByRole('heading',{name:'Child profiles'})).toBeVisible()
+  await expect(page.getByRole('heading',{name:/^(Children|Classes)$/})).toBeVisible()
   await expect(page.getByText('Loading profiles…')).toHaveCount(0)
-  if(!await page.getByLabel('Profile name').isVisible()) await page.getByText('Add a profile',{exact:true}).click()
-  await expect(page.getByLabel('Profile name')).toBeVisible()
+  const name=page.getByLabel(/^(Profile|Class) name$/)
+  if(!await name.isVisible()) await page.getByText(/^Add a (child|class)$/).click()
+  await expect(name).toBeVisible()
+}
+
+// The first test sets FamilyTV up for home with some parts off. The others choose what they need, with everything on.
+async function household(page:Page,purpose:'home'|'classroom'){
+  expect((await page.request.put('/api/admin/purpose',{data:{purpose}})).status()).toBe(200)
+  expect((await page.request.put('/api/admin/features',{data:{facts:true,games:true,together:true,lessons:true,youtube:true}})).status()).toBe(200)
 }

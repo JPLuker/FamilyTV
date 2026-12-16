@@ -174,3 +174,60 @@ func TestHouseholdPurposeIsSavedAndChecked(t *testing.T) {
 		t.Fatal("classroom not saved", p)
 	}
 }
+
+func TestTurnedOffFeaturesStayOff(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "household.json")
+	s, err := New(path, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	send := func(method, path, body string, parent *http.Cookie) *httptest.ResponseRecorder {
+		r := httptest.NewRequest(method, path, strings.NewReader(body))
+		if parent != nil {
+			r.AddCookie(parent)
+		}
+		w := httptest.NewRecorder()
+		s.Routes().ServeHTTP(w, r)
+		return w
+	}
+	credentials := `{"password":"correct horse battery staple"}`
+	if send("POST", "/api/setup", credentials, nil).Code != 201 {
+		t.Fatal("setup")
+	}
+	parent := send("POST", "/api/login", credentials, nil).Result().Cookies()[0]
+	var admin struct {
+		Features Features       `json:"features"`
+		Setup    map[string]any `json:"setup"`
+	}
+	read := func() {
+		if err := json.Unmarshal(send("GET", "/api/admin", "", parent).Body.Bytes(), &admin); err != nil {
+			t.Fatal(err)
+		}
+	}
+	read()
+	if admin.Features != allFeatures || admin.Setup["features"] != false {
+		t.Fatal("before choosing, everything is on and the step is open", admin)
+	}
+	if send("PUT", "/api/admin/features", `{"facts":true}`, nil).Code != 401 {
+		t.Fatal("changed without sign-in")
+	}
+	if send("PUT", "/api/admin/features", `{"facts":true,"robots":true}`, parent).Code != 400 {
+		t.Fatal("unknown feature accepted")
+	}
+	if send("PUT", "/api/admin/features", `{"facts":true,"games":false,"together":false,"lessons":false,"youtube":false}`, parent).Code != 200 {
+		t.Fatal("save")
+	}
+	read()
+	if admin.Features != (Features{Facts: true}) || admin.Setup["features"] != true {
+		t.Fatal("not saved", admin)
+	}
+	if w := send("POST", "/api/profiles", `{"name":"Both","kind":"together","members":["a","b"]}`, parent); w.Code != 400 || !strings.Contains(w.Body.String(), "turned off") {
+		t.Fatal("watch together made while off", w.Code, w.Body.String())
+	}
+	if w := send("POST", "/api/media/youtube", `{"link":"https://www.youtube.com/watch?v=aaaaaaaaaaa"}`, parent); w.Code != 503 || !strings.Contains(w.Body.String(), "turned off") {
+		t.Fatal("YouTube used while off", w.Code, w.Body.String())
+	}
+	if w := send("POST", "/api/lessons", `{"title":"Plants","profile":"x","steps":[]}`, parent); w.Code != 400 || !strings.Contains(w.Body.String(), "turned off") {
+		t.Fatal("lesson made while off", w.Code, w.Body.String())
+	}
+}

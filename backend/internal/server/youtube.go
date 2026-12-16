@@ -82,7 +82,7 @@ func downloadsOff() string {
 		return "The downloads folder is missing. Check FAMILYTV_DOWNLOAD_DIR."
 	}
 	if _, err := exec.LookPath(ytdlpPath()); err != nil {
-		return "yt-dlp is not installed on this server."
+		return "Adding videos from YouTube needs a free tool called yt-dlp, and it isn’t on this computer yet. You can turn YouTube off under Setup choices."
 	}
 	return ""
 }
@@ -371,6 +371,7 @@ func removeDownload(path string) {
 func (s *Server) youtubeDownloads(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	authorized := s.authorized(r)
+	turnedOn := s.features().YouTube
 	s.mu.Unlock()
 	if !authorized {
 		write(w, 401, map[string]string{"error": "authentication required"})
@@ -378,6 +379,9 @@ func (s *Server) youtubeDownloads(w http.ResponseWriter, r *http.Request) {
 	}
 	d := s.downloads
 	off := downloadsOff()
+	if !turnedOn {
+		off = "Adding videos from YouTube is turned off. You can turn it on under Setup choices."
+	}
 	if d == nil && off == "" {
 		off = "YouTube downloads are unavailable."
 	}

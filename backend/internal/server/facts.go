@@ -524,6 +524,10 @@ func (s *Server) saveLesson(w http.ResponseWriter, r *http.Request) {
 		write(w, 400, map[string]string{"error": "Give the lesson a title of 1 to 80 characters."})
 		return
 	}
+	if !s.features().Lessons {
+		write(w, 400, map[string]string{"error": "Lessons are turned off. You can turn them on under Setup choices."})
+		return
+	}
 	if p, ok := s.profile(l.Profile); !ok || p.Kind != "classroom" {
 		write(w, 400, map[string]string{"error": "Choose a classroom profile for this lesson."})
 		return

@@ -350,3 +350,34 @@ func TestSampleFactsTakesTurnsBetweenSubjects(t *testing.T) {
 		}
 	}
 }
+
+func TestTurningOffFactsHidesFactsAndGames(t *testing.T) {
+	f := newFactHarness(t)
+	f.ok(f.call("PUT", "/api/admin/features", map[string]any{"facts": true}, f.admin), 409, nil)
+	f.s.data.Account = &account{}
+	var p ChildProfile
+	on := map[string]any{"name": "Ava", "grade": "2", "arcade": map[string]any{"enabled": true}}
+	f.ok(f.call("POST", "/api/profiles", on, f.admin), 201, &p)
+	viewer := f.join(p.ID)
+	var catalog struct {
+		EndingFacts []Fact `json:"ending_facts"`
+		Arcade      *struct{ Formats []arcadeFormat }
+	}
+	f.ok(f.call("GET", "/api/watch", nil, viewer), 200, &catalog)
+	if len(catalog.EndingFacts) == 0 || catalog.Arcade == nil || len(catalog.Arcade.Formats) == 0 {
+		t.Fatal("facts and games should show while they're on", catalog)
+	}
+	f.ok(f.call("PUT", "/api/admin/features", map[string]any{"facts": true, "games": false}, f.admin), 200, nil)
+	catalog.Arcade = nil
+	f.ok(f.call("GET", "/api/watch", nil, viewer), 200, &catalog)
+	if len(catalog.EndingFacts) == 0 || catalog.Arcade != nil && len(catalog.Arcade.Formats) > 0 {
+		t.Fatal("games off should leave facts and hide games", catalog)
+	}
+	f.ok(f.call("POST", "/api/profiles/"+p.ID+"/session/game", map[string]any{"format": "quiz"}, f.admin), 400, nil)
+	f.ok(f.call("PUT", "/api/admin/features", map[string]any{"games": true}, f.admin), 200, nil)
+	catalog.EndingFacts, catalog.Arcade = nil, nil
+	f.ok(f.call("GET", "/api/watch", nil, viewer), 200, &catalog)
+	if len(catalog.EndingFacts) != 0 || catalog.Arcade != nil && len(catalog.Arcade.Formats) > 0 {
+		t.Fatal("facts off should hide facts and the games built on them", catalog)
+	}
+}

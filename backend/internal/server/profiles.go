@@ -59,7 +59,14 @@ func (s *Server) createProfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p, ok := readProfile(w, r)
-	if !ok || !s.knownTopic(w, p) {
+	if !ok {
+		return
+	}
+	if p.Kind == "together" && !s.features().Together {
+		write(w, 400, map[string]string{"error": "Watch together is turned off. You can turn it on under Setup choices."})
+		return
+	}
+	if !s.knownTopic(w, p) {
 		return
 	}
 	if len(s.data.Profiles) >= 20 {

@@ -23,7 +23,7 @@ function catalogGroups(media:Media[]){
   }
   return [...groups].sort(([a],[b])=>a.localeCompare(b,undefined,{numeric:true}))
 }
-export default function MediaLibrary({onApproval,profileRevision,onMedia}:{profileRevision:number;onApproval:(approved:boolean)=>void;onMedia?:()=>void}){
+export default function MediaLibrary({onApproval,profileRevision,onMedia,youtube=true}:{profileRevision:number;onApproval:(approved:boolean)=>void;onMedia?:()=>void;youtube?:boolean}){
   const [media,setMedia]=useState<Media[]>([])
   const [loaded,setLoaded]=useState(false)
   const [selected,setSelected]=useState<Media>()
@@ -65,7 +65,7 @@ export default function MediaLibrary({onApproval,profileRevision,onMedia}:{profi
   return <div>
     <h2>Media library</h2>
     <Scanner refresh={refresh}/>
-    <YouTubeDownloads refresh={refresh}/>
+    {youtube&&<YouTubeDownloads refresh={refresh}/>}
     <ApprovalDesk media={media} refresh={()=>setReload(n=>n+1)} review={setReviewing}/>
     {gaps.length>0&&<details><summary>Episode gaps</summary><ul>{gaps.map(g=><li key={g.series+g.season+'-'+g.from}>{g.series} · season {g.season} · missing {g.from}{g.to!==g.from?'–'+g.to:''}</li>)}</ul></details>}
     <details><summary>Import a single file manually</summary><form onSubmit={add}>

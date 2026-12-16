@@ -2,20 +2,54 @@ import {useCallback,useEffect,useState} from 'react'
 import {ApiError,errorMessage,request} from './api'
 import {avatars} from './avatars'
 import {Scanner} from './CatalogTools'
+import {grades} from './FactLibrary'
+import {allFeatures,FeatureChoice,type Features} from './Features'
 import type {ReviewedMedia} from './MediaReview'
 import PhoneLink from './PhoneLink'
 import {PurposeChoice,type Purpose} from './Purpose'
 
-export type Setup={purpose:boolean;profiles:boolean;videos:boolean;approved:boolean;pin:boolean;screens:number}
+export type Setup={purpose:boolean;features:boolean;profiles:boolean;videos:boolean;approved:boolean;pin:boolean;screens:number}
 type Child={id:string;name:string;kind?:string;avatar?:string}
 
-export const setupSteps=['Where will you use FamilyTV?','Add a child','Find your videos','Choose what they can watch','Set a parent PIN','Link a TV or tablet'] as const
+// Setup in the order a parent thinks about it. A classroom sets up classes instead of children.
+export function setupSteps(purpose:Purpose){
+  const classroom=purpose==='classroom'
+  return ['Where will you use FamilyTV?','Create your parent account','Choose what FamilyTV does','Find your videos',
+    classroom?'Add a class':'Add a child',classroom?'Choose what the class can watch':'Choose what they can watch',
+    'Set a parent PIN',classroom?'Link the classroom screen':'Link a TV or tablet']
+}
+export const stepCount=8
+// The parent account step is always done: nobody reaches the guide without one.
 export function stepDone(setup:Setup,index:number){
-  return [setup.purpose,setup.profiles,setup.videos,setup.approved,setup.pin,setup.screens>0][index]
+  return [setup.purpose,true,setup.features,setup.videos,setup.profiles,setup.approved,setup.pin,setup.screens>0][index]
 }
 export function firstOpenStep(setup:Setup){
-  const index=setupSteps.findIndex((_,i)=>!stepDone(setup,i))
-  return index<0?setupSteps.length:index
+  for(let i=0;i<stepCount;i++)if(!stepDone(setup,i))return i
+  return stepCount
+}
+export function ledes(purpose:Purpose){
+  const classroom=purpose==='classroom'
+  return [
+    'FamilyTV shows only what fits. You can change this later under Setup choices.',
+    classroom?'Only you sign in here. You’ll add your class after this.':'Only grown-ups sign in here. You’ll add your children after this.',
+    'Tick what you’d like. Anything you leave off stays hidden. You can change this later under Setup choices.',
+    classroom?'Show FamilyTV the folder or drive with your videos. Students see none of them until you approve.':'Show FamilyTV the folder or drive with your videos. Children see none of them until you approve.',
+    classroom?'One profile for the whole class. Students don’t need their own.':'Each child gets their own videos and limits.',
+    classroom?'Tick the videos this class may watch.':'Tick the videos this child may watch.',
+    classroom?'You type it on the classroom screen to start a video. Keep it from students.':'You type it on a TV to start a video. Keep it from the children.',
+    classroom?'Pair the screen your class watches.':'Pair the screen your child watches on.',
+  ]
+}
+
+// The step dots, shared with the two steps that come before the parent account exists.
+export function SetupProgress({step,purpose,done}:{step:number;purpose:Purpose;done:(i:number)=>boolean}){
+  const labels=setupSteps(purpose)
+  return <div className="setup-progress">
+    <span>Step {step+1} of {stepCount}</span>
+    <ol aria-label="Setup steps">{labels.map((label,i)=><li key={label} aria-current={i===step?'step':undefined} className={(done(i)?'done ':'')+(i===step?'current':'')}>
+      <span className="visually-hidden">{label}{done(i)?' (done)':''}</span>
+    </li>)}</ol>
+  </div>
 }
 
 const navigationModes:[string,string][]=[['visual','Pictures'],['visual-text','Pictures and text'],['text','Text']]
@@ -45,8 +79,29 @@ function ChildStep({children,added,onError}:{children:Child[];added:()=>void;onE
   </form>
 }
 
+// A classroom adds a class, not each student. Grade picks facts and games that fit.
+function ClassStep({children,added,onError}:{children:Child[];added:()=>void;onError:(e:unknown)=>void}){
+  const [name,setName]=useState('')
+  const [grade,setGrade]=useState('')
+  const [busy,setBusy]=useState(false)
+  async function save(e:React.FormEvent){
+    e.preventDefault();setBusy(true)
+    try{await request('profiles','POST',{name:name.trim(),kind:'classroom',grade,navigation:'visual-text'});setName('');added()}
+    catch(error){onError(error)}finally{setBusy(false)}
+  }
+  const classes=children.filter(c=>c.kind==='classroom')
+  return <form onSubmit={save} className="setup-form">
+    {classes.length>0&&<ul className="setup-chips" aria-label="Classes added">{classes.map(c=><li key={c.id}>{c.name}</li>)}</ul>}
+    <label>Class name<input id="setup-class-name" required maxLength={50} placeholder="Room 12" value={name} autoComplete="off" onChange={e=>setName(e.target.value)}/></label>
+    <label>Grade<select value={grade} onChange={e=>setGrade(e.target.value)}>
+      <option value="">Mixed or any grade</option>{grades.map(g=><option key={g} value={g}>{g==='K'?'Kindergarten':'Grade '+g}</option>)}
+    </select></label>
+    <button className="primary" disabled={busy||!name.trim()}>{classes.length?'Add another class':'Add class'}</button>
+  </form>
+}
+
 // One child at a time, so a parent never approves a video for the wrong child by accident.
-function ApproveStep({children,changed,onError}:{children:Child[];changed:()=>void;onError:(e:unknown)=>void}){
+function ApproveStep({children,classroom,changed,onError}:{children:Child[];classroom:boolean;changed:()=>void;onError:(e:unknown)=>void}){
   const family=children.filter(c=>c.kind!=='together')
   const [child,setChild]=useState(family[0]?.id||'')
   const [media,setMedia]=useState<ReviewedMedia[]>()
@@ -61,7 +116,7 @@ function ApproveStep({children,changed,onError}:{children:Child[];changed:()=>vo
     return ()=>{live=false}
   },[revision,onError])
   if(!media)return <p role="status">Loading videos…</p>
-  if(!family.length)return <p>Add a child first.</p>
+  if(!family.length)return <p>{classroom?'Add a class first.':'Add a child first.'}</p>
   const waiting=media.filter(m=>!(m.review.profiles||[]).includes(child))
   const approved=media.length-waiting.length
   const name=family.find(c=>c.id===child)?.name||''
@@ -73,7 +128,7 @@ function ApproveStep({children,changed,onError}:{children:Child[];changed:()=>vo
     }catch(e){onError(e)}finally{setBusy(false)}
   }
   return <div className="setup-form">
-    {family.length>1&&<fieldset className="segmented"><legend>Child</legend>
+    {family.length>1&&<fieldset className="segmented"><legend>{classroom?'Class':'Child'}</legend>
       {family.map(c=><label key={c.id}><input type="radio" name="approve-child" checked={child===c.id} onChange={()=>{setChosen([]);setNotice('');setChild(c.id)}}/><span>{c.name}</span></label>)}
     </fieldset>}
     <p className="setup-count">{approved} approved for {name}</p>
@@ -99,7 +154,7 @@ function PinStep({saved,onError}:{saved:()=>void;onError:(e:unknown)=>void}){
   </form>
 }
 
-function ScreenStep({pin,screens,onError}:{pin:boolean;screens:number;onError:(e:unknown)=>void}){
+function ScreenStep({pin,screens,classroom,onError}:{pin:boolean;screens:number;classroom:boolean;onError:(e:unknown)=>void}){
   const [name,setName]=useState('')
   const [allowStart,setAllowStart]=useState(pin)
   const [code,setCode]=useState('')
@@ -111,21 +166,22 @@ function ScreenStep({pin,screens,onError}:{pin:boolean;screens:number;onError:(e
   }
   if(code)return <div className="setup-form">
     <p className="pair-code" aria-label={'Pairing code '+code.split('').join(' ')}>{code}</p>
-    <ol className="setup-steps"><li>Open FamilyTV on the TV or tablet.</li><li>Choose <strong>A child’s screen</strong>.</li><li>Enter this code. It works for 10 minutes.</li></ol>
+    <ol className="setup-steps"><li>Open FamilyTV on {classroom?'the classroom screen':'the TV or tablet'}.</li><li>Choose <strong>A child’s screen</strong>.</li><li>Enter this code. It works for 10 minutes.</li></ol>
     <p role="status">{screens>0?`${screens} ${screens===1?'screen':'screens'} linked`:'Waiting for the screen…'}</p>
     <button type="button" className="quiet" disabled={busy} onClick={()=>setCode('')}>Link a different screen</button>
   </div>
   return <form onSubmit={pair} className="setup-form">
-    <label>Screen name<input maxLength={60} placeholder="Living room TV" value={name} onChange={e=>setName(e.target.value)}/></label>
+    <label>Screen name<input maxLength={60} placeholder={classroom?'Classroom TV':'Living room TV'} value={name} onChange={e=>setName(e.target.value)}/></label>
     <label className="toggle"><input type="checkbox" checked={allowStart} disabled={!pin} onChange={e=>setAllowStart(e.target.checked)}/> Start videos here with your PIN</label>
     <button className="primary" disabled={busy}>Get pairing code</button>
   </form>
 }
 
-// First-run setup, one step on screen at a time. Every step can be skipped and finished later from the dashboard.
+// Setup after the parent account exists, one step on screen at a time. Every step can be skipped and finished later from the dashboard.
 export default function SetupGuide({start,onClose,onExpired,onChanged}:{start?:number;onClose:()=>void;onExpired:()=>void;onChanged:()=>void}){
   const [setup,setSetup]=useState<Setup>()
   const [purpose,setPurpose]=useState<Purpose>('')
+  const [features,setFeatures]=useState<Features>(allFeatures)
   const [children,setChildren]=useState<Child[]>([])
   const [step,setStep]=useState<number|undefined>(start)
   const [error,setError]=useState('')
@@ -140,9 +196,12 @@ export default function SetupGuide({start,onClose,onExpired,onChanged}:{start?:n
     let timer:ReturnType<typeof setTimeout>
     async function load(){
       try{
-        const [admin,list]=await Promise.all([request<{setup:Setup;purpose?:Purpose}>('admin'),request<{profiles:Child[]}>('profiles')])
+        const [admin,list]=await Promise.all([request<{setup:Setup;purpose?:Purpose;features?:Features}>('admin'),request<{profiles:Child[]}>('profiles')])
         if(!live)return
         setSetup(admin.setup);setPurpose(admin.purpose||'');setChildren(list.profiles||[])
+        // Keep the same object while nothing changed, so a half-ticked features step isn't reset.
+        const next={...allFeatures,...admin.features}
+        setFeatures(old=>JSON.stringify(old)===JSON.stringify(next)?old:next)
         setStep(current=>current??firstOpenStep(admin.setup))
       }catch(e){if(live)fail(e)}
       // A screen links from the TV itself, so look again while the last step waits.
@@ -153,41 +212,33 @@ export default function SetupGuide({start,onClose,onExpired,onChanged}:{start?:n
   },[revision,fail])
   useEffect(()=>{document.getElementById('setup-title')?.focus()},[step])
   if(!setup||step===undefined)return <section className="setup" aria-busy="true"><p role="status">{error||'Loading…'}</p></section>
-  const total=setupSteps.length
-  if(step>=total)return <section className="setup" aria-labelledby="setup-title">
-    <h1 id="setup-title" tabIndex={-1}>{firstOpenStep(setup)>=total?'All set':'Setup paused'}</h1>
-    <p>{firstOpenStep(setup)>=total?'Start a video from the TV with your PIN, or from a child’s profile here.':`${setupSteps.filter((_,i)=>!stepDone(setup,i)).length} steps left. Finish them any time from the dashboard.`}</p>
+  const labels=setupSteps(purpose)
+  const classroom=purpose==='classroom'
+  const left=labels.filter((_,i)=>!stepDone(setup,i)).length
+  if(step>=stepCount)return <section className="setup" aria-labelledby="setup-title">
+    <h1 id="setup-title" tabIndex={-1}>{left===0?'All set':'Setup paused'}</h1>
+    <p>{left===0?(classroom?'Start a video from the classroom screen with your PIN, or from the class here.':'Start a video from the TV with your PIN, or from a child’s profile here.'):`${left} ${left===1?'step':'steps'} left. Finish them any time from the dashboard.`}</p>
     <PhoneLink/>
     <button className="primary" onClick={onClose}>Open dashboard</button>
   </section>
   const done=stepDone(setup,step)
   const next=()=>{setError('');setStep(step+1)}
   return <section className="setup" aria-labelledby="setup-title" data-done={done}>
-    <div className="setup-progress">
-      <span>Step {step+1} of {total}</span>
-      <ol aria-label="Setup steps">{setupSteps.map((label,i)=><li key={label} aria-current={i===step?'step':undefined} className={(stepDone(setup,i)?'done ':'')+(i===step?'current':'')}>
-        <span className="visually-hidden">{label}{stepDone(setup,i)?' (done)':''}</span>
-      </li>)}</ol>
-    </div>
-    <h1 id="setup-title" tabIndex={-1}>{setupSteps[step]}</h1>
-    <p className="setup-lede">{[
-      'FamilyTV shows only what fits. You can change this later in the dashboard.',
-      'Each child gets their own videos and limits.',
-      'Show FamilyTV the folder or drive with your videos. Children see none of them until you approve.',
-      'Tick the videos this child may watch.',
-      'You type it on a TV to start a video. Keep it from the children.',
-      'Pair the screen your child watches on.',
-    ][step]}</p>
+    <SetupProgress step={step} purpose={purpose} done={i=>stepDone(setup,i)}/>
+    <h1 id="setup-title" tabIndex={-1}>{labels[step]}</h1>
+    <p className="setup-lede">{ledes(purpose)[step]}</p>
     {step===0&&<PurposeChoice value={purpose} saved={p=>{setPurpose(p);refresh()}} onError={fail}/>}
-    {step===1&&<ChildStep children={children} added={refresh} onError={fail}/>}
-    {step===2&&<div className="setup-form"><Scanner refresh={refresh} compact/></div>}
-    {step===3&&<ApproveStep children={children} changed={refresh} onError={fail}/>}
-    {step===4&&(setup.pin?<p className="setup-count">PIN saved</p>:<PinStep saved={refresh} onError={fail}/>)}
-    {step===5&&<ScreenStep pin={setup.pin} screens={setup.screens} onError={fail}/>}
+    {step===1&&<p className="setup-count">Your parent account is ready</p>}
+    {step===2&&<FeatureChoice purpose={purpose} value={features} chosen={setup.features} button="Save and continue" saved={()=>{refresh();next()}} onError={fail}/>}
+    {step===3&&<div className="setup-form"><Scanner refresh={refresh} compact/></div>}
+    {step===4&&(classroom?<ClassStep children={children} added={refresh} onError={fail}/>:<ChildStep children={children} added={refresh} onError={fail}/>)}
+    {step===5&&<ApproveStep children={children} classroom={classroom} changed={refresh} onError={fail}/>}
+    {step===6&&(setup.pin?<p className="setup-count">PIN saved</p>:<PinStep saved={refresh} onError={fail}/>)}
+    {step===7&&<ScreenStep pin={setup.pin} screens={setup.screens} classroom={classroom} onError={fail}/>}
     {error&&<p role="alert">{error}</p>}
     <div className="setup-nav">
       {step>0&&<button type="button" className="quiet" onClick={()=>{setError('');setStep(step-1)}}>Back</button>}
-      <button type="button" className="next" onClick={next}>{done?(step===total-1?'Finish':'Next'):'Skip'}</button>
+      <button type="button" className="next" onClick={next}>{done?(step===stepCount-1?'Finish':'Next'):'Skip'}</button>
       <button type="button" className="link" onClick={onClose}>Finish later</button>
     </div>
   </section>

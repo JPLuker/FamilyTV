@@ -415,12 +415,17 @@ func (s *Server) watchCatalog(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	endingFacts, facts, lessons := []Fact{}, []Fact{}, []childLesson{}
-	if !p.QuietEnding {
+	on := s.features()
+	if !p.QuietEnding && on.Facts {
 		endingFacts = sampleFacts(s.childFacts(p, p.EndingTopic, nil), maxEndingFacts)
 	}
 	if p.Kind == "classroom" {
-		facts = sampleFacts(s.childFacts(p, "", subjects), maxChildFacts)
-		lessons = s.childLessons(p)
+		if on.Facts {
+			facts = sampleFacts(s.childFacts(p, "", subjects), maxChildFacts)
+		}
+		if on.Lessons {
+			lessons = s.childLessons(p)
+		}
 	}
 	resume := float64(0)
 	if p.ResumeVideos {

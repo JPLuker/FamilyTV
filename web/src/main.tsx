@@ -10,8 +10,9 @@ import Lessons from './Lessons'
 import GettingStarted from './GettingStarted'
 import PhoneLink from './PhoneLink'
 import ComputerApp from './ComputerApp'
-import SetupGuide from './SetupGuide'
-import {PurposeSetting,usePurpose} from './Purpose'
+import SetupGuide,{ledes,SetupProgress,setupSteps} from './SetupGuide'
+import {PurposeChoice,type Purpose} from './Purpose'
+import {SetupChoices,useHousehold} from './Features'
 import {ApiError,errorMessage,request} from './api'
 import './style.css'
 import './childViewer.css'
@@ -60,8 +61,13 @@ function App() {
   const [factRevision,setFactRevision]=useState(0)
   const [mediaRevision,setMediaRevision]=useState(0)
   const [setupRevision,setSetupRevision]=useState(0)
-  const purpose=usePurpose(setupRevision,phase==='dashboard')
+  const household=useHousehold(setupRevision,phase==='dashboard')
+  const {purpose,features}=household
   const home=purpose==='home'
+  // The first two setup steps come before the parent account exists: where FamilyTV is used, then the account.
+  const [firstPurpose,setFirstPurpose]=useState<Purpose>('')
+  const [firstStep,setFirstStep]=useState(0)
+  useEffect(()=>{if(phase==='setup')document.getElementById('setup-title')?.focus()},[phase,firstStep])
   const mediaChanged=useCallback(()=>setMediaRevision(n=>n+1),[])
   const [,setHasProfiles]=useState<boolean>()
   const [hasApproval,setHasApproval]=useState<boolean>()
@@ -97,8 +103,10 @@ function App() {
       if(fresh)await request('setup','POST',{password})
       await request('login','POST',{password,pin:fresh?'':pin})
       setPassword('');setPin('')
-      setGuideStep(undefined)
-      // A new account goes straight into the setup guide. Returning parents land on the dashboard.
+      // A new account goes on to the setup guide at the next step. If saving the answer to the first step fails, the guide asks it again.
+      if(fresh&&firstPurpose)await request('admin/purpose','PUT',{purpose:firstPurpose}).catch(()=>{})
+      setGuideStep(fresh?2:undefined)
+      setSetupRevision(n=>n+1)
       setPhase(fresh?'guide':'dashboard')
     } catch(error){setError(errorMessage(error))} finally {setBusy(false)}
   }
@@ -114,29 +122,49 @@ function App() {
     </> : phase==='guide' ? <SetupGuide start={guideStep} onExpired={onExpired} onChanged={()=>setSetupRevision(n=>n+1)} onClose={()=>{setGuideStep(undefined);setPhase('dashboard')}}/>
     : phase==='dashboard' ? <section aria-labelledby="welcome">
       <div className="welcome-card"><h1 id="welcome">Dashboard</h1><ToyTV/></div>
-      <GettingStarted revision={profileRevision+mediaRevision+setupRevision+(hasApproval?1:0)} open={step=>{setGuideStep(step);setPhase('guide')}}/>
+      <GettingStarted purpose={purpose} revision={profileRevision+mediaRevision+setupRevision+(hasApproval?1:0)} open={step=>{setGuideStep(step);setPhase('guide')}}/>
       <PhoneLink/>
       <DevicePairing challenge={incomingTV} onPaired={()=>{setIncomingTV(undefined);setSetupRevision(n=>n+1)}} profileRevision={profileRevision}/> 
-      <Profiles onExpired={onExpired} onProfiles={setHasProfiles} onChanged={()=>setProfileRevision(n=>n+1)} factRevision={factRevision} home={home}/>
-      <MediaLibrary profileRevision={profileRevision} onApproval={setHasApproval} onMedia={mediaChanged}/>
-      <FactLibrary onExpired={onExpired} onChanged={()=>setFactRevision(n=>n+1)} home={home}/>
-      {/* At home the classroom tools stay out of the way. They come back if the parent changes Where you use FamilyTV. */}
-      {!home&&<Lessons onExpired={onExpired} revision={profileRevision+factRevision+mediaRevision}/>}
+      <Profiles onExpired={onExpired} onProfiles={setHasProfiles} onChanged={()=>setProfileRevision(n=>n+1)} factRevision={factRevision} purpose={purpose} features={features}/>
+      <MediaLibrary profileRevision={profileRevision} onApproval={setHasApproval} onMedia={mediaChanged} youtube={features.youtube}/>
+      {/* Anything turned off under Setup choices stays out of the way, and comes back when it's turned on. */}
+      {features.facts&&<FactLibrary onExpired={onExpired} onChanged={()=>setFactRevision(n=>n+1)} home={home}/>}
+      {!home&&features.lessons&&<Lessons onExpired={onExpired} revision={profileRevision+factRevision+mediaRevision}/>}
       <ParentPin onExpired={onExpired} onSaved={()=>setSetupRevision(n=>n+1)}/>
-      <PurposeSetting purpose={purpose} onExpired={onExpired} onSaved={()=>setSetupRevision(n=>n+1)}/>
+      <SetupChoices household={household} onExpired={onExpired} onSaved={()=>setSetupRevision(n=>n+1)}/>
       <ComputerApp onExpired={onExpired}/>
       {error&&<p role="alert">{error}</p>}
+    </section> : phase==='setup'&&firstStep===0 ? <section className="setup" aria-labelledby="setup-title">
+      <SetupProgress step={0} purpose={firstPurpose} done={i=>i===0&&Boolean(firstPurpose)}/>
+      <h1 id="setup-title" tabIndex={-1}>{setupSteps(firstPurpose)[0]}</h1>
+      <p className="setup-lede">{ledes(firstPurpose)[0]}</p>
+      <PurposeChoice local value={firstPurpose} saved={setFirstPurpose} onError={()=>{}}/>
+      <div className="setup-nav">
+        <button type="button" className="next" disabled={!firstPurpose} onClick={()=>setFirstStep(1)}>Next</button>
+      </div>
+    </section> : phase==='setup' ? <section className="setup" aria-labelledby="setup-title">
+      <SetupProgress step={1} purpose={firstPurpose} done={i=>i===0}/>
+      <h1 id="setup-title" tabIndex={-1}>{setupSteps(firstPurpose)[1]}</h1>
+      <p className="setup-lede">{ledes(firstPurpose)[1]}</p>
+      <form onSubmit={submit} className="setup-form">
+        <label htmlFor="password">Choose a password</label>
+        <input id="password" type="password" aria-describedby="password-hint" autoComplete="new-password" minLength={12} maxLength={256} required value={password} onChange={e=>setPassword(e.target.value)}/>
+        <p id="password-hint" className="hint">At least 12 characters. A short sentence is easy to remember.</p>
+        {error&&<p role="alert">{error}</p>}
+        <button className="primary" disabled={busy}>{busy?'Working…':'Create account'}</button>
+      </form>
+      <div className="setup-nav">
+        <button type="button" className="quiet" onClick={()=>{setError('');setFirstStep(0)}}>Back</button>
+      </div>
     </section> : <section aria-labelledby="heading">
-      <div className="welcome-card"><h1 id="heading">{phase==='setup'?'Create parent account':'Parent sign in'}</h1><ToyTV/></div>
-      {phase==='setup'&&<p>Only parents sign in here. You’ll add your children next.</p>}
+      <div className="welcome-card"><h1 id="heading">Parent sign in</h1><ToyTV/></div>
       <form onSubmit={submit}>
         <label htmlFor="password">Password</label>
-        <input id="password" type="password" aria-describedby={phase==='setup'?'password-hint':undefined} autoComplete={phase==='setup'?'new-password':'current-password'} minLength={12} maxLength={256} required value={password} onChange={e=>setPassword(e.target.value)}/>
-        {phase==='setup'&&<p id="password-hint" className="hint">At least 12 characters</p>}
-        {phase==='login'&&<><label htmlFor="parent-pin">Parent PIN, if you set one</label>
-        <input id="parent-pin" type="password" inputMode="numeric" autoComplete="off" pattern="[0-9]{6,12}" maxLength={12} value={pin} onChange={e=>setPin(e.target.value)}/></>}
+        <input id="password" type="password" autoComplete="current-password" minLength={12} maxLength={256} required value={password} onChange={e=>setPassword(e.target.value)}/>
+        <label htmlFor="parent-pin">Parent PIN, if you set one</label>
+        <input id="parent-pin" type="password" inputMode="numeric" autoComplete="off" pattern="[0-9]{6,12}" maxLength={12} value={pin} onChange={e=>setPin(e.target.value)}/>
         {error&&<p role="alert">{error}</p>}
-        <button className="primary" disabled={busy}>{busy?'Working…':phase==='setup'?'Create account':'Sign in'}</button>
+        <button className="primary" disabled={busy}>{busy?'Working…':'Sign in'}</button>
       </form>
     </section>}
   </main>
