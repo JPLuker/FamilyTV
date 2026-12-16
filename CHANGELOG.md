@@ -2,6 +2,10 @@
 
 Versions follow `web/package.json`. History before 0.35.0 is in HANDOFF.md.
 
+## [0.44.1] — 2026-12-16
+### Fixed
+- A browser test expected every Weather ending fact to credit the National Weather Service. Weather now also has library facts from Wikipedia, so the test accepts either source. It failed in CI about half the time.
+
 ## [0.44.0] — 2026-12-16
 ### Added
 - 1,477 checked facts from the fun-fact library ship with FamilyTV, next to the 40 starter facts, across 20 subjects. 1,175 come from open data (countries, US states, the periodic table, NASA planet data and World Bank population figures), and 302 hand-written facts were each checked against a source page (mostly NASA and Wikipedia). Each one shows its source and links to it. Parents can hide them like starter facts. The library's facts still waiting on a check aren't included.

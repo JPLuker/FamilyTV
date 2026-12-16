@@ -238,7 +238,8 @@ test('parent can edit, export and remove a returning child profile',async({page,
   await expect(child.getByRole('heading',{name:'Viewing time is over'})).toBeVisible()
   expect((await child.request.get('/api/profiles')).status()).toBe(401)
   await checkAccessibility(child)
-  await expect(child.getByText('National Weather Service',{exact:true})).toBeVisible()
+  // Weather facts come from the starter set (National Weather Service) and the checked library (Wikipedia).
+  await expect(child.getByText(/^(National Weather Service|Wikipedia)$/)).toBeVisible()
   const sessionPath='/api/profiles/'+payload.profiles[0].id+'/session'
   const cutoff=Date.now()+10000
   const timed=await page.request.post(sessionPath,{data:{mode:'finish_by',finish_by:new Date(cutoff).toISOString()}})
