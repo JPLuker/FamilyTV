@@ -9,7 +9,8 @@ import {avatars} from './avatars'
 type Step={kind:'video';video:Item}|{kind:'fact';fact:Fact}
 type Lesson={id:string;title:string;steps:Step[]}
 type Catalog={arcade?:ArcadeMenu|null;game?:{id:string;format:string}|null;kind?:string;ending_facts?:Fact[];facts?:Fact[];lessons?:Lesson[];rotation:string;ending_topic:string;quiet_ending:boolean;resume:number;avatar?:string;discovery:Discovery;large_text:boolean;high_contrast:boolean;ending_music:boolean;items:Item[];current:Item|null;deadline:number;server_time:number;captions:boolean;navigation:string;reduced_motion:boolean}
-import {chooseFact,type Fact} from './endingFacts'
+import {chooseFact,factPicture,type Fact} from './endingFacts'
+import FactImage from './FactImage'
 import Arcade,{type ArcadeMenu} from './Arcade'
 import ArtPlaceholder from './ArtPlaceholder'
 const nativePlayer=navigator.userAgent.includes('FamilyTV-AndroidTV')
@@ -283,7 +284,7 @@ export default function Viewer(){
       try{await request('watch/device/start','POST',{pin,profile:who});setEnded(false);setWaiting(false);setHardStop(false);setShowSignOff(true)}
       catch(err){setError(errorMessage(err))}finally{setPin('');setBusy(false)}
     }}>{children.length>1&&<label>Who is watching<select value={who} onChange={e=>setWho(e.target.value)}>{children.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}<label>Parent PIN<input type="password" inputMode="numeric" autoComplete="off" pattern="[0-9]{6,12}" required value={pin} onChange={e=>setPin(e.target.value)}/></label>
-    <button disabled={busy}>Start one-video session</button></form>}{error&&<p role="alert">{error}</p>}{screen&&<p>This screen: {screen}</p>}{!waiting&&showSignOff&&!hardStop&&!preferences.current.quiet_ending&&<><h2>Did you know?</h2><p>{fact?.text}</p>{fact&&<small>{fact.source}</small>}{music&&<audio controls autoPlay src={music} aria-label="Session-ending music"/>}</>}</section>:<>
+    <button disabled={busy}>Start one-video session</button></form>}{error&&<p role="alert">{error}</p>}{screen&&<p>This screen: {screen}</p>}{!waiting&&showSignOff&&!hardStop&&!preferences.current.quiet_ending&&<><h2>Did you know?</h2>{fact&&<FactImage picture={factPicture(fact)}/>}<p>{fact?.text}</p>{fact&&<small>{fact.source}</small>}{music&&<audio controls autoPlay src={music} aria-label="Session-ending music"/>}</>}</section>:<>
       {error&&<p role="alert">{error}</p>}
       {!catalog&&!error&&<p role="status">Connecting…</p>}
       {catalog?.deadline&&Boolean(catalog.discovery.warn_minutes)&&catalog.deadline-catalog.server_time<=(catalog.discovery.warn_minutes||0)*60000?<p>Viewing time ends soon.</p>:null}
@@ -298,7 +299,7 @@ export default function Viewer(){
         return <section className="presenter" aria-labelledby="presenter-title">
           <div className="player-toolbar"><button aria-label={'Close '+presenting.title} disabled={busy} onClick={()=>setPresenting(undefined)}>←</button><h1 id="presenter-title">{presenting.title}</h1></div>
           <p className="step-count" aria-live="polite">Step {presenting.index+1} of {presenting.steps.length}</p>
-          {step.kind==='fact'?<figure className="fact-card"><blockquote>{step.fact.text}</blockquote><figcaption>{step.fact.subject} · Source: {step.fact.source}</figcaption></figure>
+          {step.kind==='fact'?<figure className="fact-card"><FactImage picture={factPicture(step.fact)}/><blockquote>{step.fact.text}</blockquote><figcaption>{step.fact.subject} · Source: {step.fact.source}</figcaption></figure>
           :<div className="lesson-video">
             {catalog.navigation!=='text'&&<img width="480" height="270" alt="" src={'/api/watch/media/'+step.video.id+'/picture'} onError={e=>{e.currentTarget.hidden=true}}/>}
             <h2>{step.video.title}</h2><p>{Math.ceil(step.video.duration_seconds/60)} min</p>

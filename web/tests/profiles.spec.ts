@@ -585,6 +585,83 @@ test('a parent turns on games, sends one, and a child plays it with the remote',
   expect((await page.request.delete('/api/profiles/'+kid)).status()).toBe(200)
 })
 
+test('a parent adds credited pictures, and a child plays Picture Detective and Memory Match',async({page,browser})=>{
+  test.setTimeout(90000)
+  expect((await page.request.post('/api/login',{data:{password:'temporary browser test password',pin:'082463'}})).status()).toBe(200)
+  // Plain colored squares stand in for a family's real photos.
+  const png=async(color:string)=>Buffer.from((await page.evaluate(c=>{const canvas=document.createElement('canvas');canvas.width=canvas.height=96;const g=canvas.getContext('2d')!;g.fillStyle=c;g.fillRect(0,0,96,96);return canvas.toDataURL('image/png')},color)).split(',')[1],'base64')
+  await page.goto('/')
+  const facts=(await (await page.request.get('/api/facts')).json()).facts as {id:string;text:string}[]
+  const [first,second,third]=facts
+  // The first picture goes in through the fact library.
+  await page.getByRole('heading',{name:'Fun facts'}).scrollIntoViewIfNeeded()
+  await page.getByText('Browse, add and import facts').click()
+  await page.getByRole('button',{name:'Add picture to fact: '+first.text}).click()
+  const form=page.getByRole('form',{name:'Picture for fact: '+first.text})
+  await expect(form.getByText('No AI-made pictures.')).toBeVisible()
+  await form.getByLabel(/Picture \(JPEG or PNG/).setInputFiles({name:'red.png',mimeType:'image/png',buffer:await png('#c62828')})
+  await form.getByLabel('What it shows').fill('A red barn')
+  await form.getByLabel('Who took or made it').fill('Our family')
+  await form.getByLabel('License').selectOption('own')
+  const {violations}=await new AxeBuilder({page}).include('.fact-picture-form').withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze()
+  expect(violations.map(v=>v.id)).toEqual([])
+  await form.getByRole('button',{name:'Save picture'}).click()
+  await expect(page.getByText('Picture saved.')).toBeVisible()
+  await expect(page.getByRole('img',{name:'A red barn'})).toBeVisible()
+  for(const [fact,shows,color] of [[second,'A blue lake','#1565c0'],[third,'A green leaf','#2e7d32']] as const){
+    const saved=await page.request.put('/api/facts/'+fact.id+'/picture',{multipart:{picture:{name:'p.png',mimeType:'image/png',buffer:await png(color)},shows,credit:'Our family',license:'own'}})
+    expect(saved.status()).toBe(200)
+  }
+
+  const kid=(await (await page.request.post('/api/profiles',{data:{name:'Rae'}})).json()).id as string
+  expect((await page.request.put('/api/profiles/'+kid,{data:{name:'Rae',arcade:{enabled:true}}})).status()).toBe(200)
+  const started=await (await page.request.post('/api/profiles/'+kid+'/session',{data:{mode:'manual'}})).json()
+  const tvContext=await browser.newContext({viewport:{width:1280,height:720}})
+  const tv=await tvContext.newPage()
+  expect((await tv.request.post('/api/watch/join',{data:{code:started.code}})).status()).toBe(200)
+  await tv.goto('/watch')
+  await page.reload()
+  await page.getByRole('button',{name:'Viewing session for Rae'}).click()
+  const controls=page.getByRole('region',{name:'Viewing session for Rae'})
+  await controls.getByRole('button',{name:'Send Picture Detective'}).click()
+  await expect(tv.getByRole('heading',{name:'Picture Detective'})).toBeVisible()
+  for(let i=1;i<=3;i++){
+    await expect(tv.getByText('Question '+i+' of 3')).toBeVisible()
+    const picture=tv.getByRole('img',{name:'The picture to name'})
+    await expect.poll(()=>picture.evaluate(img=>(img as HTMLImageElement).naturalWidth)).toBe(96)
+    await expect(tv.getByText(/Our family · Our own picture/)).toBeVisible()
+    await tv.keyboard.press('Enter')
+    await expect(tv.getByRole('status').filter({hasText:/Right!|Not quite/})).toBeVisible()
+    await tv.keyboard.press('Enter')
+  }
+  await expect(tv.getByRole('heading',{name:/You got \d of 3/})).toBeVisible()
+  await tv.getByRole('button',{name:'Back to videos'}).click()
+
+  await controls.getByRole('button',{name:'Refresh session'}).click()
+  await controls.getByRole('button',{name:'Send Memory Match'}).click()
+  await expect(tv.getByRole('heading',{name:'Memory Match'})).toBeVisible()
+  const cards=tv.getByRole('group',{name:'Cards'}).getByRole('button')
+  await expect(cards).toHaveCount(6)
+  await expect(cards.first()).toBeFocused()
+  const {violations:tvViolations}=await new AxeBuilder({page:tv}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze()
+  expect(tvViolations.map(v=>v.id)).toEqual([])
+  // Try pairs until every card is matched; a wrong pair stays face up until the next press.
+  for(let guard=0;guard<40&&await tv.getByRole('button',{name:/^Matched/}).count()<6;guard++){
+    const labels=await cards.evaluateAll(b=>b.map(x=>x.getAttribute('aria-label')||''))
+    const open=labels.map((l,i)=>l.startsWith('Matched')?-1:i).filter(i=>i>=0)
+    const a=open[0],b=open[1+guard%(open.length-1)]
+    await cards.nth(a).click()
+    await cards.nth(b).click()
+  }
+  await expect(tv.getByRole('button',{name:/^Matched/})).toHaveCount(6)
+  await tv.getByRole('button',{name:'See my score'}).click()
+  await expect(tv.getByText(/You matched all 3 pairs/)).toBeVisible()
+  await tvContext.close()
+  expect((await page.request.delete('/api/profiles/'+kid+'/session')).status()).toBe(200)
+  expect((await page.request.delete('/api/profiles/'+kid)).status()).toBe(200)
+  for(const fact of [first,second,third])expect((await page.request.delete('/api/facts/'+fact.id+'/picture')).status()).toBe(200)
+})
+
 test.describe('Android handheld viewer', () => {
   test.use({userAgent:'FamilyTV-AndroidTV FamilyTV-Handheld',hasTouch:true,viewport:{width:390,height:730}})
   test('keeps native playback available to touch after rotation', async ({page}) => {

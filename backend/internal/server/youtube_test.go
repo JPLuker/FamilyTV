@@ -12,10 +12,10 @@ import (
 
 func TestYouTubeLinksAreRebuiltFromTheirIDs(t *testing.T) {
 	good := map[string]string{
-		"https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10s":          "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-		"https://youtu.be/dQw4w9WgXcQ?si=abc":                        "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-		"https://m.youtube.com/shorts/dQw4w9WgXcQ":                   "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-		" http://youtube.com/watch?v=dQw4w9WgXcQ ":                   "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+		"https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10s":           "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+		"https://youtu.be/dQw4w9WgXcQ?si=abc":                         "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+		"https://m.youtube.com/shorts/dQw4w9WgXcQ":                    "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+		" http://youtube.com/watch?v=dQw4w9WgXcQ ":                    "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
 		"https://www.youtube.com/playlist?list=PLabcdefghij_KLMN-123": "https://www.youtube.com/playlist?list=PLabcdefghij_KLMN-123",
 	}
 	for in, want := range good {

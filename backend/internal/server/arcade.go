@@ -24,7 +24,7 @@ type arcadeFormat struct {
 	Name string `json:"name"`
 }
 
-var arcadeFormats = []arcadeFormat{{"quiz", "Quiz"}, {"truefalse", "True or false"}}
+var arcadeFormats = []arcadeFormat{{"quiz", "Quiz"}, {"truefalse", "True or false"}, {"picture", "Picture Detective"}, {"memory", "Memory Match"}}
 
 // A round is short and finite. Nothing starts another one by itself.
 const arcadeRoundLength = 5
@@ -48,6 +48,8 @@ type arcadeQuestion struct {
 	Choices []string `json:"choices"`
 	Answer  int      `json:"answer"`
 	Source  string   `json:"source"`
+	Picture string   `json:"picture,omitempty"`
+	Credit  string   `json:"credit,omitempty"`
 }
 
 func choiceCount(easy bool) int {
@@ -97,6 +99,73 @@ func quizRound(facts []Fact, easy bool, rng *rand.Rand) []arcadeQuestion {
 	}
 	return out
 }
+
+// picturedFacts keeps one fact for each different thing a picture shows,
+// so no two cards or choices look the same.
+func picturedFacts(facts []Fact, rng *rand.Rand) []Fact {
+	pool := slices.DeleteFunc(slices.Clone(facts), func(f Fact) bool { return f.Picture == nil })
+	rng.Shuffle(len(pool), func(i, j int) { pool[i], pool[j] = pool[j], pool[i] })
+	seen := map[string]bool{}
+	return slices.DeleteFunc(pool, func(f Fact) bool {
+		key := strings.ToLower(f.Picture.Shows)
+		if seen[key] {
+			return true
+		}
+		seen[key] = true
+		return false
+	})
+}
+func pictureQuestion(f Fact) arcadeQuestion {
+	return arcadeQuestion{
+		Picture: "facts/" + f.ID + "/picture?v=" + f.Picture.Version,
+		Credit:  f.Picture.Credit + " · " + f.Picture.License,
+		Source:  f.Source, Learn: f.Text,
+	}
+}
+
+// pictureRound shows a parent-added picture and asks what it shows. The wrong
+// choices are what other pictures show.
+func pictureRound(facts []Fact, easy bool, rng *rand.Rand) []arcadeQuestion {
+	n := choiceCount(easy)
+	pool := picturedFacts(facts, rng)
+	if len(pool) < n {
+		return nil
+	}
+	out := []arcadeQuestion{}
+	for i, f := range pool[:min(arcadeRoundLength, len(pool))] {
+		others := []string{}
+		for j, o := range pool {
+			if j != i {
+				others = append(others, o.Picture.Shows)
+			}
+		}
+		rng.Shuffle(len(others), func(a, b int) { others[a], others[b] = others[b], others[a] })
+		q := pictureQuestion(f)
+		q.Prompt = "What is in this picture?"
+		q.Choices = append([]string{f.Picture.Shows}, others[:n-1]...)
+		rng.Shuffle(len(q.Choices), func(a, b int) { q.Choices[a], q.Choices[b] = q.Choices[b], q.Choices[a] })
+		q.Answer = slices.Index(q.Choices, f.Picture.Shows)
+		out = append(out, q)
+	}
+	return out
+}
+
+// memoryRound deals pairs: each picture matches the card with its name.
+func memoryRound(facts []Fact, easy bool, rng *rand.Rand) []arcadeQuestion {
+	pairs := 4
+	if easy {
+		pairs = 3
+	}
+	pool := picturedFacts(facts, rng)
+	out := []arcadeQuestion{}
+	for _, f := range pool[:min(pairs, len(pool))] {
+		q := pictureQuestion(f)
+		q.Prompt, q.Choices = f.Picture.Shows, []string{}
+		out = append(out, q)
+	}
+	return out
+}
+
 func choiceAnswer(f Fact) string {
 	if f.Quiz != nil && f.Quiz.Question != "" {
 		return f.Quiz.Answer
@@ -160,6 +229,10 @@ func (s *Server) arcadeRound(p ChildProfile, format string, rng *rand.Rand) []ar
 		round = quizRound(facts, p.Arcade.Easy, rng)
 	case "truefalse":
 		round = trueFalseRound(facts, rng)
+	case "picture":
+		round = pictureRound(facts, p.Arcade.Easy, rng)
+	case "memory":
+		round = memoryRound(facts, p.Arcade.Easy, rng)
 	}
 	if len(round) < 3 {
 		return nil

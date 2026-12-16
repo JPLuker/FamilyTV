@@ -242,3 +242,17 @@ main.child-world.playing {min-height:100dvh;max-width:none;margin:0;background:#
 .viewer.contrast .game-choices button{background:#fff}
 .viewer.contrast .game-choices button.right{background:#0a3;color:#fff}
 .viewer.contrast .game-choices button.wrong{background:#a10;color:#fff}
+.game-picture{margin:0 auto .5rem;display:grid;justify-items:center;gap:.25rem}
+.game-picture img{max-width:min(100%,28rem);max-height:max(110px,calc(32vh - 100px));border-radius:1rem;border:4px solid #fff;object-fit:contain;background:#0002}
+.game-picture figcaption{font-size:.8rem;opacity:.8}
+.memory{display:grid;justify-items:center;gap:.75rem;padding:.5rem 1rem}
+.memory-grid{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:clamp(.5rem,1.5vw,1rem);width:min(100%,60rem,calc(var(--columns)*24vh))}
+.memory-card{aspect-ratio:4/3;display:grid;place-items:center;padding:.4rem;border-radius:1rem;border:4px solid #fff;background:#5b3fa0;color:#fff;font:400 clamp(1.1rem,3vw,2.2rem)/1.1 Jua,system-ui,sans-serif;overflow:hidden}
+.memory-card.up{background:#fff;color:#2b1d4a}
+.memory-card.matched{background:#d9f7e4;border-color:#2e9d5b}
+.memory-card img{width:100%;height:100%;object-fit:cover;border-radius:.6rem}
+.memory-card:focus-visible{outline:6px solid #ffd23f;outline-offset:3px}
+.memory-credits{font-size:.75rem;opacity:.8}
+.fact-image{display:grid;justify-items:center;gap:.2rem;margin:.5rem auto}
+.fact-image img{max-width:min(100%,24rem);max-height:30vh;border-radius:1rem;object-fit:contain}
+.fact-image small{font-size:.75rem;opacity:.8}

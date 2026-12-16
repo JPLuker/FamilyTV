@@ -2,6 +2,15 @@
 
 Versions follow `web/package.json`. History before 0.35.0 is in HANDOFF.md.
 
+## [0.43.0] — 2026-12-16
+### Added
+- Fact pictures. **Add picture** on any fact takes a JPEG or PNG of up to 3 MB with what it shows, who made it, its license and an optional source link. The server checks the file is a real JPEG or PNG at least 64 pixels across, keeps it in the downloads folder and serves it to a child's screen only for a fact that profile can see. FamilyTV ships no pictures; the form asks for real, licensed pictures and no AI-made ones.
+- Pictures show with their credit on the ending **Did you know?** screen and on classroom fact cards.
+- **Picture Detective** (name what's in the picture) and **Memory Match** (match each picture with its name, untimed, remote-friendly). Both use only parent-added pictures and appear once facts have pictures of three different things. A parent sends them from the session controls like the other games.
+### Changed
+- **Easier games** also deals three pairs instead of four in Memory Match.
+- `tools/shoot.mjs` sends games from the parent's session controls and also shoots the YouTube panel, the picture form and both picture games.
+
 ## [0.42.0] — 2026-12-16
 ### Added
 - `./setup.sh`: one command to install. It checks Docker, lists the folders Plex, Jellyfin or Emby already share so you pick one by number, asks whether phones on your Wi-Fi should reach FamilyTV (and finds the server's network address), picks a free port, writes `.env` while keeping your other settings, adds the Snap settings when Docker is a Snap, starts FamilyTV, waits until it answers and prints the address to open on your phone. Running it again changes only what you change. `scripts/setup-test.sh` checks it in CI.

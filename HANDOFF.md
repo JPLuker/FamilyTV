@@ -33,8 +33,8 @@ Android APK: [FamilyTV-Android-debug from CI run 49618598811](https://github.com
 ### Decisions to confirm with Joseph
 
 - A watch-together group shows only videos approved for every child unless a parent switches it to "any child".
-- Facts have no pictures yet. The roadmap's "authentic-image library" for facts is not built.
-- Games (M7B): Quiz and True or false are built and off by default. Picture games are deferred until facts have licensed pictures.
+- Fact pictures (0.43.0): a parent adds a JPEG or PNG to a fact with what it shows, a credit and a license. FamilyTV ships none; choosing licensed pictures is Joseph's.
+- Games (M7B): Quiz, True or false, Picture Detective and Memory Match are built and off by default. A parent sends each one from the session controls. The picture games appear once facts the profile can see have pictures of three different things.
 
 ## Parent dashboard, web 0.34.0
 

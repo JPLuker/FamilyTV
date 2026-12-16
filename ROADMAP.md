@@ -1,6 +1,6 @@
 # FamilyTV roadmap
 
-**M1 media library, M2 profiles, M3 approvals, M4 child viewing, M5 sessions and M6 live-TV retirement are development-complete.** Automated acceptance uses synthetic media and profiles. Household and physical-device sign-off are reserved for testing. M7 Android TV implementation is ready for physical acceptance. M7A Fun facts and Classroom Mode shipped in 0.36.0 without fact images. M8 automated checks are recorded in `docs/VALIDATION.md`; household and device checks remain. M10 guides are drafted in `docs/guide/`. Working name and mascot pending Joseph's design decisions.
+**M1 media library, M2 profiles, M3 approvals, M4 child viewing, M5 sessions and M6 live-TV retirement are development-complete.** Automated acceptance uses synthetic media and profiles. Household and physical-device sign-off are reserved for testing. M7 Android TV implementation is ready for physical acceptance. M7A Fun facts and Classroom Mode shipped in 0.36.0; parents add licensed fact pictures from 0.43.0 (FamilyTV ships none). M8 automated checks are recorded in `docs/VALIDATION.md`; household and device checks remain. M10 guides are drafted in `docs/guide/`. Working name and mascot pending Joseph's design decisions.
 
 - **M0 Foundation:** Go API, parent authentication, web dashboard, PostgreSQL, Docker, CI, security and backups.
 - **M1 Media library:** local import, FFprobe, playback, metadata and captions.
@@ -48,7 +48,7 @@ Install on a phone and tablet and verify app-drawer launch, touch and rotation d
 
 ## M7B Educational Arcade acceptance
 
-**Status (0.38.0):** Quiz Show (multiple choice) and True/False are built, with parent and teacher controls and optional two-team classroom scoring. Picture Detective, Memory Match and matching are deferred: they need licensed pictures, which the fact library doesn't have yet.
+**Status (0.43.0):** Quiz Show (multiple choice), True/False, Picture Detective and Memory Match (picture and name matching) are built, with parent and teacher controls and optional two-team classroom scoring. A parent sends each game from the session controls; the child's screen has no game button (0.40.0). The picture games use only pictures a parent adds to facts with a credit and license, and stay hidden until there are pictures of three different things. That makes five formats counting matching inside Memory Match, the arcade's cap.
 
 
 Treat the arcade as a bonus, not a release dependency. Budget at most one working week (40 engineering hours, excluding independent content acquisition). Prioritize multiple-choice Quiz Show and True/False, then Picture Detective, Memory Match and picture/name/concept matching if time and approved assets permit. Classroom quizzes reuse the same quiz engine with teacher-controlled pacing. Reuse existing web and TV components; no separate game engine, elaborate animation, network multiplayer, progression systems or explorable worlds. Ship only tested formats; if the time budget expires or verified content is unavailable, disable unfinished formats and proceed to M8. Use prevalidated questions or deterministic templates, verified answers and distractors, age/subject metadata and licensed assets; no runtime AI dependency. Audit eligible content rather than promising question counts.

@@ -2,6 +2,16 @@
 
 Run from the directory containing compose.yaml. The database contains parent credential hashes, active session credentials and child profile settings. Keep backups private. The legacy JSON volume remains read-only after import.
 
+## Downloads and fact pictures
+
+The database doesn't hold files. Videos added from YouTube and the pictures you add to facts live in the downloads volume (`familytv_downloads`, or the folder set by `FAMILYTV_DOWNLOAD_ROOT`). Back that up with your media. To copy the named volume into this folder:
+
+```sh
+docker run --rm -v familytv_familytv_downloads:/downloads:ro -v "$PWD":/backup alpine tar -czf /backup/familytv-downloads.tar.gz -C /downloads .
+```
+
+The volume's full name starts with your Compose project name; `docker volume ls` shows it.
+
 ## Make and verify a backup
 
 Use a new private directory for each backup. PostgreSQL takes a consistent snapshot while FamilyTV is running.

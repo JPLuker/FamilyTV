@@ -44,6 +44,7 @@ type state struct {
 	Sessions         map[string]int64               `json:"sessions,omitempty"`
 	Profiles         []ChildProfile                 `json:"profiles,omitempty"`
 	CustomFacts      []Fact                         `json:"custom_facts,omitempty"`
+	FactPictures     map[string]FactPicture         `json:"fact_pictures,omitempty"`
 	HiddenFacts      []string                       `json:"hidden_facts,omitempty"`
 	Lessons          []Lesson                       `json:"lessons,omitempty"`
 }
@@ -372,6 +373,10 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("POST /api/facts/import", s.importFacts)
 	mux.HandleFunc("PUT /api/facts/{id}", s.saveFact)
 	mux.HandleFunc("DELETE /api/facts/{id}", s.deleteFact)
+	mux.HandleFunc("GET /api/facts/{id}/picture", s.factPicture)
+	mux.HandleFunc("PUT /api/facts/{id}/picture", s.factPicture)
+	mux.HandleFunc("DELETE /api/facts/{id}/picture", s.factPicture)
+	mux.HandleFunc("GET /api/watch/facts/{id}/picture", s.viewerFactPicture)
 	mux.HandleFunc("PUT /api/facts/{id}/visibility", s.factVisibility)
 	mux.HandleFunc("GET /api/lessons", s.listLessons)
 	mux.HandleFunc("POST /api/lessons", s.saveLesson)

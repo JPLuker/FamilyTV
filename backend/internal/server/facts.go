@@ -4,6 +4,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"io"
+	"maps"
 	"math/rand"
 	"net/http"
 	"net/url"
@@ -15,15 +16,16 @@ import (
 // Fact is one short, sourced statement. Starter facts ship with FamilyTV;
 // parents add their own or import a library file. Children never edit facts.
 type Fact struct {
-	ID       string `json:"id"`
-	Text     string `json:"text"`
-	Subject  string `json:"subject"`
-	GradeMin int    `json:"grade_min"`
-	GradeMax int    `json:"grade_max"`
-	Source   string `json:"source"`
-	URL      string `json:"url,omitempty"`
-	Custom   bool   `json:"custom,omitempty"`
-	Quiz     *Quiz  `json:"quiz,omitempty"`
+	ID       string       `json:"id"`
+	Text     string       `json:"text"`
+	Subject  string       `json:"subject"`
+	GradeMin int          `json:"grade_min"`
+	GradeMax int          `json:"grade_max"`
+	Source   string       `json:"source"`
+	URL      string       `json:"url,omitempty"`
+	Custom   bool         `json:"custom,omitempty"`
+	Quiz     *Quiz        `json:"quiz,omitempty"`
+	Picture  *pictureView `json:"picture,omitempty"`
 }
 
 // Quiz holds a fact's prepared game content. Answer comes from the fact itself;
@@ -77,7 +79,7 @@ var starterFacts = func() []Fact {
 }()
 
 func (s *Server) factLibrary() []Fact {
-	return append(slices.Clone(starterFacts), s.data.CustomFacts...)
+	return s.pictured(append(slices.Clone(starterFacts), s.data.CustomFacts...))
 }
 func (s *Server) findFact(id string) (Fact, bool) {
 	for _, f := range s.factLibrary() {
@@ -153,6 +155,7 @@ func sampleFacts(facts []Fact, limit int) []Fact {
 }
 
 func cleanFact(f Fact) (Fact, string) {
+	f.Picture = nil // Pictures are uploaded separately, with their own credit.
 	f.Text = strings.TrimSpace(f.Text)
 	f.Subject = strings.TrimSpace(f.Subject)
 	f.Source = strings.TrimSpace(f.Source)
@@ -313,7 +316,15 @@ func (s *Server) deleteFact(w http.ResponseWriter, r *http.Request) {
 	s.data.CustomFacts = slices.Delete(slices.Clone(before.CustomFacts), i, i+1)
 	s.data.HiddenFacts = slices.DeleteFunc(slices.Clone(before.HiddenFacts), func(h string) bool { return h == id })
 	s.data.Lessons = withoutStep(before.Lessons, LessonStep{"fact", id})
+	pic, hadPicture := before.FactPictures[id]
+	if hadPicture {
+		s.data.FactPictures = maps.Clone(before.FactPictures)
+		delete(s.data.FactPictures, id)
+	}
 	if s.saveOrRestore(w, before) {
+		if hadPicture {
+			removePicture(pic)
+		}
 		write(w, 200, map[string]bool{"deleted": true})
 	}
 }

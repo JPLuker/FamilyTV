@@ -1,15 +1,17 @@
 # M8 validation record
 
-This records what was checked automatically for 0.37.1 on 2026-12-15, and what only a person can check. Passing automated checks is not household testing. Joseph signs off M8 on real devices.
+This records what was checked automatically for 0.43.0 on 2026-12-16, and what only a person can check. Passing automated checks is not household testing. Joseph signs off M8 on real devices.
 
 ## Checked automatically
 
 | Area | What ran | Result |
 | --- | --- | --- |
-| Server logic and security | `go test ./...` with PostgreSQL 17 and `go vet ./...`. Covers parent-only endpoints, login and PIN attempt limits, approval enforcement, revocation, session deadlines, screen pairing, starting any child on a screen, watch-together approvals, fun facts and lessons. | Pass |
-| Dashboard and child viewer | Playwright with axe (WCAG 2.2 AA rules) on first-run setup (each of the five guided steps), dashboard, child viewer, games, classroom presenter and a watch-together screen. Covers keyboard focus, reduced motion, no page overflow and touch playback after rotation. | 7 of 7 pass, no axe violations |
+| Server logic and security | `go test ./...` with PostgreSQL 17 and `go vet ./...`. Covers parent-only endpoints, login and PIN attempt limits, approval enforcement, revocation, session deadlines, screen pairing, starting any child on a screen, watch-together approvals, fun facts and lessons, parent-sent games, YouTube downloads (with a stand-in for yt-dlp) and fact pictures (file checks, who can see them, picture games). | Pass, also with `-race` |
+| Dashboard and child viewer | Playwright with axe (WCAG 2.2 AA rules) on first-run setup (each of the five guided steps), dashboard, child viewer, all four games sent from the parent's controls, adding from YouTube, the fact picture form, classroom presenter and a watch-together screen. Covers keyboard focus, reduced motion, no page overflow and touch playback after rotation. | 9 of 9 pass, no axe violations |
 | Household install | `scripts/compose-smoke.sh` against a local build of the image: PostgreSQL over a private socket, recursive scan of nested folders, duplicate skipped, new videos stay unapproved, folder selection, container recreation, backup and restore into a fresh database. | Pass |
 | LukerPlus-like run | Compose with `.env` set to port 8095 and a nested media folder: create the account with a PIN, add two children and a watch-together group, scan, approve, pair a named screen, start the group from the screen with the PIN, restart the API. | Pass. The group, its members and the screen's choice survived the restart. |
+| One-command setup | `scripts/setup-test.sh` runs `./setup.sh` without starting anything: `.env` is written, other settings are kept, a second run changes only what changed, and a missing folder stops it with a plain message. | Pass (here and in CI) |
+| yt-dlp in the image | CI builds the Alpine image and `compose-smoke.sh` runs `yt-dlp --version` and checks `/downloads` is writable. | Pass in CI for 0.41.0 and 0.42.0 |
 | Snap Docker override | Compose renders `compose.snap.yaml` with `no-new-privileges` kept and only the API container changed. Checked in `compose-smoke.sh`. | Pass (configuration only) |
 | Android | CI runs unit tests (Robolectric), release unit tests, a debug build and lint. | See the CI run for the commit |
 
@@ -18,6 +20,7 @@ The local Docker image is built from the same Go binary and web build but on Ubu
 ## Not checked here
 
 - A dependency vulnerability scan (npm audit, govulncheck). Neither ran in this session.
+- Downloading from the real YouTube. Tests use a stand-in for yt-dlp, so whether YouTube lets the server download, and which videos fail, is untested.
 - Any physical device: phone, tablet, Android TV remote, screen reader, captions on a TV.
 - The real LukerPlus host, including Snap Docker (issue #3) and scans of the real library (issue #2).
 - Family usability: whether setup and daily use make sense to a parent and child who haven't seen FamilyTV.

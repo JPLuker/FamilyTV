@@ -1,8 +1,9 @@
+import FactPictureForm,{type PictureInfo} from './FactPicture'
 import {useEffect,useState} from 'react'
 import {ApiError,errorMessage,request} from './api'
 
 export type Quiz={question?:string;answer?:string;wrong?:string[];false?:string}
-export type Fact={id:string;text:string;subject:string;grade_min:number;grade_max:number;source:string;url?:string;custom?:boolean;hidden?:boolean;quiz?:Quiz}
+export type Fact={id:string;text:string;subject:string;grade_min:number;grade_max:number;source:string;url?:string;custom?:boolean;hidden?:boolean;quiz?:Quiz;picture?:PictureInfo}
 export const grades=['K','1','2','3','4','5','6','7','8','9','10','11','12']
 export const gradeLabel=(min:number,max:number)=>min===0&&max===12?'All grades':`Grades ${grades[min]}–${grades[max]}`
 const blank={text:'',subject:'',grade_min:0,grade_max:12,source:'',url:'',question:'',answer:'',wrong:'',false:''}
@@ -16,6 +17,8 @@ export default function FactLibrary({onExpired,onChanged}:{onExpired:()=>void;on
   const [shown,setShown]=useState(pageSize)
   const [draft,setDraft]=useState(blank)
   const [editing,setEditing]=useState<string>()
+  const [picturing,setPicturing]=useState<string>()
+  const [withPictures,setWithPictures]=useState(false)
   const [busy,setBusy]=useState(false)
   const [notice,setNotice]=useState('')
   const [error,setError]=useState('')
@@ -33,7 +36,7 @@ export default function FactLibrary({onExpired,onChanged}:{onExpired:()=>void;on
     finally{setBusy(false)}
   }
   const term=search.trim().toLowerCase()
-  const matching=facts.filter(f=>(!subject||f.subject===subject)&&(!term||(f.text+' '+f.source).toLowerCase().includes(term)))
+  const matching=facts.filter(f=>(!subject||f.subject===subject)&&(!withPictures||f.picture)&&(!term||(f.text+' '+f.source).toLowerCase().includes(term)))
   return <section aria-labelledby="facts-heading">
     <h2 id="facts-heading">Fun facts</h2>
     <p>Facts appear at the end of a session and in Classroom Mode. Each one needs a source. Hidden facts never reach a screen.</p>
@@ -41,18 +44,23 @@ export default function FactLibrary({onExpired,onChanged}:{onExpired:()=>void;on
     <div className="actions">
       <label>Filter by subject<select value={subject} onChange={e=>{setSubject(e.target.value);setShown(pageSize)}}><option value="">All subjects</option>{subjects.map(s=><option key={s}>{s}</option>)}</select></label>
       <label>Search facts<input type="search" value={search} onChange={e=>{setSearch(e.target.value);setShown(pageSize)}}/></label>
+      <label className="toggle"><input type="checkbox" checked={withPictures} onChange={e=>{setWithPictures(e.target.checked);setShown(pageSize)}}/> Only facts with pictures</label>
     </div>
+    <p className="hint">{facts.filter(f=>f.picture).length} facts have pictures. Picture Detective and Memory Match need pictures of at least three different things.</p>
     <p>{matching.length} of {facts.length} facts</p>
     <ul className="fact-list">{matching.slice(0,shown).map(f=><li key={f.id} className={f.hidden?'hidden-fact':undefined}>
       <p>{f.text}</p>
+      {f.picture&&<figure className="fact-picture"><img src={'/api/facts/'+encodeURIComponent(f.id)+'/picture?v='+f.picture.version} alt={f.picture.shows} width={96} loading="lazy"/><figcaption>{f.picture.shows} · {f.picture.credit} · {f.picture.license}</figcaption></figure>}
       <small>{f.subject} · {gradeLabel(f.grade_min,f.grade_max)} · {f.url?<a href={f.url} rel="noreferrer" target="_blank">{f.source}</a>:f.source}{f.hidden?' · Hidden':''}</small>
       <div className="actions">
         <button disabled={busy} aria-label={(f.hidden?'Show ':'Hide ')+'fact: '+f.text} onClick={()=>mutate(async()=>{await request('facts/'+encodeURIComponent(f.id)+'/visibility','PUT',{hidden:!f.hidden});return f.hidden?'Fact shown.':'Fact hidden.'})}>{f.hidden?'Show':'Hide'}</button>
+        <button disabled={busy} aria-label={(f.picture?'Change picture for fact: ':'Add picture to fact: ')+f.text} onClick={()=>setPicturing(picturing===f.id?undefined:f.id)}>{f.picture?'Change picture':'Add picture'}</button>
         {f.custom&&<>
           <button disabled={busy} aria-label={'Edit fact: '+f.text} onClick={()=>{setEditing(f.id);setDraft({text:f.text,subject:f.subject,grade_min:f.grade_min,grade_max:f.grade_max,source:f.source,url:f.url||'',question:f.quiz?.question||'',answer:f.quiz?.answer||'',wrong:(f.quiz?.wrong||[]).join('\n'),false:f.quiz?.false||''})}}>Edit</button>
           <button disabled={busy} aria-label={'Delete fact: '+f.text} onClick={()=>{if(confirm('Delete this fact? It also leaves any lesson that uses it.'))void mutate(async()=>{await request('facts/'+encodeURIComponent(f.id),'DELETE');return 'Fact deleted.'})}}>Delete</button>
         </>}
       </div>
+      {picturing===f.id&&<FactPictureForm factId={f.id} factText={f.text} picture={f.picture} cancel={()=>setPicturing(undefined)} done={message=>{setPicturing(undefined);setNotice(message);setReload(n=>n+1);onChanged()}}/>}
     </li>)}</ul>
     {matching.length>shown&&<button onClick={()=>setShown(n=>n+pageSize)}>Show more facts</button>}
     <form onSubmit={e=>{e.preventDefault();void mutate(async()=>{

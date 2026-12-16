@@ -26,6 +26,7 @@ The parent dashboard and API share an origin in the Docker build. Compose stores
 | Self-hosted FamilyTV server | When using the dashboard | Parent authentication and application requests |
 | api.tvmaze.com | Parent selects Send lookup to TVmaze | Typed series query |
 | www.youtube.com | Parent selects Send lookup to YouTube | Typed video ID |
+| YouTube and its video servers, through yt-dlp | Parent adds a link under Add from YouTube | The video or playlist ID. The server downloads the video, its English captions and basic details (title, channel). Nothing about the family is sent. |
 | npm, Go module and Docker registries | During explicit installation/build | Dependency requests |
 
 TVmaze lookup uses its public API, licensed under CC BY-SA. Selected matches retain their original listing link. See [TVmaze API terms](https://www.tvmaze.com/api).

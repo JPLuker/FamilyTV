@@ -1,11 +1,13 @@
 import {useEffect,useRef,useState} from 'react'
 import {ApiError,errorMessage,request} from './api'
 import ArtPlaceholder from './ArtPlaceholder'
+import MemoryBoard from './MemoryBoard'
 
 type Mood='idle'|'think'|'happy'|'oops'|'cheer'
 
 export type ArcadeMenu={formats:{id:string;name:string}[];sound:boolean;read_aloud:boolean;teams:boolean}
-type Question={prompt:string;fact?:string;learn?:string;choices:string[];answer:number;source:string}
+type Question={prompt:string;fact?:string;learn?:string;choices:string[];answer:number;source:string;picture?:string;credit?:string}
+const pictureSrc=(q:Question)=>'/api/watch/'+q.picture
 
 let audio:AudioContext|undefined
 function play(notes:number[],step=.12){
@@ -70,7 +72,7 @@ export default function Arcade({format,name,menu,classroom,close,expired}:{forma
     if(!questions)return
     const focus=root.current?.querySelector<HTMLElement>(revealed||done?'.game-next':'.game-choices button')
     focus?.focus({preventScroll:true})
-    if(menu.read_aloud&&question&&!revealed)say(question.prompt+'. '+(question.fact&&format==='quiz'?question.fact+'. ':'')+question.choices.join(', or '))
+    if(menu.read_aloud&&question&&!revealed&&format!=='memory')say(question.prompt+'. '+(question.fact&&format==='quiz'?question.fact+'. ':'')+question.choices.join(', or '))
     if(done&&menu.sound)play(sounds.fanfare,.14)
   },[questions,index,revealed,done])
   function pick(choice:number){
@@ -96,7 +98,7 @@ export default function Arcade({format,name,menu,classroom,close,expired}:{forma
     <div className="game-top">
       <button className="game-close" aria-label={'Close '+name} onClick={close}>←</button>
       <h1 id="game-title">{name}</h1>
-      {questions&&<ol className="game-progress" aria-label={done?'Round complete':'Question '+Math.min(index+1,total)+' of '+total}>
+      {questions&&<ol className="game-progress" aria-label={done?'Round complete':format==='memory'?'Match the pairs':'Question '+Math.min(index+1,total)+' of '+total}>
         {questions.map((_,i)=><li key={i} className={i===index&&!done?'now':i<results.length?(results[i]?'right':'missed'):''}>
           <Star on={Boolean(results[i])}/>
         </li>)}
@@ -104,7 +106,10 @@ export default function Arcade({format,name,menu,classroom,close,expired}:{forma
     </div>
     {error&&<p role="alert">{error}</p>}
     {!questions&&!error&&<p role="status">Getting questions…</p>}
-    {question&&<div className="game-stage">
+    {format==='memory'&&questions&&!done&&<MemoryBoard pairs={questions.map(q=>({name:q.prompt,src:pictureSrc(q),credit:q.credit||''}))} sound={menu.sound}
+      onMatch={(ok,word)=>{if(menu.sound)play(ok?sounds.right:sounds.wrong);if(menu.read_aloud)say(word)}}
+      onFinish={misses=>{const n=questions.length;setResults(questions.map((_,i)=>i<n-Math.min(n,misses)));setIndex(n)}}/>}
+    {question&&format!=='memory'&&<div className="game-stage">
       <div className="game-host">
         <ArtPlaceholder spot="game-host" label="Game host" state={mood}/>
         <p className={'bubble'+(revealed?(right||teamPlay?' good':' oops'):'')} role="status">{bubble}</p>
@@ -112,6 +117,7 @@ export default function Arcade({format,name,menu,classroom,close,expired}:{forma
       <div className="game-board">
         <p className="step-count">Question {index+1} of {total}</p>
         <div className="game-card">
+          {question.picture&&<figure className="game-picture"><img src={pictureSrc(question)} alt="The picture to name"/><figcaption>{question.credit}</figcaption></figure>}
           <p className="game-prompt">{question.prompt}</p>
           {question.fact&&format==='quiz'&&<p className="game-fact">{question.fact}</p>}
         </div>
@@ -119,7 +125,7 @@ export default function Arcade({format,name,menu,classroom,close,expired}:{forma
           {question.choices.map((choice,i)=><button key={choice} aria-pressed={picked===i}
             className={'choice-'+i+' '+(revealed?(i===question.answer?'right':picked===i?'wrong':'faded'):'')}
             aria-disabled={revealed} onClick={()=>pick(i)}>
-            {format==='quiz'&&<span className="letter" aria-hidden="true">{letters[i]}</span>}<span>{choice}</span>
+            {format!=='truefalse'&&<span className="letter" aria-hidden="true">{letters[i]}</span>}<span>{choice}</span>
           </button>)}
         </div>
         {revealed&&<div className="game-learn">
@@ -144,7 +150,7 @@ export default function Arcade({format,name,menu,classroom,close,expired}:{forma
           </>:<>
             <div className="end-stars" role="img" aria-label={stars+' of 3 stars'}>{[0,1,2].map(i=><Star key={i} on={i<stars} className={'pop-'+i}/>)}</div>
             <p className="rank">{ranks[Math.round(score/total*5)]}</p>
-            <h2>You got {score} of {total}</h2>
+            <h2>{format==='memory'?'You matched all '+total+' pairs':'You got '+score+' of '+total}</h2>
           </>}
         </div>
       </div>
