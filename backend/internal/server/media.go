@@ -83,7 +83,9 @@ func openMedia(path string) (*os.File, os.FileInfo, error) {
 	return file, info, nil
 }
 func probeMedia(ctx context.Context, file *os.File) (float64, []MediaStream, error) {
-	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	// 30 seconds, not 10: on an Apple silicon Mac the first FFprobe run is
+	// translated by Rosetta, which can take longer than 10 seconds by itself.
+	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
 	// Probe the already-open file descriptor. Permit only the supported local containers.
 	cmd := exec.CommandContext(ctx, toolPath("ffprobe"), "-v", "error", "-protocol_whitelist", "file", "-format_whitelist", "mov,matroska,webm", "-show_entries", "stream=codec_type,codec_name:stream_disposition=attached_pic,default:format=duration", "-of", "json")

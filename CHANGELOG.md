@@ -8,6 +8,8 @@ Versions follow `web/package.json`. History before 0.35.0 is in HANDOFF.md.
 - After an update through apt, opening FamilyTV stops the older copy that was still running and starts the new one.
 - If the Linux ZIP app was opened first, the package takes over: its own menu entry and copy are tidied away, and the log-in entry points at the package.
 - `sudo apt remove familytv` stops FamilyTV for every user and removes the log-in entries that point at the package. Families' profiles and settings stay in their home folders. On a package install, **Remove FamilyTV from this computer** on the dashboard says the program stays until the package is removed.
+### Fixed
+- On an Apple silicon Mac, the first video in the first scan could fail with "Could not read a video track and duration", because FFprobe's first run through Rosetta took longer than the 10 seconds FamilyTV allowed. FamilyTV now allows 30 seconds.
 
 ## [0.50.0] — 2026-12-16
 ### Changed
