@@ -2,6 +2,13 @@
 
 Versions follow `web/package.json`. History before 0.35.0 is in HANDOFF.md.
 
+## [0.51.0] — 2026-12-16
+### Added
+- A .deb package for Ubuntu, elementary OS, Mint, Pop!_OS and Debian, for amd64 and arm64 (**FamilyTV-Linux-deb** in each CI run on main). It puts FamilyTV in `/usr/lib/familytv`, adds it to the app menu with its icon, and asks apt for the system's FFmpeg so setup usually doesn't download one. Opening it from the menu starts FamilyTV in the background for that user and sets it to start at log-in, as the double-click app does. Built by `scripts/build-deb.sh`.
+- After an update through apt, opening FamilyTV stops the older copy that was still running and starts the new one.
+- If the Linux ZIP app was opened first, the package takes over: its own menu entry and copy are tidied away, and the log-in entry points at the package.
+- `sudo apt remove familytv` stops FamilyTV for every user and removes the log-in entries that point at the package. Families' profiles and settings stay in their home folders. On a package install, **Remove FamilyTV from this computer** on the dashboard says the program stays until the package is removed.
+
 ## [0.50.0] — 2026-12-16
 ### Changed
 - Setup asks one question per screen. It opens on a welcome screen, then walks through the same eight steps in the same order, with **Step N of 8** and a bar at the top, big answer cards, **Continue** and **Back** on every screen, and a short slide between screens (off when the device asks for less motion). Enter moves on. **Skip this step** and **Finish later** stay at the bottom.

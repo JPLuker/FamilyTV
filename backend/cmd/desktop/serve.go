@@ -51,6 +51,7 @@ func serve(foreground bool) error {
 	if saved.Port != port || saved.TLSPort != tlsPort {
 		saved.Port, saved.TLSPort = port, tlsPort
 	}
+	saved.Version = version
 
 	os.Setenv("FAMILYTV_STATE_PATH", filepath.Join(p.data, "familytv.json"))
 	if os.Getenv("FAMILYTV_DOWNLOAD_DIR") == "" {
@@ -115,6 +116,7 @@ func serve(foreground bool) error {
 		Stop:         func() { stop <- struct{}{} },
 		Remove:       func(deleteData bool) error { return remove(p, deleteData) },
 		ControlToken: controlToken,
+		Packaged:     packaged,
 	})
 	if err := p.save(saved); err != nil {
 		return fmt.Errorf("FamilyTV couldn't save its settings: %w", err)
@@ -220,6 +222,14 @@ func logToFile(path string) {
 func remove(p places, deleteData bool) error {
 	if err := setAutostart(p.program, false); err != nil {
 		return err
+	}
+	if packaged != "" {
+		// The package manager owns the program and the menu entry.
+		folders := []string{p.app}
+		if deleteData {
+			folders = append(folders, p.data)
+		}
+		return deleteAfterExit(folders)
 	}
 	if err := setShortcut(p.program, false); err != nil {
 		return err

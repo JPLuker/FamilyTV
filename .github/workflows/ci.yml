@@ -79,6 +79,16 @@ jobs:
         with:
           node-version: '22'
       - run: FAMILYTV_REBUILD_WEB=1 bash scripts/build-desktop.sh
+      - run: bash scripts/build-deb.sh
+      # Install the .deb, open it as a user, check it runs and starts at log-in, then remove it.
+      - run: bash scripts/deb-smoke.sh dist-deb/familytv_*_amd64.deb
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: FamilyTV-Linux-deb
+          path: dist-deb/*.deb
+          compression-level: 0
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: FamilyTV-computer-app

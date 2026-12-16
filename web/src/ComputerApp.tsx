@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react'
 import {ApiError,errorMessage,request} from './api'
 
-type Computer={autostart:boolean;can_manage:boolean;on_this_computer:boolean;system:string}
+type Computer={autostart:boolean;can_manage:boolean;on_this_computer:boolean;system:string;packaged?:string}
 
 // On the computer app: FamilyTV runs in the background and starts with the
 // computer. This is where a parent sees that, turns start-up off, stops it,
@@ -34,7 +34,7 @@ export default function ComputerApp({onExpired}:{onExpired:()=>void}){
   </details>
   if(ended==='removed')return <details id="computer-app" open><summary>FamilyTV on this computer</summary>
     <p role="status"><strong>FamilyTV is removed from this computer.</strong> Your videos weren't touched.</p>
-    <p>{deleteData?'Your profiles, history and settings were deleted too. ':'Your profiles, history and settings are kept, in case you install FamilyTV again. '}You can also delete the FamilyTV file you downloaded.</p>
+    <p>{deleteData?'Your profiles, history and settings were deleted too. ':'Your profiles, history and settings are kept, in case you install FamilyTV again. '}{computer.packaged==='deb'?<>To take the program itself off, run <code>sudo apt remove familytv</code>.</>:'You can also delete the FamilyTV file you downloaded.'}</p>
   </details>
   return <details id="computer-app"><summary>FamilyTV on this computer</summary>
     <p>FamilyTV is running. It keeps running after you close this page, so phones and TVs can use it while this computer is on.</p>
@@ -45,7 +45,7 @@ export default function ComputerApp({onExpired}:{onExpired:()=>void}){
         <button className="quiet" disabled={busy} onClick={()=>setRemoving(true)}>Remove FamilyTV from this computer</button>
       </div>}
       {removing&&<fieldset><legend>Remove FamilyTV from this computer?</legend>
-        <p>FamilyTV stops, won't start with this computer, and its program is deleted. Phones and TVs won't be able to use it. Your videos aren't touched.</p>
+        <p>FamilyTV stops, won't start with this computer, and {computer.packaged==='deb'?'FFmpeg is deleted. The program stays until you remove the familytv package':'its program is deleted'}. Phones and TVs won't be able to use it. Your videos aren't touched.</p>
         <label className="toggle"><input type="checkbox" checked={deleteData} disabled={busy} onChange={e=>setDeleteData(e.target.checked)}/> Also delete profiles, viewing history and settings</label>
         <button className="danger" disabled={busy} onClick={async()=>{if(await act('remove',{delete_data:deleteData}))setEnded('removed')}}>Remove FamilyTV</button>
         <button disabled={busy} onClick={()=>{setRemoving(false);setDeleteData(false)}}>Cancel</button>

@@ -36,6 +36,9 @@ type DesktopOptions struct {
 	// ControlToken lets a newer copy of FamilyTV on this computer stop this
 	// one before replacing it. It's kept in a file only this user can read.
 	ControlToken string
+	// Packaged names the package manager that installed FamilyTV ("deb"),
+	// or is "" for the double-click app that installs itself.
+	Packaged string
 }
 
 // EnableDesktop turns on the computer app's setup endpoints.
@@ -168,6 +171,7 @@ func (s *Server) desktopInfo(r *http.Request) map[string]any {
 		"system":        runtime.GOOS,
 		"autostart":     autostart,
 		"can_manage":    s.desktop.Stop != nil,
+		"packaged":      s.desktop.Packaged,
 		// Starting, stopping and removing work only on the computer itself.
 		"on_this_computer": fromThisComputer(r),
 	}

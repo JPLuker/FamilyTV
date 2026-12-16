@@ -31,6 +31,9 @@ Mac:
 
 Linux:
   Double-click FamilyTV, or run ./FamilyTV in a terminal.
+  On Ubuntu, elementary OS, Mint, Pop!_OS or Debian you can use the .deb
+  package instead: sudo apt install ./familytv_<version>_amd64.deb, then open
+  FamilyTV from the app menu.
 
 FamilyTV copies itself to your computer, starts running in the background
 and opens its setup page in your browser. There's no window to keep open, and

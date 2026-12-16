@@ -15,6 +15,7 @@ Start on the computer that has your videos. Once FamilyTV is open there, you can
 <div class="paths method-picker">
 <a href="#setup-windows" data-method="setup-windows"><strong>Windows</strong><small>Set up the PC that has your videos.</small></a>
 <a href="#setup-mac" data-method="setup-mac"><strong>Mac</strong><small>Set up the Mac that has your videos.</small></a>
+<a href="#setup-linux" data-method="setup-linux"><strong>Linux desktop</strong><small>Ubuntu, elementary OS, Mint, Pop!_OS or Debian.</small></a>
 <a href="#connect-your-phone-and-tv" data-method="connect-your-phone-and-tv"><strong>Android phones, tablets and TVs</strong><small>Connect another screen after setting up your computer.</small></a>
 <a href="#setup-browser" data-method="setup-browser"><strong>Web browser</strong><small>Watch without installing another app.</small></a>
 <a href="#install-on-your-server" data-method="install-on-your-server"><strong>Linux server</strong><small>Advanced setup for people who already use Docker.</small></a>
@@ -49,6 +50,18 @@ Start on the computer that has your videos. Once FamilyTV is open there, you can
 <li>Follow the <a href="#approve-a-video">setup steps</a> on screen. Keep this Mac awake while someone watches. To open FamilyTV again later, find it in <strong>Launchpad</strong> or your <strong>Applications</strong> folder.</li>
 </ol>
 <p><a href="#if-windows-or-your-mac-warns-you">Mac won’t open the app?</a></p>
+</section>
+
+<section class="method-guide" id="setup-linux" aria-labelledby="setup-linux-title">
+<h2 id="setup-linux-title">Set up on a Linux desktop</h2>
+<p><a class="download" href="https://github.com/JPLuker/FamilyTV/actions" data-package="FamilyTV-Linux-deb" data-platform="Linux">Download for Linux (.deb)</a></p>
+<p class="download-note">For Ubuntu, elementary OS, Mint, Pop!_OS and Debian. Sign in to GitHub to download. The ZIP holds two files: <strong>amd64</strong> for most PCs and <strong>arm64</strong> for ARM computers.</p>
+<ol>
+<li>Unzip the download. Open a terminal in that folder and run <code>sudo apt install ./familytv_*_amd64.deb</code> (or the arm64 file on an ARM computer). Your software center can also open the file.</li>
+<li>Open <strong>FamilyTV</strong> from your app menu. It starts in the background and opens setup in your browser. It starts again by itself when you log in.</li>
+<li>Follow the <a href="#approve-a-video">setup steps</a> on screen. Keep this computer awake while someone watches.</li>
+</ol>
+<p>The package also asks for FFmpeg from your system, so setup usually won’t need to download it. To remove FamilyTV, run <code>sudo apt remove familytv</code>. Your videos, profiles and settings stay in your home folder.</p>
 </section>
 
 ### If Windows or your Mac warns you

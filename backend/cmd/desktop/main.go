@@ -30,11 +30,17 @@ import (
 // version is set by scripts/build-desktop.sh.
 var version = "dev"
 
+// packaged is set by scripts/build-deb.sh when FamilyTV is installed by a
+// package manager. The program then stays where the package put it, and the
+// package adds the app menu entry.
+var packaged = ""
+
 type settings struct {
 	MediaDir    string `json:"media_dir,omitempty"`
 	Port        int    `json:"port,omitempty"`
 	TLSPort     int    `json:"tls_port,omitempty"`
 	NoAutostart bool   `json:"no_autostart,omitempty"`
+	Version     string `json:"version,omitempty"` // of the copy that's running
 }
 
 // places are where FamilyTV keeps things on this computer.
@@ -87,6 +93,14 @@ func locate() (places, error) {
 		}
 	}
 	p.program = filepath.Join(p.app, name)
+	if packaged != "" {
+		if self, err := os.Executable(); err == nil {
+			if real, err := filepath.EvalSymlinks(self); err == nil {
+				self = real
+			}
+			p.program = self
+		}
+	}
 	p.settings = filepath.Join(p.data, "settings.json")
 	p.token = filepath.Join(p.data, "control-token")
 	p.log = filepath.Join(p.data, "familytv.log")
@@ -122,12 +136,19 @@ func launch() error {
 	saved := p.load()
 	running := saved.Port != 0 && isFamilyTV(saved.Port)
 
+	if packaged != "" && running && saved.Version != version {
+		// The package was updated while the old copy kept running.
+		if !quit(p, saved.Port) {
+			return errors.New("an older FamilyTV is still open. Close its window, then open FamilyTV again.")
+		}
+		running = false
+	}
 	self, err := os.Executable()
 	if err == nil {
 		self, _ = filepath.EvalSymlinks(self)
 	}
 	installed, _ := filepath.EvalSymlinks(p.program)
-	if self != "" && !strings.EqualFold(self, installed) && !sameContents(self, p.program) {
+	if packaged == "" && self != "" && !strings.EqualFold(self, installed) && !sameContents(self, p.program) {
 		// A new or different copy: stop the running one and put this one in its place.
 		if running {
 			if !quit(p, saved.Port) {
@@ -145,7 +166,15 @@ func launch() error {
 		}
 	}
 	// A Start menu, Launchpad or app menu entry, so FamilyTV can be found again.
-	if !shortcutOn(p.program) {
+	if packaged != "" {
+		// A copy from a download zip may have been here first. The package
+		// has its own menu entry and program, so the zip's are tidied away.
+		if _, err := os.Stat(shortcutPath()); err == nil {
+			_ = setShortcut(p.program, false)
+		}
+		_ = os.Remove(filepath.Join(p.data, "app", "FamilyTV"))
+	}
+	if packaged == "" && !shortcutOn(p.program) {
 		if err := setShortcut(p.program, true); err != nil {
 			log.Println("Couldn't add FamilyTV to the app menu:", err)
 		}
