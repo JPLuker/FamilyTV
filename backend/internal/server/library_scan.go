@@ -20,11 +20,12 @@ type scanResult struct {
 	LastError string `json:"last_error,omitempty"`
 }
 type LibraryScanner struct {
-	ctx    context.Context
-	known  func(context.Context) (map[string]bool, string, error)
-	insert func(context.Context, Media, bool) (int, error)
-	mu     sync.Mutex
-	status scanResult
+	downloads *Downloader
+	ctx       context.Context
+	known     func(context.Context) (map[string]bool, string, error)
+	insert    func(context.Context, Media, bool) (int, error)
+	mu        sync.Mutex
+	status    scanResult
 }
 
 func knownPaths(items []Media) map[string]bool {
@@ -47,6 +48,7 @@ func (s *Server) StartLibraryScanner(ctx context.Context) {
 		return s.storeScanItem(m, existing)
 	}
 	s.scanner = scanner
+	s.downloads = newDownloader(ctx, scanner.insert)
 	go scanner.schedule()
 }
 func (s *LibraryScanner) schedule() {
@@ -109,7 +111,7 @@ func (s *LibraryScanner) run() {
 			return nil
 		}
 		if d.IsDir() {
-			if path != "." && strings.HasPrefix(d.Name(), ".") {
+			if path != "." && (strings.HasPrefix(d.Name(), ".") || path == strings.TrimSuffix(downloadPrefix, "/")) {
 				return fs.SkipDir
 			}
 			return nil

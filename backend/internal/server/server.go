@@ -49,6 +49,7 @@ type state struct {
 }
 type Server struct {
 	scanner       *LibraryScanner
+	downloads     *Downloader
 	currentState  func(context.Context) (state, error)
 	mu            sync.Mutex
 	path          string
@@ -344,6 +345,8 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("POST /api/media/{id}/probe", s.refreshProbe)
 	mux.HandleFunc("POST /api/media/library-scan", s.libraryScan)
 	mux.HandleFunc("GET /api/media/library-scan", s.libraryScan)
+	mux.HandleFunc("GET /api/media/youtube", s.youtubeDownloads)
+	mux.HandleFunc("POST /api/media/youtube", s.youtubeDownloads)
 	mux.HandleFunc("GET /api/media/library-folder", s.libraryFolder)
 	mux.HandleFunc("PUT /api/media/library-folder", s.libraryFolder)
 	mux.HandleFunc("GET /api/media/scan", s.scanMedia)

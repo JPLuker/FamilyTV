@@ -51,6 +51,13 @@ func contentType(path string) string {
 }
 func openMedia(path string) (*os.File, os.FileInfo, error) {
 	dir := os.Getenv("FAMILYTV_MEDIA_DIR")
+	if rest, ok := strings.CutPrefix(path, downloadPrefix); ok {
+		// Downloaded videos sit flat in their own writable folder.
+		dir, path = downloadDir(), rest
+		if strings.Contains(path, "/") {
+			return nil, nil, errors.New("invalid media location")
+		}
+	}
 	if dir == "" || !filepath.IsLocal(path) || filepath.ToSlash(filepath.Clean(path)) != path {
 		return nil, nil, errors.New("invalid media location")
 	}
@@ -413,6 +420,7 @@ func (s *Server) removeMedia(w http.ResponseWriter, r *http.Request) {
 			write(w, 500, map[string]string{"error": "storage failure"})
 			return
 		}
+		removeDownload(item.Path)
 		write(w, 200, map[string]bool{"removed": true})
 		return
 	}

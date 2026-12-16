@@ -42,6 +42,10 @@ credentials='{"password":"temporary smoke test password"}'
 curl -fsS -H 'Content-Type: application/json' -d "$credentials" "$base/api/setup" | jq -e '.created'
 curl -fsS -c "$tmp/cookies" -H 'Content-Type: application/json' -d "$credentials" "$base/api/login" | jq -e '.authenticated'
 curl -fsS -b "$tmp/cookies" -H 'Content-Type: application/json' -d '{"name":"Smoke test","captions":true}' "$base/api/profiles" | jq -e '.captions'
+# YouTube downloads: yt-dlp is installed and the downloads folder is writable.
+"${compose[@]}" exec -T api yt-dlp --version
+"${compose[@]}" exec -T api sh -c 'touch /downloads/.write-test && rm /downloads/.write-test'
+curl -fsS -b "$tmp/cookies" "$base/api/media/youtube" | jq -e '.available == true'
 # Use the same PostgreSQL and read-only media mount as a household installation.
 "${compose[@]}" exec -T api ffmpeg -v error -f lavfi -i color=c=blue:s=32x32:d=1 -c:v mpeg4 /tmp/clip.mp4
 "${compose[@]}" exec -T api cat /tmp/clip.mp4 > "$FAMILYTV_MEDIA_ROOT/shows/season/clip.mp4"

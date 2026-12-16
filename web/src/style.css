@@ -122,3 +122,8 @@ progress{width:100%;height:.8rem;accent-color:var(--grape)}
 .art-slot b{font-weight:700}.art-slot small{font-size:.75em;opacity:.8}
 .art-slot.mini small,.art-slot.toy-tv small{display:none}
 .toy-tv{flex:none;width:3.6rem;height:2.6rem;border-radius:.65rem;font-size:.75rem}
+.youtube-downloads .hint{font-size:.9rem;opacity:.85}
+.download-list{list-style:none;padding:0;display:grid;gap:.5rem}
+.download-list li{display:grid;gap:.15rem;padding:.6rem .8rem;border-radius:.6rem;background:var(--panel,#fff);border:1px solid #0002}
+.download-list .download-link{font-weight:600;overflow-wrap:anywhere}
+.download-list .download-failed{border-color:#b3261e}

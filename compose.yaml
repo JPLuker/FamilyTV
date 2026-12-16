@@ -32,9 +32,13 @@ services:
       - ${FAMILYTV_MEDIA_ROOT:-./media}:/media:ro
       - familytv_socket:/var/run/postgresql:ro
       - familytv_data:/data:ro
+      # Videos a parent adds from YouTube. A named volume by default; set
+      # FAMILYTV_DOWNLOAD_ROOT to a host folder the container user can write to.
+      - ${FAMILYTV_DOWNLOAD_ROOT:-familytv_downloads}:/downloads
     restart: unless-stopped
     security_opt: ["no-new-privileges:true"]
 volumes:
   familytv_data:
+  familytv_downloads:
   familytv_db:
   familytv_socket:

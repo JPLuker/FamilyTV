@@ -3,6 +3,7 @@ import {errorMessage,request} from './api'
 
 import {Scanner,MetadataEditor} from './CatalogTools'
 import ApprovalDesk from './ApprovalDesk'
+import YouTubeDownloads from './YouTubeDownloads'
 import MediaReview,{type ReviewedMedia as Media} from './MediaReview'
 function catalogGroup({metadata:m}:Media){
   if(m.series)return m.series+' · '+(m.kind==='special'?'Specials':'Season '+m.season)
@@ -64,6 +65,7 @@ export default function MediaLibrary({onApproval,profileRevision,onMedia}:{profi
   return <div>
     <h2>Media library</h2>
     <Scanner refresh={refresh}/>
+    <YouTubeDownloads refresh={refresh}/>
     <ApprovalDesk media={media} refresh={()=>setReload(n=>n+1)} review={setReviewing}/>
     {gaps.length>0&&<details><summary>Episode gaps</summary><ul>{gaps.map(g=><li key={g.series+g.season+'-'+g.from}>{g.series} · season {g.season} · missing {g.from}{g.to!==g.from?'–'+g.to:''}</li>)}</ul></details>}
     <details><summary>Import a single file manually</summary><form onSubmit={add}>

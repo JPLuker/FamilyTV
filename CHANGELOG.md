@@ -2,6 +2,13 @@
 
 Versions follow `web/package.json`. History before 0.35.0 is in HANDOFF.md.
 
+## [0.41.0] — 2026-12-16
+### Added
+- **Add from YouTube** in the media library. A parent pastes a link to one video or a playlist (first 25 videos), and the server downloads it with yt-dlp, up to 1080p, with English captions when the video has them. Downloaded videos go to the approval queue like any other import, and removing one deletes its files. The panel says only to add videos you have the right to keep.
+- The server image includes yt-dlp, and Compose keeps downloads in a writable `familytv_downloads` volume (or a host folder set with `FAMILYTV_DOWNLOAD_ROOT`). The media folder stays read-only.
+### Security
+- FamilyTV rebuilds each link from its video or playlist id before yt-dlp sees it, so only YouTube video and playlist links get through, and nothing else the parent pasted reaches yt-dlp. yt-dlp runs without a shell, with `--ignore-config`, a bare environment and a 3 hour limit.
+
 ## [0.40.0] — 2026-12-16
 ### Changed
 - Games are sent by a parent, never picked by the child. The **Quiz** and **True or false** buttons are gone from the child's screen. A parent opens a child's **Session** on the dashboard and presses **Send Quiz** or **Send True or false**; the game opens on that child's screen within a couple of seconds (after the current video if one is playing). **Take back** cancels it. The end screen offers only **Back to videos**, and a finished game is cleared so it never comes back by itself. The server plays only the game a parent sent (`POST`/`DELETE /api/profiles/{id}/session/game`, `POST /api/watch/arcade/done`).

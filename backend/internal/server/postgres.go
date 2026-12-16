@@ -80,7 +80,7 @@ func postgresHandler(ctx context.Context, db *sql.DB, path string, secure bool, 
 			query += " FOR UPDATE"
 		}
 		var b []byte
-		s := &Server{secureCookies: secure, scanner: scanner}
+		s := &Server{secureCookies: secure, scanner: scanner, downloads: scanner.downloads}
 		s.currentState = func(ctx context.Context) (state, error) {
 			var current state
 			var snapshot []byte
@@ -164,6 +164,7 @@ func OpenPostgres(ctx context.Context, dsn, path string, secure bool) (http.Hand
 		}
 		return s.storeScanItem(m, existing)
 	}
+	scanner.downloads = newDownloader(scanCtx, scanner.insert)
 	handler, err := postgresHandler(ctx, db, path, secure, scanner)
 	if err != nil {
 		cancel()

@@ -22,14 +22,36 @@ done
 printf '%s' '{"title":"Lesson A","channel":"Crash Course","playlist_title":"Science","playlist_index":2}' > "$state/media/Lesson A.info.json"
 printf '%s' '{"title":"Lesson Z","channel":"Crash Course","playlist_title":"Science","playlist_index":1}' > "$state/media/Lesson Z.info.json"
 cp "$state/media/forest.vtt" "$state/media/Lesson Z.vtt"
+# A stand-in for yt-dlp, so the YouTube screen runs without reaching YouTube.
+mkdir -p "$state/fixtures" "$state/downloads"
+chmod 777 "$state/downloads"
+ffmpeg -v error -f lavfi -i color=c=green:s=64x64:d=3 -c:v libvpx -threads 1 "$state/fixtures/birds.webm"
+fixtures="$state/fixtures"
+[[ -n ${FAMILYTV_TEST_IMAGE:-} ]] && fixtures=/fixtures
+cat > "$state/fixtures/yt-dlp" <<FAKE
+#!/bin/sh
+dir=""; link=""; next=""; after=""
+for a in "\$@"; do
+  [ -n "\$after" ] && link="\$a"
+  [ "\$a" = "--" ] && after=1
+  if [ "\$next" = P ] && [ -z "\$dir" ]; then case "\$a" in temp:*) ;; *) dir="\$a";; esac; fi
+  next=""; [ "\$a" = "-P" ] && next=P
+done
+id="\${link##*v=}"
+cp "$fixtures/birds.webm" "\$dir/\$id.webm"
+printf '{"id":"%s","title":"Backyard birds","channel":"Family Nature Club"}' "\$id" > "\$dir/\$id.info.json"
+echo "\$id"
+FAKE
+chmod 755 "$state/fixtures/yt-dlp"
 # Only the test server sees this unavailable upstream. Go build has already completed.
 export HTTPS_PROXY=http://127.0.0.1:1 NO_PROXY=127.0.0.1,localhost
 export FAMILYTV_SCAN_ON_START=false
-export FAMILYTV_MEDIA_DIR="$state/media"
+export FAMILYTV_MEDIA_DIR="$state/media" FAMILYTV_DOWNLOAD_DIR="$state/downloads" FAMILYTV_YTDLP="$state/fixtures/yt-dlp"
 export FAMILYTV_STATE_PATH="$state/state.json" FAMILYTV_WEB_DIR="$PWD/web/dist" FAMILYTV_LISTEN=127.0.0.1:17881
 if [[ -n ${FAMILYTV_TEST_IMAGE:-} ]]; then
   container=$(docker run -d --rm --publish 127.0.0.1:17881:8080 \
     --volume "$state/media:/media:ro" --env FAMILYTV_MEDIA_DIR=/media --env FAMILYTV_SCAN_ON_START \
+    --volume "$state/fixtures:/fixtures:ro" --volume "$state/downloads:/downloads" --env FAMILYTV_YTDLP=/fixtures/yt-dlp \
     --env HTTPS_PROXY --env NO_PROXY "$FAMILYTV_TEST_IMAGE")
   trap 'docker stop "$container" >/dev/null 2>&1 || true; rm -rf "$state"' EXIT
   trap 'exit 0' TERM INT

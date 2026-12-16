@@ -172,7 +172,7 @@ func (s *Server) scanMedia(w http.ResponseWriter, r *http.Request) {
 			return nil
 		}
 		if d.IsDir() {
-			if path != "." && strings.HasPrefix(d.Name(), ".") {
+			if path != "." && (strings.HasPrefix(d.Name(), ".") || path == strings.TrimSuffix(downloadPrefix, "/")) {
 				return fs.SkipDir
 			}
 			return nil
