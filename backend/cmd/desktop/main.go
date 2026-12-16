@@ -144,6 +144,12 @@ func launch() error {
 			log.Println("Couldn't set FamilyTV to start with the computer:", err)
 		}
 	}
+	// A Start menu, Launchpad or app menu entry, so FamilyTV can be found again.
+	if !shortcutOn(p.program) {
+		if err := setShortcut(p.program, true); err != nil {
+			log.Println("Couldn't add FamilyTV to the app menu:", err)
+		}
+	}
 	if !running {
 		if err := startDetached(p.program, "--background"); err != nil {
 			return fmt.Errorf("FamilyTV couldn't start: %w", err)

@@ -2,6 +2,21 @@
 
 Versions follow `web/package.json`. History before 0.35.0 is in HANDOFF.md.
 
+## [0.49.0] — 2026-12-16
+### Added
+- Setup is one flow of eight steps, one per screen, in this order: **Where will you use FamilyTV?**, **Create your parent account**, **Choose what FamilyTV does**, **Find your videos** (with the FFmpeg offer), **Add a child** or **Add a class**, **Choose what they can watch**, **Set a parent PIN** and **Link a TV or tablet**. The first question comes before the account exists, with **Back** to change it. Every step after the account can be skipped and finished later.
+- A classroom has its own path. Setup adds a class (a name like Room 12 and a grade) instead of each child, the dashboard calls profiles **Classes**, and there is no per-child or watch-together type. At home the dashboard says **Children** and offers **Child** and, if it's on, **Watch together**.
+- **Choose what FamilyTV does:** **Fun facts**, **Learning games**, **Watch together** (at home), **Lessons** (in a classroom) and **Add videos from YouTube**. Anything turned off is hidden in the dashboard, and the server keeps it off too: no ending facts, no games to send, no new watch-together groups, no lessons, no YouTube downloads. Games need fun facts. YouTube starts off. Videos, approvals, time limits and the parent PIN are always on.
+- **Setup choices** on the dashboard changes where FamilyTV is used and what it does, at any time. Nothing made is deleted when something is turned off. It replaces **Where you use FamilyTV**.
+- The computer app adds itself to the **Start** menu on Windows, **Launchpad** and the user's **Applications** folder on a Mac (a small app made on that Mac that only opens FamilyTV), and the app menu on Linux. Removing FamilyTV takes the entry away.
+- The TV app (Android 0.40.0, version code 40) finds the computer again when its address changes. If the child's screen can't reach the computer, the TV looks on the Wi-Fi for the same computer by the certificate it already trusts, moves its link there and carries on, with no new code. If it can't find it in 15 seconds, it says to check the computer and the Wi-Fi, with **Try again** and **Pair again**.
+### Changed
+- When YouTube is on but yt-dlp is missing, the message says so in plain words and that YouTube can be turned off under **Setup choices**.
+### Known limits
+- A household that set up before 0.49.0 keeps everything on until it saves **Setup choices**.
+- Setup's Skip on **Choose what FamilyTV does** leaves everything on.
+- The Mac Launchpad entry and the Windows Start menu shortcut are checked only on GitHub's machines. The TV finding a moved computer runs only in the Android build there, and hasn't been tried on a real TV.
+
 ## [0.48.0] — 2026-12-16
 ### Added
 - Setup now starts by asking **Where will you use FamilyTV?**, **At home** or **In a classroom**. At home, the dashboard hides the classroom tools: the **Classroom lessons** section, the **Classroom** profile type (and with it classroom subjects, team scoring and the classroom start screen) and the mention of Classroom Mode under **Fun facts**. **Where you use FamilyTV** on the dashboard changes the answer later, and nothing is deleted. A household that set up before 0.48.0 sees everything until it answers.

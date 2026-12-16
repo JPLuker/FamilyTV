@@ -30,6 +30,25 @@ func TestStartsWithTheComputerAndStops(t *testing.T) {
 	}
 }
 
+func TestAppMenuEntryComesAndGoes(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("XDG_DATA_HOME", filepath.Join(home, "share"))
+	program := filepath.Join(home, "My Apps", `Family'"TV`)
+	if shortcutOn(program) {
+		t.Fatal("the app menu entry was there before FamilyTV added it")
+	}
+	if err := setShortcut(program, true); err != nil || !shortcutOn(program) || shortcutOn(program+"-other") {
+		t.Fatal("the app menu entry doesn't open the installed FamilyTV", err)
+	}
+	if err := setShortcut(program, false); err != nil || shortcutOn(program) {
+		t.Fatal("the app menu entry wasn't removed", err)
+	}
+	if err := setShortcut(program, false); err != nil {
+		t.Fatal("removing it twice failed", err)
+	}
+}
+
 func TestInstallReplacesTheProgram(t *testing.T) {
 	dir := t.TempDir()
 	from, to := filepath.Join(dir, "download"), filepath.Join(dir, "app", "FamilyTV")

@@ -13,9 +13,12 @@ export HOME="$work/home" XDG_CONFIG_HOME="$work/config" APPDATA="$work/appdata" 
 export FAMILYTV_NO_BROWSER=1 FAMILYTV_NO_DIALOG=1
 mkdir -p "$HOME" "$XDG_CONFIG_HOME" "$APPDATA" "$LOCALAPPDATA" "$work/videos/Cartoons"
 case "$(uname -s)" in
-  Linux) data="$XDG_CONFIG_HOME/FamilyTV" program="$data/app/FamilyTV" entry="$XDG_CONFIG_HOME/autostart/familytv.desktop" ext="" ;;
-  Darwin) data="$HOME/Library/Application Support/FamilyTV" program="$data/app/FamilyTV" entry="$HOME/Library/LaunchAgents/com.familytv.computer.plist" ext="" ;;
-  *) data="$APPDATA/FamilyTV" program="$LOCALAPPDATA/Programs/FamilyTV/FamilyTV.exe" entry="" ext=".exe" ;;
+  Linux) data="$XDG_CONFIG_HOME/FamilyTV" program="$data/app/FamilyTV" entry="$XDG_CONFIG_HOME/autostart/familytv.desktop" ext=""
+    menu="$HOME/.local/share/applications/familytv.desktop" ;;
+  Darwin) data="$HOME/Library/Application Support/FamilyTV" program="$data/app/FamilyTV" entry="$HOME/Library/LaunchAgents/com.familytv.computer.plist" ext=""
+    menu="$HOME/Applications/FamilyTV.app/Contents/MacOS/FamilyTV" ;;
+  *) data="$APPDATA/FamilyTV" program="$LOCALAPPDATA/Programs/FamilyTV/FamilyTV.exe" entry="" ext=".exe"
+    menu="$APPDATA/Microsoft/Windows/Start Menu/Programs/FamilyTV.lnk" ;;
 esac
 autostart_on() {
   if [[ -n $entry ]]; then [[ -f $entry ]] && grep -q -- --background "$entry"
@@ -38,6 +41,8 @@ cat "$work/launch.log"
 grep -q "running in the background" "$work/launch.log"
 [[ -x $program ]] || { echo "FamilyTV wasn't installed at $program"; exit 1; }
 autostart_on || { echo "FamilyTV won't start with the computer"; exit 1; }
+# It can be found again in the Start menu, Launchpad or the app menu.
+[[ -f $menu ]] || { echo "FamilyTV isn't in the app menu: $menu"; exit 1; }
 up
 curl -fsS "$base/" | grep -q 'id="root"'
 # TVs use HTTPS with FamilyTV's own certificate.
@@ -88,7 +93,8 @@ grep -q media_dir "$data/settings.json"
 curl -fsS -b "$jar" "$base/api/admin" | grep -q '"autostart":true'
 curl -fsS -b "$jar" -X POST "$base/api/computer/stop" >/dev/null
 wait_down
-"$app" > "$work/launch.log" 2>&1
+# On a Mac, open it again the way Launchpad does, through the app it added.
+if [[ $(uname -s) = Darwin ]]; then "$menu" > "$work/launch.log" 2>&1; else "$app" > "$work/launch.log" 2>&1; fi
 up
 
 # 5. Remove: it stops, won't start with the computer, and the program goes.
@@ -96,6 +102,7 @@ up
 curl -fsS -b "$jar" -X POST "$base/api/computer/remove" -H 'Content-Type: application/json' -d '{"delete_data":false}' >/dev/null
 wait_down
 if autostart_on; then echo "FamilyTV still starts with the computer"; exit 1; fi
+[[ ! -e $menu ]] || { echo "FamilyTV is still in the app menu"; exit 1; }
 for _ in $(seq 1 20); do [[ -e $program ]] || break; sleep 1; done
 [[ ! -e $program ]] || { echo "the program wasn't removed"; exit 1; }
 [[ -f "$data/familytv.json" ]] || { echo "the family's data was deleted"; exit 1; }

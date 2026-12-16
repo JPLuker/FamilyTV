@@ -1,42 +1,40 @@
-# FamilyTV handoff — 2026-12-15
+# FamilyTV handoff — 2026-12-16
 
 ## Start here
 
-**Status:** web and server 0.48.0, Android 0.39.0 (version code 39). Feature work for v1.0 is in: Classroom Mode and the fun-fact library (M7A), watch-together profiles, starting any child on any screen, in-app parent mode on Android, a guided first-run setup (one step per screen), and two optional games, Quiz and True or false (M7B). M8 automated validation is recorded in `docs/VALIDATION.md`. The user guides are in `docs/guide/` (setup and everyday use, including the AI prompts section). What remains needs Joseph on real hardware. Do not tag a release candidate until Joseph signs off.
+**Status:** web, server and computer app 0.49.0, Android 0.40.0 (version code 40). Feature work for v1.0 is in, including the eight-step setup (home or classroom, parent account, features, folders, children or classes, approvals, PIN, screens), the double-click computer app for Windows, Mac and Linux, Classroom Mode, the fun-fact library, watch-together profiles and four parent-sent games. M8 automated validation is recorded in `docs/VALIDATION.md`. The user guides are in `docs/guide/`. What remains needs Joseph on real hardware or his decision. Do not tag a release candidate until Joseph signs off.
 
-**Verified here:** Go tests with PostgreSQL and `go vet`, Playwright with axe (7 of 7), `scripts/compose-smoke.sh` against a local image build, and a LukerPlus-like Compose run on port 8095. Android only builds and tests in CI because this sandbox has no Android SDK. See `CHANGELOG.md` for each version.
+**Verified here:** Go tests with PostgreSQL (`-race`), `go vet` for Linux, Windows and Mac, the web build, Playwright with axe (9 of 9), and `scripts/desktop-smoke.sh` on the Linux build. GitHub's machines also run the Windows and Mac desktop smoke tests and the Android build, tests and lint; this sandbox has no Android SDK, Windows or Mac. See `CHANGELOG.md` for each version.
 
-### Joseph's test on LukerPlus, phone and TV
+### Joseph's test: computer app, phone and TV
 
-Android APK: [FamilyTV-Android-debug from CI run 49618598811](https://github.com/JPLuker/FamilyTV/actions/runs/49618598811/artifacts/16917321940) (0.38.0).
+Downloads come from the latest green CI run on main (see the run listed in `docs/VALIDATION.md` for 0.49.0): **FamilyTV-Windows**, **FamilyTV-Mac-Apple**, **FamilyTV-Mac-Intel**, **FamilyTV-computer-app** (all five zips, Linux included) and **FamilyTV-Android-debug**.
 
-1. LukerPlus: `git pull`, put `FAMILYTV_PORT=8095` and `FAMILYTV_BIND_ADDRESS=192.168.86.163` in `.env`, remove any `ports` block from `compose.override.yaml`, run `docker compose up -d --build`. If the API won't start, run `docker compose -f compose.yaml -f compose.snap.yaml up -d --build` and note which one worked on #3.
-2. Phone browser: open the dashboard on port 8095 and sign in. Run **Scan now** twice; the second scan adds nothing and new videos stay unapproved (#2).
-3. Phone app: install the APK. The first screen shows "A child's screen" and "A parent's device". Choose **Parent mode**; the dashboard opens inside the app.
-4. In parent mode, create a **Watch together** profile with two children. Press Back to leave; you're signed out.
-5. TV: end or wait out a session. The screen shows its name. Under **Who is watching**, pick a different child, enter the PIN, and only that child's videos appear.
-6. TV: do it again with the watch-together group. Only videos approved for both children appear.
-7. TV: the round subject icons on the board are pictures for the subject, not video thumbnails.
-8. Optional: create a Classroom profile and a two-step lesson, then present it on the TV with the remote (Next, Play video, Back).
-9. Phone browser, fresh install only: create the account. Setup walks through five screens, one at a time. Try **Skip** and **Finish later**, then **Continue setup** on the dashboard.
-10. Dashboard: **Edit** a child, open **Games**, tick **Show games**, save.
-11. TV: start that child's session. Check there is no game button on the child's screen. On the phone, open that child's **Session** and press **Send Quiz**; within a couple of seconds the Quiz opens on the TV. Play the round with the remote only (arrows, OK, Back). Check the right answer and its source show after each pick, the score shows at the end with only **Back to videos**, and the game doesn't come back after you leave it.
-12. TV: turn on **Read questions aloud** and **Sounds** for that child, send **True or false** from the phone and play the round. Note whether the TV speaks and plays sounds; this depends on the TV's browser.
+1. On a computer, unzip and open FamilyTV. Setup opens in the browser. Choose **At home**, then **Next**, then create the parent account.
+2. **Choose what FamilyTV does:** leave the suggestions, or untick something and check it disappears from the dashboard afterwards.
+3. **Find your videos:** pick a real video folder. If asked, read the FFmpeg notice and choose **Download FFmpeg**. Run the scan; new videos stay unapproved (#2).
+4. Add a child, approve a few videos, set a PIN, then on **Link a TV or tablet** get a code.
+5. TV: install the APK, choose **A child's screen**, pick the computer from the list and type the code. Play an approved video; check the remote, captions, Back, and a timed stop (#1).
+6. Phone: open the address the dashboard shows under **Use FamilyTV on your phone**, sign in, open the child's **Session** and send a game. Play it on the TV with the remote only.
+7. Restart the computer. FamilyTV should start by itself, and the TV should reconnect without a new code. Find FamilyTV in the Start menu, Launchpad or app menu.
+8. Under **Setup choices**, switch to **In a classroom**. Add a class and a two-step lesson, then present it on the TV.
+9. Optional, Docker on LukerPlus: `git pull`, `docker compose up -d --build` (or with `compose.snap.yaml` on a Snap host, #3).
 
 ### Open issues
 
 - [#1](https://github.com/JPLuker/FamilyTV/issues/1) physical phone, tablet and TV acceptance.
-- [#2](https://github.com/JPLuker/FamilyTV/issues/2) scanning the real LukerPlus library. Automated scans pass; needs the household check.
-- [#3](https://github.com/JPLuker/FamilyTV/issues/3) Snap Docker. `compose.snap.yaml` and `docs/SNAP_DOCKER.md` (0.37.1) are untested on a Snap host.
-- [#9](https://github.com/JPLuker/FamilyTV/issues/9) everything except updated GitHub Pages screenshots, which Joseph asked to do later.
+- [#2](https://github.com/JPLuker/FamilyTV/issues/2) scanning the real family library. Automated scans pass; needs the household check.
+- [#3](https://github.com/JPLuker/FamilyTV/issues/3) Snap Docker. `compose.snap.yaml` and `docs/SNAP_DOCKER.md` are untested on a Snap host.
+- [#9](https://github.com/JPLuker/FamilyTV/issues/9) usage notes from testing.
 
-### Decisions to confirm with Joseph
+### Decisions only Joseph can make
 
+- Code signing for Windows and Mac costs money; he chose not to pay for it. The guide explains the unsigned-app warnings.
+- YouTube on the computer app needs yt-dlp, which isn't bundled. Bundling it means picking a version that will go stale as YouTube changes. Until he decides, YouTube starts off in setup and says plainly when yt-dlp is missing.
+- Art: every picture slot is a labeled **Art needed** placeholder (`docs/ART-NEEDED.md`). No AI art.
+- The working name FamilyTV is temporary.
 - A watch-together group shows only videos approved for every child unless a parent switches it to "any child".
-- Computer app (0.45.0): `backend/cmd/desktop` is a double-click FamilyTV for Windows, Mac and Linux with the web app built in. Open choices for Joseph: bundle FFmpeg in the zips (licensing), pay for Windows and Mac code signing, add a QR code package for the phone address, and how the TV app should connect to it without HTTPS set up by hand (release TV builds accept HTTPS only).
-- Fact library (0.44.0): 1,477 checked facts from the fun-fact library ship next to the 40 starter facts. To update, run `python3 scripts/import-fact-library.py path/to/fun-facts.json` with a newer library export; only facts marked checked (PENDING_IMAGE or APPROVED) go in. See `docs/FACT_SOURCES.md`.
-- Fact pictures (0.43.0): a parent adds a JPEG or PNG to a fact with what it shows, a credit and a license. FamilyTV ships none; choosing licensed pictures is Joseph's.
-- Games (M7B): Quiz, True or false, Picture Detective and Memory Match are built and off by default. A parent sends each one from the session controls. The picture games appear once facts the profile can see have pictures of three different things.
+- Fact pictures: FamilyTV ships none; choosing licensed pictures is his.
 
 ## Parent dashboard, web 0.34.0
 

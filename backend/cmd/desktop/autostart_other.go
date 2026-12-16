@@ -19,10 +19,14 @@ func autostartPath() string {
 	return filepath.Join(base, "autostart", "familytv.desktop")
 }
 
+// quoteExec quotes a path for a desktop entry's Exec line.
+func quoteExec(program string) string {
+	return `"` + strings.NewReplacer(`\`, `\\\\`, `"`, `\"`, "`", "\\`", "$", `\$`).Replace(program) + `"`
+}
+
 func desktopEntry(program string) string {
-	quoted := `"` + strings.NewReplacer(`\`, `\\\\`, `"`, `\"`, "`", "\\`", "$", `\$`).Replace(program) + `"`
 	return "[Desktop Entry]\nType=Application\nName=FamilyTV\nComment=Runs FamilyTV for your TVs and phones\nExec=" +
-		quoted + " --background\nTerminal=false\nNoDisplay=false\nX-GNOME-Autostart-enabled=true\n"
+		quoteExec(program) + " --background\nTerminal=false\nNoDisplay=false\nX-GNOME-Autostart-enabled=true\n"
 }
 
 func setAutostart(program string, on bool) error {

@@ -166,7 +166,7 @@ function ScreenStep({pin,screens,classroom,onError}:{pin:boolean;screens:number;
   }
   if(code)return <div className="setup-form">
     <p className="pair-code" aria-label={'Pairing code '+code.split('').join(' ')}>{code}</p>
-    <ol className="setup-steps"><li>Open FamilyTV on {classroom?'the classroom screen':'the TV or tablet'}.</li><li>Choose <strong>A child’s screen</strong>.</li><li>Enter this code. It works for 10 minutes.</li></ol>
+    <ol className="setup-steps"><li>Open FamilyTV on {classroom?'the classroom screen':'the TV or tablet'}.</li><li>Choose <strong>A child’s screen</strong>{classroom?'. That’s the choice for a screen students watch':''}.</li><li>Enter this code. It works for 10 minutes.</li></ol>
     <p role="status">{screens>0?`${screens} ${screens===1?'screen':'screens'} linked`:'Waiting for the screen…'}</p>
     <button type="button" className="quiet" disabled={busy} onClick={()=>setCode('')}>Link a different screen</button>
   </div>

@@ -221,6 +221,9 @@ func remove(p places, deleteData bool) error {
 	if err := setAutostart(p.program, false); err != nil {
 		return err
 	}
+	if err := setShortcut(p.program, false); err != nil {
+		return err
+	}
 	folders := []string{p.app}
 	if deleteData {
 		folders = append(folders, p.data)

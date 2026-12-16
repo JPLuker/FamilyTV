@@ -319,6 +319,11 @@ public final class ViewerActivity extends Activity {
                 if (pinnedCertificate(server, pin(), error)) handler.proceed();
                 else handler.cancel();
             }
+            // The computer may have a new address after a restart or a new router.
+            // FamilyTV looks for the same computer, by the certificate it trusts, before asking for a new code.
+            @Override public void onReceivedError(WebView view, WebResourceRequest req, android.webkit.WebResourceError error) {
+                if (req.isForMainFrame()) findMovedComputer();
+            }
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
                 if (allowed(req.getUrl(), req.isForMainFrame())) return null;
                 return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));
@@ -327,6 +332,62 @@ public final class ViewerActivity extends Activity {
         setContentView(viewer);
         viewer.requestFocus();
         viewer.loadUrl(server + "/watch" + (key.isEmpty() ? "" : "#" + key));
+    }
+    private boolean searching;
+    private void findMovedComputer() {
+        if (searching || pin().isEmpty()) return;
+        searching = true;
+        destroyViewer();
+        int generation = ++pairingGeneration;
+        LinearLayout screen = new LinearLayout(this);
+        screen.setOrientation(LinearLayout.VERTICAL);
+        int margin = (int)(32 * getResources().getDisplayMetrics().density);
+        screen.setPadding(margin, margin, margin, margin);
+        TextView status = new TextView(this);
+        status.setTextSize(24);
+        status.setText("Looking for your FamilyTV computer…");
+        screen.addView(status);
+        Button retry = new Button(this);
+        retry.setText("Try again");
+        retry.setVisibility(View.GONE);
+        retry.setOnClickListener(v -> {searching = false; openViewer("");});
+        screen.addView(retry);
+        Button pair = new Button(this);
+        pair.setText("Pair again");
+        pair.setOnClickListener(v -> {searching = false; showPairing();});
+        screen.addView(pair);
+        setContentView(screen);
+        stopDiscovery();
+        String trusted = pin();
+        discovery = new ServerDiscovery(this, candidate -> {
+            if (generation != pairingGeneration || isDestroyed() || discovery == null) return;
+            if (!trusted.equals(discovery.fingerprint(candidate))) return;
+            // Back at the same address, or found at a new one.
+            if (candidate.equals(server)) {searching = false; openViewer("");}
+            else moveTo(candidate);
+        });
+        discovery.start(getString(R.string.local_test_origin));
+        status.postDelayed(() -> {
+            if (generation != pairingGeneration || !searching) return;
+            status.setText("FamilyTV couldn't reach your computer. Check that it's on and on the same Wi-Fi as this TV.");
+            retry.setVisibility(View.VISIBLE);
+            retry.requestFocus();
+        }, 15000);
+    }
+    /** The same computer at a new address: keep this screen's place with it, and carry on. */
+    private void moveTo(String candidate) {
+        android.webkit.CookieManager cookies = android.webkit.CookieManager.getInstance();
+        String saved = cookies.getCookie(server + "/api/watch");
+        if (saved != null) for (String part : saved.split(";")) {
+            String cookie = part.trim();
+            if (cookie.startsWith("familytv_viewer="))
+                cookies.setCookie(candidate + "/api/watch", cookie + "; Path=/api/watch; Max-Age=31536000; Secure; HttpOnly; SameSite=Strict");
+        }
+        cookies.flush();
+        server = candidate;
+        getPreferences(MODE_PRIVATE).edit().putString("server", server).apply();
+        searching = false;
+        openViewer("");
     }
     private void destroyViewer() {
         if (viewer == null) return;

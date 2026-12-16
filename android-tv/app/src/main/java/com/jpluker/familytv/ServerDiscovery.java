@@ -27,6 +27,8 @@ final class ServerDiscovery implements NsdManager.DiscoveryListener {
     private final Set<String> candidates = new HashSet<>();
     /** For a FamilyTV computer: the plain address a phone opens on the same Wi-Fi. */
     private final Map<String,String> phoneAddresses = new HashMap<>();
+    /** For a FamilyTV computer: the certificate fingerprint it advertised, checked when its health answered. */
+    private final Map<String,String> fingerprints = new HashMap<>();
     private final ArrayDeque<NsdServiceInfo> pending = new ArrayDeque<>();
     private final Consumer<String> found;
     private String local;
@@ -70,6 +72,8 @@ final class ServerDiscovery implements NsdManager.DiscoveryListener {
     }
     /** The address to put in a QR code for a phone, if this is a FamilyTV computer. */
     String phoneAddress(String origin){return phoneAddresses.get(origin);}
+    /** The certificate fingerprint a FamilyTV computer proved it has, or null. */
+    String fingerprint(String origin){return fingerprints.get(origin);}
     private void verify(String value) {verify(value,null,null);}
     // A computer's certificate isn't one the TV trusts, so the advertised
     // fingerprint is used to list it. Trust comes later, from the pairing code.
@@ -94,8 +98,9 @@ final class ServerDiscovery implements NsdManager.DiscoveryListener {
                     java.io.ByteArrayOutputStream body=new java.io.ByteArrayOutputStream();
                     byte[] buffer=new byte[256];int count;
                     while((count=in.read(buffer))!=-1){if(body.size()+count>1024)return;body.write(buffer,0,count);}
+                    // The health check above only answers through the pinned certificate, so the fingerprint is proven.
                     if("FamilyTV".equals(new JSONObject(body.toString("UTF-8")).optString("service")))
-                        main.post(()->{if(!closed)found.accept(origin);});
+                        main.post(()->{if(closed)return;if(computer)fingerprints.put(origin,fingerprint);found.accept(origin);});
                 }
             }catch(Exception ignored){ /* Stale advertisements and offline hosts are omitted. */ }
             finally{if(conn!=null)conn.disconnect();}
