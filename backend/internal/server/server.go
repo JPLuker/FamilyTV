@@ -60,6 +60,7 @@ type Server struct {
 	secureCookies bool
 	save          func(state) error
 	desktop       *DesktopOptions
+	pairingTries  pairingLimiter
 	webFiles      fs.FS
 }
 
@@ -360,6 +361,8 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("POST /api/media/youtube", s.youtubeDownloads)
 	mux.HandleFunc("GET /api/media/library-folder", s.libraryFolder)
 	mux.HandleFunc("PUT /api/media/library-folder", s.libraryFolder)
+	mux.HandleFunc("POST /api/pairing/check", s.pairingCheck)
+	mux.HandleFunc("POST /api/computer/", s.computerControl)
 	mux.HandleFunc("GET /api/media/places", s.mediaPlaces)
 	mux.HandleFunc("PUT /api/media/places", s.mediaPlaces)
 	mux.HandleFunc("GET /api/media/scan", s.scanMedia)
@@ -409,7 +412,7 @@ func (s *Server) Routes() http.Handler {
 			"approved": approved,
 			"pin":      s.data.Account != nil && s.data.Account.PINHash != "",
 			"screens":  len(s.data.Devices[householdDevices].Screens),
-		}, "computer": s.desktopInfo()})
+		}, "computer": s.desktopInfo(r)})
 	})
 	if s.webFiles != nil && os.Getenv("FAMILYTV_WEB_DIR") == "" {
 		files := http.FileServerFS(s.webFiles)

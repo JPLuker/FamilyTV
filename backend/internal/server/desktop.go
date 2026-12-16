@@ -1,6 +1,8 @@
 package server
 
 import (
+	"context"
+	"crypto/subtle"
 	"io/fs"
 	"net"
 	"net/http"
@@ -9,6 +11,7 @@ import (
 	"runtime"
 	"slices"
 	"strings"
+	"time"
 )
 
 // DesktopOptions turn on what the computer app needs: picking the videos
@@ -18,6 +21,21 @@ type DesktopOptions struct {
 	SaveMediaDir func(string) error
 	// PhoneAddress is the address a phone on the same Wi-Fi can open, or "".
 	PhoneAddress func() string
+	// CertFingerprint is the SHA-256 of the certificate TVs connect with.
+	CertFingerprint string
+	// VideoTools downloads FFmpeg when it's missing.
+	VideoTools *VideoTools
+	// Autostart reports and changes whether FamilyTV starts with the computer.
+	Autostart    func() bool
+	SetAutostart func(bool) error
+	// Stop ends FamilyTV until it's opened again or the computer restarts.
+	// Remove also takes the program off this computer; the family's data
+	// goes too only when deleteData is true.
+	Stop   func()
+	Remove func(deleteData bool) error
+	// ControlToken lets a newer copy of FamilyTV on this computer stop this
+	// one before replacing it. It's kept in a file only this user can read.
+	ControlToken string
 }
 
 // EnableDesktop turns on the computer app's setup endpoints.
@@ -86,7 +104,8 @@ func (s *Server) mediaPlaces(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if r.Method == "GET" {
-		write(w, 200, map[string]any{"places": computerPlaces(), "current": os.Getenv("FAMILYTV_MEDIA_DIR"), "video_tools": !videoToolsMissing(), "system": runtime.GOOS})
+		status, problem := s.videoToolsStatus()
+		write(w, 200, map[string]any{"places": computerPlaces(), "current": os.Getenv("FAMILYTV_MEDIA_DIR"), "video_tools": status == "ready", "video_tools_status": status, "video_tools_error": problem, "video_tools_dir": os.Getenv("FAMILYTV_FFMPEG_DIR"), "system": runtime.GOOS})
 		return
 	}
 	var input struct {
@@ -130,7 +149,7 @@ func (s *Server) mediaPlaces(w http.ResponseWriter, r *http.Request) {
 }
 
 // desktopInfo tells the dashboard what the computer app can do.
-func (s *Server) desktopInfo() map[string]any {
+func (s *Server) desktopInfo(r *http.Request) map[string]any {
 	if s.desktop == nil {
 		return nil
 	}
@@ -138,11 +157,106 @@ func (s *Server) desktopInfo() map[string]any {
 	if s.desktop.PhoneAddress != nil {
 		phone = s.desktop.PhoneAddress()
 	}
+	autostart := false
+	if s.desktop.Autostart != nil {
+		autostart = s.desktop.Autostart()
+	}
 	return map[string]any{
 		"media_dir":     os.Getenv("FAMILYTV_MEDIA_DIR"),
 		"phone_address": phone,
 		"video_tools":   !videoToolsMissing(),
 		"system":        runtime.GOOS,
+		"autostart":     autostart,
+		"can_manage":    s.desktop.Stop != nil,
+		// Starting, stopping and removing work only on the computer itself.
+		"on_this_computer": fromThisComputer(r),
+	}
+}
+
+func (s *Server) videoToolsStatus() (string, string) {
+	if s.desktop == nil || s.desktop.VideoTools == nil {
+		if videoToolsMissing() {
+			return "missing", ""
+		}
+		return "ready", ""
+	}
+	return s.desktop.VideoTools.Status()
+}
+
+// computerControl handles the computer app's own buttons: fetching FFmpeg
+// again, starting with the computer, stopping and removing FamilyTV. All but
+// the FFmpeg retry work only from the computer itself.
+func (s *Server) computerControl(w http.ResponseWriter, r *http.Request) {
+	if s.desktop == nil {
+		http.NotFound(w, r)
+		return
+	}
+	action := strings.TrimPrefix(r.URL.Path, "/api/computer/")
+	if action == "quit" {
+		token := r.Header.Get("X-FamilyTV-Control")
+		if !fromThisComputer(r) || s.desktop.ControlToken == "" || subtle.ConstantTimeCompare([]byte(token), []byte(s.desktop.ControlToken)) != 1 || s.desktop.Stop == nil {
+			write(w, 403, map[string]string{"error": "Not allowed."})
+			return
+		}
+		write(w, 200, map[string]bool{"stopping": true})
+		go func() { time.Sleep(200 * time.Millisecond); s.desktop.Stop() }()
+		return
+	}
+	s.mu.Lock()
+	signedIn := s.authorized(r)
+	s.mu.Unlock()
+	if !signedIn {
+		write(w, 401, map[string]string{"error": "Sign in as a parent."})
+		return
+	}
+	if action == "video-tools" {
+		if s.desktop.VideoTools == nil {
+			http.NotFound(w, r)
+			return
+		}
+		s.desktop.VideoTools.Start(context.Background())
+		status, problem := s.desktop.VideoTools.Status()
+		write(w, 202, map[string]string{"status": status, "error": problem})
+		return
+	}
+	if !fromThisComputer(r) {
+		write(w, 403, map[string]string{"error": "Do this on the computer running FamilyTV."})
+		return
+	}
+	switch action {
+	case "autostart":
+		var input struct {
+			On bool `json:"on"`
+		}
+		if !readInput(w, r, &input) {
+			return
+		}
+		if s.desktop.SetAutostart == nil || s.desktop.SetAutostart(input.On) != nil {
+			write(w, 500, map[string]string{"error": "FamilyTV couldn't change that setting."})
+			return
+		}
+		write(w, 200, map[string]bool{"autostart": input.On})
+	case "stop", "remove":
+		if s.desktop.Stop == nil {
+			http.NotFound(w, r)
+			return
+		}
+		if action == "remove" {
+			var input struct {
+				DeleteData bool `json:"delete_data"`
+			}
+			if r.ContentLength > 0 && !readInput(w, r, &input) {
+				return
+			}
+			if s.desktop.Remove == nil || s.desktop.Remove(input.DeleteData) != nil {
+				write(w, 500, map[string]string{"error": "FamilyTV couldn't remove itself. Try again, or delete it by hand."})
+				return
+			}
+		}
+		write(w, 200, map[string]bool{"stopping": true})
+		go func() { time.Sleep(300 * time.Millisecond); s.desktop.Stop() }()
+	default:
+		http.NotFound(w, r)
 	}
 }
 
@@ -164,4 +278,12 @@ func fromThisComputer(r *http.Request) bool {
 	}
 	ip := net.ParseIP(host)
 	return ip != nil && ip.IsLoopback()
+}
+
+// ScanSoon starts a library scan if a videos folder is chosen, for example
+// right after FFmpeg finishes downloading.
+func (s *Server) ScanSoon() {
+	if s.scanner != nil {
+		s.scanner.automatic()
+	}
 }

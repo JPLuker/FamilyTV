@@ -107,13 +107,7 @@ jobs:
         with:
           name: FamilyTV-computer-app
           path: zips
-      - name: Install FFmpeg
-        run: |
-          case "$RUNNER_OS" in
-            Linux) sudo apt-get update -q && sudo apt-get install -yq ffmpeg ;;
-            macOS) brew install ffmpeg ;;
-            Windows) choco install ffmpeg -y --no-progress ;;
-          esac
+      # No FFmpeg is installed here: the app downloads its own, and the smoke test checks that.
       - name: Unzip
         run: |
           cd zips

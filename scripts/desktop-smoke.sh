@@ -1,30 +1,66 @@
 #!/usr/bin/env bash
-# Starts a built FamilyTV computer app with a fresh settings folder, makes the
-# parent account, points it at a folder with one test video and checks the
-# scan imports it. Runs on Linux, macOS and Windows (Git Bash).
+# Checks a built FamilyTV computer app the way a family uses it, with a fresh
+# home folder: double-click (install, start with the computer, run in the
+# background), download FFmpeg, make the parent account, scan a test video,
+# answer over HTTPS for TVs, stop, open again, and remove.
+# Runs on Linux, macOS and Windows (Git Bash).
 #   scripts/desktop-smoke.sh path/to/FamilyTV[.exe]
 set -euo pipefail
 app=$1
 work=$(mktemp -d)
-export HOME="$work/home" XDG_CONFIG_HOME="$work/config" APPDATA="$work/appdata" FAMILYTV_NO_BROWSER=1
-mkdir -p "$HOME" "$XDG_CONFIG_HOME" "$APPDATA" "$work/videos/Cartoons"
-ffmpeg -loglevel error -f lavfi -i color=c=blue:s=64x64:d=2 -c:v mpeg4 "$work/videos/Cartoons/Blue.mp4"
 native() { if command -v cygpath >/dev/null; then cygpath -w "$1"; else printf '%s' "$1"; fi; }
-
-"$app" > "$work/app.log" 2>&1 &
-pid=$!
-trap 'kill $pid 2>/dev/null || true; cat "$work/app.log"' EXIT
+export HOME="$work/home" XDG_CONFIG_HOME="$work/config" APPDATA="$work/appdata" LOCALAPPDATA="$work/localappdata"
+export FAMILYTV_NO_BROWSER=1 FAMILYTV_NO_DIALOG=1
+mkdir -p "$HOME" "$XDG_CONFIG_HOME" "$APPDATA" "$LOCALAPPDATA" "$work/videos/Cartoons"
+case "$(uname -s)" in
+  Linux) data="$XDG_CONFIG_HOME/FamilyTV" program="$data/app/FamilyTV" entry="$XDG_CONFIG_HOME/autostart/familytv.desktop" ext="" ;;
+  Darwin) data="$HOME/Library/Application Support/FamilyTV" program="$data/app/FamilyTV" entry="$HOME/Library/LaunchAgents/com.familytv.computer.plist" ext="" ;;
+  *) data="$APPDATA/FamilyTV" program="$LOCALAPPDATA/Programs/FamilyTV/FamilyTV.exe" entry="" ext=".exe" ;;
+esac
+autostart_on() {
+  if [[ -n $entry ]]; then [[ -f $entry ]] && grep -q -- --background "$entry"
+  else reg query 'HKCU\Software\Microsoft\Windows\CurrentVersion\Run' //v FamilyTV 2>/dev/null | grep -q -- --background; fi
+}
 base=http://127.0.0.1:8080
-for _ in $(seq 1 60); do curl -fsS "$base/api/health" >/dev/null 2>&1 && break; sleep 1; done
-curl -fsS "$base/api/health" | grep -q FamilyTV
-curl -fsS "$base/" | grep -q 'id="root"'
-grep -q "FamilyTV is running" "$work/app.log"
+up() { curl -fsS --max-time 2 "$base/api/health" 2>/dev/null | grep -q FamilyTV; }
+wait_down() { for _ in $(seq 1 40); do up || return 0; sleep 0.5; done; echo "FamilyTV didn't stop"; return 1; }
+finish() {
+  status=$?
+  if [[ -f "$data/control-token" ]]; then curl -fsS -X POST -H "X-FamilyTV-Control: $(cat "$data/control-token")" "$base/api/computer/quit" >/dev/null 2>&1 || true; fi
+  [[ -z $entry ]] && reg delete 'HKCU\Software\Microsoft\Windows\CurrentVersion\Run' //v FamilyTV //f >/dev/null 2>&1 || true
+  if [[ $status != 0 ]]; then cat "$work/launch.log" "$data/familytv.log" 2>/dev/null || true; fi
+}
+trap finish EXIT
 
+# 1. Double-click: it installs itself, starts in the background and returns.
+"$app" > "$work/launch.log" 2>&1
+cat "$work/launch.log"
+grep -q "running in the background" "$work/launch.log"
+[[ -x $program ]] || { echo "FamilyTV wasn't installed at $program"; exit 1; }
+autostart_on || { echo "FamilyTV won't start with the computer"; exit 1; }
+up
+curl -fsS "$base/" | grep -q 'id="root"'
+# TVs use HTTPS with FamilyTV's own certificate.
+curl -fsSk https://127.0.0.1:8443/api/health | grep -q FamilyTV
+grep -q '"tls_port": 8443' "$data/settings.json"
+grep -q "is running at" "$data/familytv.log"
+
+# 2. Parent account, then FFmpeg arrives by itself.
 jar="$work/cookies"
 curl -fsS -X POST "$base/api/setup" -H 'Content-Type: application/json' -d '{"password":"correct horse battery staple"}' >/dev/null
 curl -fsS -c "$jar" -X POST "$base/api/login" -H 'Content-Type: application/json' -d '{"password":"correct horse battery staple","pin":""}' >/dev/null
-curl -fsS -b "$jar" "$base/api/media/places" | tee "$work/places.json"
-grep -q '"video_tools":true' "$work/places.json"
+for _ in $(seq 1 180); do
+  curl -fsS -b "$jar" "$base/api/media/places" > "$work/places.json"
+  grep -q '"video_tools_status":"downloading"' "$work/places.json" || break
+  sleep 1
+done
+cat "$work/places.json"; echo
+grep -q '"video_tools_status":"ready"' "$work/places.json"
+ffmpeg="$(dirname "$program")/ffmpeg/ffmpeg$ext"
+[[ -x $ffmpeg ]] || ffmpeg=$(command -v ffmpeg)  # already on this computer, so nothing was downloaded
+"$ffmpeg" -loglevel error -f lavfi -i color=c=blue:s=64x64:d=2 -c:v mpeg4 "$work/videos/Cartoons/Blue.mp4"
+
+# 3. Choose the videos folder and scan.
 videos=$(native "$work/videos")
 body=$(python3 -c 'import json,sys;print(json.dumps({"path":sys.argv[1]}))' "$videos" 2>/dev/null || python -c 'import json,sys;print(json.dumps({"path":sys.argv[1]}))' "$videos")
 curl -fsS -b "$jar" -X PUT "$base/api/media/places" -H 'Content-Type: application/json' -d "$body"
@@ -38,7 +74,22 @@ for _ in $(seq 1 60); do
 done
 echo "$status"
 grep -q '"imported":1' <<<"$status"
-curl -fsS -b "$jar" "$base/api/media" | grep -q '"Blue"' || curl -fsS -b "$jar" "$base/api/media" | grep -qi 'blue'
-# The settings folder keeps the choice for the next start.
-find "$work" -name settings.json -exec cat {} \; | grep -q media_dir
+curl -fsS -b "$jar" "$base/api/media" | grep -qi 'blue'
+grep -q media_dir "$data/settings.json"
+
+# 4. Stop from the dashboard, then open it again.
+curl -fsS -b "$jar" "$base/api/admin" | grep -q '"autostart":true'
+curl -fsS -b "$jar" -X POST "$base/api/computer/stop" >/dev/null
+wait_down
+"$app" > "$work/launch.log" 2>&1
+up
+
+# 5. Remove: it stops, won't start with the computer, and the program goes.
+#    The family's data stays unless they ask for it to go too.
+curl -fsS -b "$jar" -X POST "$base/api/computer/remove" -H 'Content-Type: application/json' -d '{"delete_data":false}' >/dev/null
+wait_down
+if autostart_on; then echo "FamilyTV still starts with the computer"; exit 1; fi
+for _ in $(seq 1 20); do [[ -e $program ]] || break; sleep 1; done
+[[ ! -e $program ]] || { echo "the program wasn't removed"; exit 1; }
+[[ -f "$data/familytv.json" ]] || { echo "the family's data was deleted"; exit 1; }
 echo "Desktop smoke test passed."

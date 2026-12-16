@@ -24,7 +24,10 @@ for target in "${targets[@]}"; do
   label=$os; [[ $os = darwin ]] && label=mac
   dir="$out/FamilyTV-$version-$label-$arch"
   mkdir -p "$dir"
-  (cd backend && CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -trimpath -ldflags "-s -w" -o "../$dir/$name" ./cmd/desktop)
+  flags="-s -w -X main.version=$version"
+  # No console window on Windows: FamilyTV runs in the background there.
+  [[ $os = windows ]] && flags="$flags -H=windowsgui"
+  (cd backend && CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -trimpath -ldflags "$flags" -o "../$dir/$name" ./cmd/desktop)
   cp docs/desktop/READ-ME-FIRST.txt "$dir/"
   (cd "$out" && rm -f "${dir##*/}.zip" && zip -qr "${dir##*/}.zip" "${dir##*/}")
   echo "Built $dir"

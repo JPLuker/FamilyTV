@@ -22,6 +22,6 @@ export default function PhoneLink(){
         <p className="phone-address"><a href={address}>{address.replace(/^http:\/\//,'')}</a></p>
       </div>
     </div>
-    <p className="hint">Add it to your home screen or bookmarks so you can find it again. This computer needs to stay on, with FamilyTV open, while your family watches.</p>
+    <p className="hint">Add it to your home screen or bookmarks so you can find it again. FamilyTV keeps running in the background, so this computer just needs to be on while your family watches.</p>
   </aside>
 }

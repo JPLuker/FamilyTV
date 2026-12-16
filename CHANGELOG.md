@@ -2,6 +2,20 @@
 
 Versions follow `web/package.json`. History before 0.35.0 is in HANDOFF.md.
 
+## [0.46.0] — 2026-12-16
+### Added
+- The computer app now runs in the background. Double-clicking it copies FamilyTV to the user's own programs folder, sets it to start when the computer does (the Run list on Windows, a launch agent on a Mac, the autostart folder on Linux), starts it with no window and opens the dashboard. Double-clicking a newer download stops the running copy and replaces it. No Docker, database, terminal or administrator permission is needed.
+- The dashboard has **FamilyTV on this computer**: turn starting with the computer on or off, stop FamilyTV, or remove it. Removing it deletes the program and FFmpeg and, only if the parent ticks the box, the family's data. These buttons work only on the computer itself; a phone sees a note instead.
+- If FFmpeg is missing, the computer app downloads FFmpeg 6.1.1 from the ffmpeg-static project's GitHub release and checks each file against a SHA-256 built into FamilyTV before using it. Setup shows that it's downloading, and a failed download shows **Try again** and the manual steps. A scan starts by itself once FFmpeg arrives.
+- The computer app also serves HTTPS on a second port (8443 by default) with its own certificate, and announces itself on the Wi-Fi (mDNS, `_familytv._tcp`) with the certificate's fingerprint, ready for the TV app. `POST /api/pairing/check` lets a TV prove it has a pairing code over that connection and get back the computer's proof, so the TV can trust the certificate. The TV app doesn't use this yet.
+- On Windows the app has no console window. Problems show in a message box, and the background app writes `familytv.log` in its settings folder.
+### Changed
+- The CI check of the computer app now covers the double-click install, the start-up entry, HTTPS, the FFmpeg download (no FFmpeg is preinstalled on the test machines), stopping, opening again and removing.
+### Known limits
+- Linux starts FamilyTV with the desktop login only; a server with nobody logged in should use the Docker install.
+- There's no Start menu or Applications entry. To open FamilyTV after stopping it, double-click the downloaded file again.
+- Not tried on a real Windows PC or Mac: the firewall and local-network prompts, the Mac background-item note, and restart behaviour.
+
 ## [0.45.1] — 2026-12-16
 ### Added
 - In the computer app, the phone card shows a QR code. Parents point the phone's camera at it to open FamilyTV, with no address to type. It uses the small MIT-licensed `qrcode-generator` package and draws dark on white in every theme.

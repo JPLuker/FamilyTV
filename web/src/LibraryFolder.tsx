@@ -3,7 +3,7 @@ import {ApiError,errorMessage,request} from './api'
 
 type Folder={selected:string;path:string;folders:string[]}
 type Place={name:string;path:string}
-type Places={places:Place[];current:string;video_tools:boolean;system:string}
+type Places={places:Place[];current:string;video_tools:boolean;video_tools_status?:string;video_tools_error?:string;video_tools_dir?:string;system:string}
 
 // On the computer app, a parent first picks where the videos are (a folder or a drive),
 // then which folder inside it. On a server install the videos folder is set at install.
@@ -26,6 +26,19 @@ export default function LibraryFolder({scanning,onScan,onReady}:{scanning:boolea
     void loadFolder()
     return ()=>{active=false}
   },[loadFolder])
+  // While FFmpeg downloads, check back every few seconds.
+  useEffect(()=>{
+    if(places?.video_tools_status!=='downloading')return
+    const timer=window.setInterval(()=>{request<Places>('media/places').then(result=>setPlaces(p=>p&&{...p,...result,current:p.current})).catch(()=>{/* Try again next time. */})},3000)
+    return ()=>window.clearInterval(timer)
+  },[places?.video_tools_status])
+  async function retryVideoTools(){
+    setBusy(true);setError('')
+    try{
+      const result=await request<{status:string;error:string}>('computer/video-tools','POST')
+      setPlaces(p=>p&&{...p,video_tools:result.status==='ready',video_tools_status:result.status,video_tools_error:result.error})
+    }catch(e){setError(errorMessage(e))}finally{setBusy(false)}
+  }
   // On the computer app, scanning makes sense only once a videos folder is chosen.
   useEffect(()=>{if(places!==undefined)onReady?.(!open&&!choosingPlace&&(places===null||Boolean(places.current)))},[places,open,choosingPlace,onReady])
   async function browse(path:string,save=false){
@@ -48,12 +61,15 @@ export default function LibraryFolder({scanning,onScan,onReady}:{scanning:boolea
   }
   if(places===undefined)return <p role="status">Loading…</p>
   return <div className="library-folder">
-    {places&&!places.video_tools&&<div className="notice" role="alert">
+    {places&&!places.video_tools&&(places.video_tools_status==='downloading'?<div className="notice" role="status">
+      <p><strong>FamilyTV is getting FFmpeg.</strong> It's a free program FamilyTV uses to read your videos. This takes a minute or two, and you can choose your videos folder meanwhile.</p>
+    </div>:<div className="notice" role="alert">
       <p><strong>FamilyTV needs FFmpeg to read your videos.</strong> It's a free program that FamilyTV uses to check each video.</p>
-      {places.system==='windows'?<p>Open the Start menu, type <strong>cmd</strong>, open Command Prompt, then type <code>winget install Gyan.FFmpeg</code> and press Enter. Then close FamilyTV and open it again.</p>:
-       places.system==='darwin'?<p>Download FFmpeg and ffprobe for Mac from <a href="https://ffmpeg.org/download.html" target="_blank" rel="noreferrer">ffmpeg.org</a> and put both files in the same folder as FamilyTV. Then close FamilyTV and open it again.</p>:
-       <p>Install the <strong>ffmpeg</strong> package from your system's software center. Then close FamilyTV and open it again.</p>}
-    </div>}
+      {places.video_tools_status==='failed'&&<p>{places.video_tools_error||'The download didn\'t work.'} <button disabled={busy} onClick={retryVideoTools}>Try again</button></p>}
+      {places.system==='windows'?<p>You can also install it yourself: open the Start menu, type <strong>cmd</strong>, open Command Prompt, then type <code>winget install Gyan.FFmpeg</code> and press Enter. Then reload this page.</p>:
+       places.system==='darwin'?<p>You can also download FFmpeg and ffprobe for Mac from <a href="https://ffmpeg.org/download.html" target="_blank" rel="noreferrer">ffmpeg.org</a> and put both files in {places.video_tools_dir?<code>{places.video_tools_dir}</code>:'the same folder as FamilyTV'}. Then reload this page.</p>:
+       <p>You can also install the <strong>ffmpeg</strong> package from your system's software center. Then reload this page.</p>}
+    </div>)}
     {places&&choosingPlace&&<fieldset><legend>Where are your videos?</legend>
       <ul className="place-list">{places.places.map(p=><li key={p.path}><button disabled={busy} onClick={()=>choosePlace(p)}><strong>{p.name}</strong><span className="hint">{p.path}</span></button></li>)}</ul>
       {!places.places.length&&<p>FamilyTV couldn't find any folders. Plug in the drive with your videos, then reload this page.</p>}

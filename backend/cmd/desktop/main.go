@@ -1,14 +1,20 @@
-// The FamilyTV computer app: double-click it and FamilyTV runs on this
-// computer, opens in the browser, and shows the address for a phone. No
-// Docker, database or terminal needed. Everything is kept in the user's
-// own app-data folder.
+// The FamilyTV computer app. Double-click it once and it installs itself for
+// this user, starts in the background, starts again when the computer does,
+// and opens the dashboard in the browser. No Docker, database or terminal
+// needed. Settings and the family's data are kept in the user's own app-data
+// folder; the program and FFmpeg live beside it.
+//
+//	FamilyTV               install or update, start in the background, open the browser
+//	FamilyTV --background  run the server with no window (what start-up uses)
+//	FamilyTV --foreground  run the server in this terminal (for testing)
 package main
 
 import (
-	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"log"
 	"net"
 	"net/http"
@@ -19,127 +25,226 @@ import (
 	"strconv"
 	"strings"
 	"time"
-
-	"github.com/JPLuker/FamilyTV/backend/internal/server"
-	"github.com/JPLuker/FamilyTV/backend/internal/webui"
 )
 
+// version is set by scripts/build-desktop.sh.
+var version = "dev"
+
 type settings struct {
-	MediaDir string `json:"media_dir,omitempty"`
-	Port     int    `json:"port,omitempty"`
+	MediaDir    string `json:"media_dir,omitempty"`
+	Port        int    `json:"port,omitempty"`
+	TLSPort     int    `json:"tls_port,omitempty"`
+	NoAutostart bool   `json:"no_autostart,omitempty"`
+}
+
+// places are where FamilyTV keeps things on this computer.
+type places struct {
+	data     string // settings, the family's data, downloads, certificate, log
+	app      string // the installed program and FFmpeg
+	program  string // the installed program itself
+	settings string
+	token    string
+	log      string
 }
 
 func main() {
-	if err := run(); err != nil {
-		fmt.Println()
-		fmt.Println("FamilyTV couldn't start:", err)
-		pause()
+	mode := ""
+	if len(os.Args) > 1 {
+		mode = os.Args[1]
+	}
+	var err error
+	switch mode {
+	case "--background":
+		err = serve(false)
+	case "--foreground":
+		err = serve(true)
+	case "--version":
+		fmt.Println("FamilyTV", version)
+	default:
+		// No arguments, or something a file manager added.
+		err = launch()
+	}
+	if err != nil {
+		showError(err.Error())
 		os.Exit(1)
 	}
 }
 
-func run() error {
+func locate() (places, error) {
 	base, err := os.UserConfigDir()
 	if err != nil {
-		return errors.New("couldn't find a folder to keep FamilyTV's settings in")
+		return places{}, errors.New("FamilyTV couldn't find a folder to keep its settings in")
 	}
-	dir := filepath.Join(base, "FamilyTV")
-	if err := os.MkdirAll(dir, 0o700); err != nil {
-		return fmt.Errorf("couldn't make %s: %w", dir, err)
+	p := places{data: filepath.Join(base, "FamilyTV")}
+	p.app = filepath.Join(p.data, "app")
+	name := "FamilyTV"
+	if runtime.GOOS == "windows" {
+		name += ".exe"
+		// Programs belong in the local app-data folder on Windows, so they
+		// don't follow the user between computers.
+		if local := os.Getenv("LOCALAPPDATA"); local != "" {
+			p.app = filepath.Join(local, "Programs", "FamilyTV")
+		}
 	}
-	settingsPath := filepath.Join(dir, "settings.json")
+	p.program = filepath.Join(p.app, name)
+	p.settings = filepath.Join(p.data, "settings.json")
+	p.token = filepath.Join(p.data, "control-token")
+	p.log = filepath.Join(p.data, "familytv.log")
+	if err := os.MkdirAll(p.data, 0o700); err != nil {
+		return p, fmt.Errorf("FamilyTV couldn't make %s: %w", p.data, err)
+	}
+	return p, nil
+}
+
+func (p places) load() settings {
 	var saved settings
-	if b, err := os.ReadFile(settingsPath); err == nil {
+	if b, err := os.ReadFile(p.settings); err == nil {
 		_ = json.Unmarshal(b, &saved)
 	}
-	save := func() error {
-		b, _ := json.MarshalIndent(saved, "", "  ")
-		return os.WriteFile(settingsPath, b, 0o600)
-	}
+	return saved
+}
 
-	// FamilyTV already open? Show it instead of starting a second copy.
-	if saved.Port != 0 && isFamilyTV(saved.Port) {
-		url := "http://localhost:" + strconv.Itoa(saved.Port)
-		fmt.Println("FamilyTV is already running. Opening", url)
-		openBrowser(url)
-		return nil
+func (p places) save(saved settings) error {
+	b, _ := json.MarshalIndent(saved, "", "  ")
+	tmp := p.settings + ".tmp"
+	if err := os.WriteFile(tmp, b, 0o600); err != nil {
+		return err
 	}
+	return os.Rename(tmp, p.settings)
+}
 
-	listener, port, err := listen(saved.Port)
+// launch is what a double-click does.
+func launch() error {
+	p, err := locate()
 	if err != nil {
 		return err
 	}
-	if saved.Port != port {
-		saved.Port = port
-		_ = save()
-	}
+	saved := p.load()
+	running := saved.Port != 0 && isFamilyTV(saved.Port)
 
-	os.Setenv("FAMILYTV_STATE_PATH", filepath.Join(dir, "familytv.json"))
-	if os.Getenv("FAMILYTV_DOWNLOAD_DIR") == "" {
-		os.Setenv("FAMILYTV_DOWNLOAD_DIR", filepath.Join(dir, "downloads"))
+	self, err := os.Executable()
+	if err == nil {
+		self, _ = filepath.EvalSymlinks(self)
 	}
-	if saved.MediaDir != "" && os.Getenv("FAMILYTV_MEDIA_DIR") == "" {
-		os.Setenv("FAMILYTV_MEDIA_DIR", saved.MediaDir)
-	}
-	_ = os.MkdirAll(os.Getenv("FAMILYTV_DOWNLOAD_DIR"), 0o700)
-
-	s, err := server.New(os.Getenv("FAMILYTV_STATE_PATH"), false)
-	if err != nil {
-		return fmt.Errorf("couldn't read FamilyTV's saved data: %w", err)
-	}
-	if files := webui.Files(); files != nil {
-		s.SetWebFiles(files)
-	} else if os.Getenv("FAMILYTV_WEB_DIR") == "" {
-		return errors.New("this copy of FamilyTV is missing its pages; download it again")
-	}
-	phone := func() string {
-		if ip := lanAddress(); ip != "" {
-			return "http://" + ip + ":" + strconv.Itoa(port)
+	installed, _ := filepath.EvalSymlinks(p.program)
+	if self != "" && !strings.EqualFold(self, installed) && !sameContents(self, p.program) {
+		// A new or different copy: stop the running one and put this one in its place.
+		if running {
+			if !quit(p, saved.Port) {
+				return errors.New("an older FamilyTV is still open. Close its window, then open FamilyTV again.")
+			}
+			running = false
 		}
-		return ""
+		if err := install(self, p.program); err != nil {
+			return fmt.Errorf("FamilyTV couldn't copy itself to %s: %w", p.app, err)
+		}
 	}
-	s.EnableDesktop(server.DesktopOptions{
-		SaveMediaDir: func(path string) error { saved.MediaDir = path; return save() },
-		PhoneAddress: phone,
-	})
-	s.StartLibraryScanner(context.Background())
-
-	local := "http://localhost:" + strconv.Itoa(port)
-	fmt.Println("FamilyTV is running.")
-	fmt.Println()
-	fmt.Println("  On this computer:  ", local)
-	if p := phone(); p != "" {
-		fmt.Println("  On your phone:     ", p, "(same Wi-Fi)")
+	if !saved.NoAutostart {
+		if err := setAutostart(p.program, true); err != nil {
+			log.Println("Couldn't set FamilyTV to start with the computer:", err)
+		}
 	}
-	fmt.Println()
-	fmt.Println("Keep this window open while your family watches. Closing it stops FamilyTV.")
-	if runtime.GOOS == "windows" {
-		fmt.Println("If Windows asks whether FamilyTV may use the network, choose Allow so your phone and TV can reach it.")
+	if !running {
+		if err := startDetached(p.program, "--background"); err != nil {
+			return fmt.Errorf("FamilyTV couldn't start: %w", err)
+		}
+		deadline := time.Now().Add(30 * time.Second)
+		for !running && time.Now().Before(deadline) {
+			time.Sleep(300 * time.Millisecond)
+			saved = p.load()
+			running = saved.Port != 0 && isFamilyTV(saved.Port)
+		}
+		if !running {
+			return fmt.Errorf("FamilyTV didn't start. What went wrong is written in %s", p.log)
+		}
 	}
-	fmt.Println("Your settings and family's data are kept in", dir)
-	go func() {
-		time.Sleep(700 * time.Millisecond)
-		openBrowser(local)
-	}()
-
-	srv := http.Server{Handler: s.Routes(), ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 60 * time.Second, ReadTimeout: 30 * time.Second}
-	return srv.Serve(listener)
+	url := "http://localhost:" + strconv.Itoa(saved.Port)
+	fmt.Println("FamilyTV is running in the background, and starts again when this computer does.")
+	fmt.Println("Open", url, "to use it. The dashboard has buttons to stop or remove it.")
+	openBrowser(url)
+	return nil
 }
 
-// listen keeps the port FamilyTV used last time so phones' bookmarks keep
-// working, or takes the first free one from a short list.
-func listen(previous int) (net.Listener, int, error) {
-	candidates := []int{8080, 8095, 18080, 18081, 18082, 18083}
-	if previous != 0 {
-		candidates = append([]int{previous}, candidates...)
+func sameContents(a, b string) bool {
+	hash := func(path string) []byte {
+		f, err := os.Open(path)
+		if err != nil {
+			return nil
+		}
+		defer f.Close()
+		h := sha256.New()
+		if _, err := io.Copy(h, f); err != nil {
+			return nil
+		}
+		return h.Sum(nil)
 	}
-	for _, port := range candidates {
-		l, err := net.Listen("tcp", "0.0.0.0:"+strconv.Itoa(port))
-		if err == nil {
-			return l, port, nil
+	x, y := hash(a), hash(b)
+	return x != nil && string(x) == string(y)
+}
+
+// install copies this program into place. Windows keeps a stopped program's
+// file locked for a moment, so it tries for a few seconds.
+func install(from, to string) error {
+	if err := os.MkdirAll(filepath.Dir(to), 0o755); err != nil {
+		return err
+	}
+	src, err := os.Open(from)
+	if err != nil {
+		return err
+	}
+	defer src.Close()
+	tmp := to + ".new"
+	dst, err := os.OpenFile(tmp, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o755)
+	if err != nil {
+		return err
+	}
+	if _, err := io.Copy(dst, src); err != nil {
+		dst.Close()
+		os.Remove(tmp)
+		return err
+	}
+	if err := dst.Close(); err != nil {
+		return err
+	}
+	for i := 0; ; i++ {
+		err = os.Rename(tmp, to)
+		if err == nil || i == 40 {
+			break
+		}
+		time.Sleep(250 * time.Millisecond)
+	}
+	if err != nil {
+		os.Remove(tmp)
+	}
+	return err
+}
+
+// quit asks the FamilyTV running on this computer to stop, using the token
+// it left in a file only this user can read, and waits until it has.
+func quit(p places, port int) bool {
+	token, err := os.ReadFile(p.token)
+	if err != nil {
+		return false
+	}
+	req, _ := http.NewRequest("POST", "http://127.0.0.1:"+strconv.Itoa(port)+"/api/computer/quit", nil)
+	req.Header.Set("X-FamilyTV-Control", strings.TrimSpace(string(token)))
+	client := http.Client{Timeout: 3 * time.Second}
+	res, err := client.Do(req)
+	if err != nil {
+		return false
+	}
+	res.Body.Close()
+	if res.StatusCode != 200 {
+		return false
+	}
+	for i := 0; i < 50; i++ {
+		time.Sleep(200 * time.Millisecond)
+		if !isFamilyTV(port) {
+			time.Sleep(500 * time.Millisecond)
+			return true
 		}
 	}
-	return nil, 0, errors.New("every port FamilyTV tries is in use; close other server programs and try again")
+	return false
 }
 
 func isFamilyTV(port int) bool {
@@ -157,17 +262,17 @@ func isFamilyTV(port int) bool {
 
 // lanAddress is this computer's address on the home network, found by asking
 // the system which interface it would use for the internet. Nothing is sent.
-func lanAddress() string {
+func lanAddress() net.IP {
 	conn, err := net.Dial("udp", "192.0.2.1:9")
 	if err != nil {
-		return ""
+		return nil
 	}
 	defer conn.Close()
 	ip := conn.LocalAddr().(*net.UDPAddr).IP
-	if ip.IsLoopback() || !ip.IsPrivate() {
-		return ""
+	if ip.IsLoopback() || !ip.IsPrivate() || ip.To4() == nil {
+		return nil
 	}
-	return ip.String()
+	return ip.To4()
 }
 
 func openBrowser(url string) {
@@ -190,15 +295,4 @@ func openBrowser(url string) {
 	go cmd.Wait()
 }
 
-// pause keeps the window open after an error so the message can be read.
-func pause() {
-	if runtime.GOOS != "windows" && os.Getenv("TERM") != "" {
-		return
-	}
-	fmt.Println("Press Enter to close this window.")
-	var line string
-	_, _ = fmt.Scanln(&line)
-	_ = strings.TrimSpace(line)
-}
-
-func init() { log.SetFlags(0) }
+func init() { log.SetFlags(log.LstdFlags) }

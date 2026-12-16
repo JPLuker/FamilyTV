@@ -9,6 +9,7 @@ import FactLibrary from './FactLibrary'
 import Lessons from './Lessons'
 import GettingStarted from './GettingStarted'
 import PhoneLink from './PhoneLink'
+import ComputerApp from './ComputerApp'
 import SetupGuide from './SetupGuide'
 import {ApiError,errorMessage,request} from './api'
 import './style.css'
@@ -118,6 +119,7 @@ function App() {
       <FactLibrary onExpired={onExpired} onChanged={()=>setFactRevision(n=>n+1)}/>
       <Lessons onExpired={onExpired} revision={profileRevision+factRevision+mediaRevision}/>
       <ParentPin onExpired={onExpired} onSaved={()=>setSetupRevision(n=>n+1)}/>
+      <ComputerApp onExpired={onExpired}/>
       {error&&<p role="alert">{error}</p>}
     </section> : <section aria-labelledby="heading">
       <div className="welcome-card"><h1 id="heading">{phase==='setup'?'Create parent account':'Parent sign in'}</h1><ToyTV/></div>

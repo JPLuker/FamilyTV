@@ -19,4 +19,5 @@ const open=page.getByRole('button',{name:'Open dashboard'});if(await open.count(
 await page.waitForTimeout(800)
 await page.screenshot({path:`${out}/3-dashboard.png`,fullPage:true})
 const phone=page.locator('.phone-link');if(await phone.count())await phone.screenshot({path:`${out}/4-phone-card.png`})
+const card=page.locator('#computer-app');if(await card.count()){await card.locator('summary').click();await page.waitForTimeout(300);await card.screenshot({path:`${out}/5-computer-card.png`});const remove=card.getByRole('button',{name:'Remove FamilyTV from this computer'});if(await remove.count()){await remove.click();await page.waitForTimeout(300);await card.screenshot({path:`${out}/6-remove.png`})}}
 await browser.close()

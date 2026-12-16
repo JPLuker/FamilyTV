@@ -2,7 +2,8 @@ FamilyTV for your computer
 ==========================
 
 FamilyTV runs on a computer at home that has your family's videos. Your phone
-and your TV connect to it over your Wi-Fi. Nothing goes to the internet.
+and your TV connect to it over your Wi-Fi. Your videos and your family's
+information stay on this computer.
 
 Start FamilyTV
 --------------
@@ -31,8 +32,10 @@ Mac:
 Linux:
   Double-click FamilyTV, or run ./FamilyTV in a terminal.
 
-A small window opens and stays open while FamilyTV runs, and your browser
-opens FamilyTV's setup page. Closing that small window stops FamilyTV.
+FamilyTV copies itself to your computer, starts running in the background
+and opens its setup page in your browser. There's no window to keep open, and
+it starts again by itself when the computer restarts. (On a Mac, a Terminal
+window says FamilyTV is running; you can close it.)
 
 Set it up
 ---------
@@ -43,16 +46,26 @@ Your browser walks you through it:
   4. Tick the videos each child may watch.
   5. Link the TV.
 
-FamilyTV also needs a free program called FFmpeg to read videos. If it's
-missing, the setup page says how to add it.
+FamilyTV also needs a free program called FFmpeg to read videos. If your
+computer doesn't have it, FamilyTV downloads FFmpeg 6.1.1 from the
+ffmpeg-static project on GitHub and checks it against a fingerprint built into
+FamilyTV. That's the only time FamilyTV goes to the internet by itself. If the
+download doesn't work, the setup page says how to add FFmpeg yourself.
+
+Stop or remove it
+-----------------
+On this computer, open the dashboard and choose "FamilyTV on this computer"
+near the bottom. You can turn off starting with the computer, stop FamilyTV,
+or remove it. Removing it never touches your videos.
 
 Use it on your phone
 --------------------
-The setup page and the small window both show an address like
-http://192.168.1.20:8080. Type it into your phone's browser while the phone
-is on the same Wi-Fi, and bookmark it.
+The dashboard shows a QR code and an address like http://192.168.1.20:8080.
+Point your phone's camera at the code while the phone is on the same Wi-Fi,
+and bookmark the page.
 
 Your family's settings are kept on this computer only:
   Windows:  %AppData%\FamilyTV
   Mac:      ~/Library/Application Support/FamilyTV
   Linux:    ~/.config/FamilyTV
+If something goes wrong, familytv.log in that folder says what happened.
