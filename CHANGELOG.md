@@ -13,6 +13,7 @@ Versions follow `web/package.json`. History before 0.35.0 is in HANDOFF.md.
 - **Link a screen** says to type the code in the TV app, and on the computer app the one-time link uses the home Wi-Fi address instead of 127.0.0.1, so it works on another device.
 ### Fixed
 - The 0.46.0 notes said FamilyTV downloads FFmpeg 6.1.1 everywhere. The release tag is b6.1.1, but the Linux files are FFmpeg 7.0.2 (John Van Sickle), Windows is 6.1.1 (gyan.dev) and the Intel Mac build is 6.1.1 (evermeet.cx).
+- On Apple silicon, FamilyTV now runs both FFmpeg tools once right after the download, so Rosetta's first-run translation doesn't make the first scan fail. When FFprobe can't read a video, its own error goes in the log file.
 ### Known limits
 - The Rosetta check runs only on a real Apple silicon Mac, which hasn't been tried.
 - Home or classroom only changes what the dashboard shows. A Classroom profile made before switching to **At home** keeps working and keeps its type.

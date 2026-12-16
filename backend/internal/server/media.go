@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io"
 	"maps"
+	"log"
 	"math"
 	"net/http"
 	"os"
@@ -89,6 +90,12 @@ func probeMedia(ctx context.Context, file *os.File) (float64, []MediaStream, err
 	cmd.Args = append(cmd.Args, ffFiles(cmd, file)...)
 	output, err := cmd.Output()
 	if err != nil {
+		// The parent sees a plain message. The log keeps FFprobe's own words for troubleshooting.
+		detail := ""
+		if exit, ok := err.(*exec.ExitError); ok {
+			detail = strings.TrimSpace(string(exit.Stderr))
+		}
+		log.Printf("FFprobe couldn't read %s: %v %s", file.Name(), err, detail)
 		return 0, nil, err
 	}
 	var result struct {

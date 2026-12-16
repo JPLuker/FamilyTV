@@ -171,17 +171,26 @@ func (v *VideoTools) download(ctx context.Context) error {
 			return err
 		}
 	}
-	return checkRuns(filepath.Join(v.Dir, "ffmpeg"))
+	return checkRuns(ctx, v.Dir)
 }
 
 // checkRuns makes sure an Apple silicon Mac can run the Intel build. Without
-// Rosetta it can't, and the parent is told how to add it.
-func checkRuns(ffmpeg string) error {
+// Rosetta it can't, and the parent is told how to add it. Rosetta translates a
+// program the first time it runs, which can take longer than a scan allows for
+// one video, so both tools run once here, while the parent is already waiting.
+func checkRuns(ctx context.Context, dir string) error {
 	if runtime.GOOS != "darwin" || runtime.GOARCH != "arm64" {
 		return nil
 	}
-	if err := exec.Command(ffmpeg, "-version").Run(); err != nil {
-		return errors.New("FFmpeg downloaded, but this Mac needs Apple's Rosetta to run it. Open Terminal, type softwareupdate --install-rosetta and press Return, then choose Try again.")
+	ctx, cancel := context.WithTimeout(ctx, 3*time.Minute)
+	defer cancel()
+	for _, tool := range []string{"ffmpeg", "ffprobe"} {
+		if err := exec.CommandContext(ctx, filepath.Join(dir, tool), "-version").Run(); err != nil {
+			if ctx.Err() != nil {
+				return errors.New("FFmpeg downloaded, but this Mac took too long to start it. Choose Try again.")
+			}
+			return errors.New("FFmpeg downloaded, but this Mac needs Apple's Rosetta to run it. Open Terminal, type softwareupdate --install-rosetta and press Return, then choose Try again.")
+		}
 	}
 	return nil
 }
