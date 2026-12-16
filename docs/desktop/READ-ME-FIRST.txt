@@ -47,10 +47,12 @@ Your browser walks you through it:
   5. Link the TV.
 
 FamilyTV also needs a free program called FFmpeg to read videos. If your
-computer doesn't have it, FamilyTV downloads FFmpeg 6.1.1 from the
-ffmpeg-static project on GitHub and checks it against a fingerprint built into
-FamilyTV. That's the only time FamilyTV goes to the internet by itself. If the
-download doesn't work, the setup page says how to add FFmpeg yourself.
+computer doesn't have it, the setup page offers to download it. It says which
+copy it would download, who built it and its license (the GNU GPL version 3,
+which you don't need to agree to), and nothing downloads until you choose
+Download FFmpeg. FamilyTV checks the download against a fingerprint built into
+FamilyTV. That's the only time FamilyTV goes to the internet. The setup page
+also says how to add FFmpeg yourself instead.
 
 Stop or remove it
 -----------------

@@ -4,13 +4,14 @@ import {avatars} from './avatars'
 import {Scanner} from './CatalogTools'
 import type {ReviewedMedia} from './MediaReview'
 import PhoneLink from './PhoneLink'
+import {PurposeChoice,type Purpose} from './Purpose'
 
-export type Setup={profiles:boolean;videos:boolean;approved:boolean;pin:boolean;screens:number}
+export type Setup={purpose:boolean;profiles:boolean;videos:boolean;approved:boolean;pin:boolean;screens:number}
 type Child={id:string;name:string;kind?:string;avatar?:string}
 
-export const setupSteps=['Add a child','Find your videos','Choose what they can watch','Set a parent PIN','Link a TV or tablet'] as const
+export const setupSteps=['Where will you use FamilyTV?','Add a child','Find your videos','Choose what they can watch','Set a parent PIN','Link a TV or tablet'] as const
 export function stepDone(setup:Setup,index:number){
-  return [setup.profiles,setup.videos,setup.approved,setup.pin,setup.screens>0][index]
+  return [setup.purpose,setup.profiles,setup.videos,setup.approved,setup.pin,setup.screens>0][index]
 }
 export function firstOpenStep(setup:Setup){
   const index=setupSteps.findIndex((_,i)=>!stepDone(setup,i))
@@ -124,6 +125,7 @@ function ScreenStep({pin,screens,onError}:{pin:boolean;screens:number;onError:(e
 // First-run setup, one step on screen at a time. Every step can be skipped and finished later from the dashboard.
 export default function SetupGuide({start,onClose,onExpired,onChanged}:{start?:number;onClose:()=>void;onExpired:()=>void;onChanged:()=>void}){
   const [setup,setSetup]=useState<Setup>()
+  const [purpose,setPurpose]=useState<Purpose>('')
   const [children,setChildren]=useState<Child[]>([])
   const [step,setStep]=useState<number|undefined>(start)
   const [error,setError]=useState('')
@@ -138,9 +140,9 @@ export default function SetupGuide({start,onClose,onExpired,onChanged}:{start?:n
     let timer:ReturnType<typeof setTimeout>
     async function load(){
       try{
-        const [admin,list]=await Promise.all([request<{setup:Setup}>('admin'),request<{profiles:Child[]}>('profiles')])
+        const [admin,list]=await Promise.all([request<{setup:Setup;purpose?:Purpose}>('admin'),request<{profiles:Child[]}>('profiles')])
         if(!live)return
-        setSetup(admin.setup);setChildren(list.profiles||[])
+        setSetup(admin.setup);setPurpose(admin.purpose||'');setChildren(list.profiles||[])
         setStep(current=>current??firstOpenStep(admin.setup))
       }catch(e){if(live)fail(e)}
       // A screen links from the TV itself, so look again while the last step waits.
@@ -169,17 +171,19 @@ export default function SetupGuide({start,onClose,onExpired,onChanged}:{start?:n
     </div>
     <h1 id="setup-title" tabIndex={-1}>{setupSteps[step]}</h1>
     <p className="setup-lede">{[
+      'FamilyTV shows only what fits. You can change this later in the dashboard.',
       'Each child gets their own videos and limits.',
       'Show FamilyTV the folder or drive with your videos. Children see none of them until you approve.',
       'Tick the videos this child may watch.',
       'You type it on a TV to start a video. Keep it from the children.',
       'Pair the screen your child watches on.',
     ][step]}</p>
-    {step===0&&<ChildStep children={children} added={refresh} onError={fail}/>}
-    {step===1&&<div className="setup-form"><Scanner refresh={refresh} compact/></div>}
-    {step===2&&<ApproveStep children={children} changed={refresh} onError={fail}/>}
-    {step===3&&(setup.pin?<p className="setup-count">PIN saved</p>:<PinStep saved={refresh} onError={fail}/>)}
-    {step===4&&<ScreenStep pin={setup.pin} screens={setup.screens} onError={fail}/>}
+    {step===0&&<PurposeChoice value={purpose} saved={p=>{setPurpose(p);refresh()}} onError={fail}/>}
+    {step===1&&<ChildStep children={children} added={refresh} onError={fail}/>}
+    {step===2&&<div className="setup-form"><Scanner refresh={refresh} compact/></div>}
+    {step===3&&<ApproveStep children={children} changed={refresh} onError={fail}/>}
+    {step===4&&(setup.pin?<p className="setup-count">PIN saved</p>:<PinStep saved={refresh} onError={fail}/>)}
+    {step===5&&<ScreenStep pin={setup.pin} screens={setup.screens} onError={fail}/>}
     {error&&<p role="alert">{error}</p>}
     <div className="setup-nav">
       {step>0&&<button type="button" className="quiet" onClick={()=>{setError('');setStep(step-1)}}>Back</button>}

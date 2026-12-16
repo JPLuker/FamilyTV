@@ -27,6 +27,8 @@ type account struct {
 	PINHash string `json:"pin_hash,omitempty"`
 	Salt    string `json:"salt"`
 	Hash    string `json:"hash"`
+	// Purpose is "home" or "classroom", chosen in setup. Empty means not chosen yet, and the dashboard shows everything.
+	Purpose string `json:"purpose,omitempty"`
 }
 type loginAttempts struct {
 	Count int   `json:"count"`
@@ -312,6 +314,35 @@ func (s *Server) Routes() http.Handler {
 		}
 		write(w, 200, map[string]bool{"saved": true})
 	})
+	// Home or classroom only decides which parts of the dashboard show. It grants and removes nothing.
+	mux.HandleFunc("PUT /api/admin/purpose", func(w http.ResponseWriter, r *http.Request) {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		if !s.authorized(r) {
+			write(w, 401, map[string]string{"error": "Sign in again."})
+			return
+		}
+		var input struct {
+			Purpose string `json:"purpose"`
+		}
+		if !readInput(w, r, &input) {
+			return
+		}
+		if input.Purpose != "home" && input.Purpose != "classroom" {
+			write(w, 400, map[string]string{"error": "Choose At home or In a classroom."})
+			return
+		}
+		before := s.data.Account
+		updated := *s.data.Account
+		updated.Purpose = input.Purpose
+		s.data.Account = &updated
+		if err := s.persist(); err != nil {
+			s.data.Account = before
+			write(w, 500, map[string]string{"error": "Storage failure."})
+			return
+		}
+		write(w, 200, map[string]string{"purpose": input.Purpose})
+	})
 	mux.HandleFunc("POST /api/logout", func(w http.ResponseWriter, r *http.Request) {
 		s.mu.Lock()
 		defer s.mu.Unlock()
@@ -406,7 +437,12 @@ func (s *Server) Routes() http.Handler {
 		}
 		// The dashboard's getting-started list reads where setup stands.
 		approved := slices.ContainsFunc(s.data.Media, func(m Media) bool { return len(m.Review.Profiles) > 0 })
-		write(w, 200, map[string]any{"service": "FamilyTV", "stage": "M0", "setup": map[string]any{
+		purpose := ""
+		if s.data.Account != nil {
+			purpose = s.data.Account.Purpose
+		}
+		write(w, 200, map[string]any{"service": "FamilyTV", "stage": "M0", "purpose": purpose, "setup": map[string]any{
+			"purpose":  purpose != "",
 			"profiles": len(s.data.Profiles) > 0,
 			"videos":   len(s.data.Media) > 0,
 			"approved": approved,

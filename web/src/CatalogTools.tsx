@@ -38,7 +38,8 @@ export function Scanner({refresh,compact}:{refresh:()=>void;compact?:boolean}){
     <LibraryFolder scanning={Boolean(scan?.running)} onScan={()=>setRevision(n=>n+1)} onReady={setReady}/>
     {!compact&&<p>At startup and every hour FamilyTV imports new videos from your media folder and its subfolders. Review them together in the approval queue.</p>}
     {ready&&<button id="scan-library" disabled={submitting||scan?.running} onClick={start}>Scan now</button>}
-    {ready&&scan&&(scan.running||scan.finished>0)&&<p role="status">{scan.running?'Scanning…':'Scan complete.'} Imported {scan.imported} · skipped {scan.skipped} · failed {scan.failed}. {scan.last_error} {!scan.running&&!scan.imported&&!scan.skipped&&!scan.failed&&'No supported videos found. Choose the folder that contains your videos.'}</p>}
+    {ready&&scan&&(scan.running||scan.finished>0)&&<p role="status">{scanSummary(scan)}</p>}
+    {ready&&scan&&!scan.running&&scan.failed>0&&scan.last_error&&<details><summary>Which video couldn't be read</summary><p className="hint">{scan.last_error}</p></details>}
     {error&&<p role="alert">{error}</p>}
   </section>
 }
@@ -66,4 +67,15 @@ export function MetadataEditor({item,saved,close}:{item:ReviewedMedia;saved:(m:R
     {error&&<p role="alert">{error}</p>}<button disabled={busy}>Save catalog details</button>
     <button type="button" disabled={busy} onClick={()=>update(true)}>Restore imported metadata</button><button type="button" onClick={close}>Cancel</button>
   </form>
+}
+
+// The scan result in plain words for parents.
+export function scanSummary(scan:{running:boolean;imported:number;skipped:number;failed:number}){
+  if(scan.running)return 'Looking for videos…'
+  const said:string[]=[]
+  if(scan.imported)said.push(scan.imported===1?'Found 1 new video. It waits for you to approve it.':`Found ${scan.imported} new videos. They wait for you to approve them.`)
+  else if(scan.skipped||scan.failed)said.push('No new videos.')
+  if(scan.skipped)said.push(scan.skipped===1?'1 video was already in FamilyTV.':`${scan.skipped} videos were already in FamilyTV.`)
+  if(scan.failed)said.push(scan.failed===1?"FamilyTV couldn't read 1 video.":`FamilyTV couldn't read ${scan.failed} videos.`)
+  return said.length?said.join(' '):'No videos found here. Choose the folder that has your videos.'
 }

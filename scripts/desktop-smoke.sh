@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Checks a built FamilyTV computer app the way a family uses it, with a fresh
 # home folder: double-click (install, start with the computer, run in the
-# background), download FFmpeg, make the parent account, scan a test video,
+# background), download FFmpeg once the parent confirms, make the parent account, scan a test video,
 # answer over HTTPS for TVs, stop, open again, and remove.
 # Runs on Linux, macOS and Windows (Git Bash).
 #   scripts/desktop-smoke.sh path/to/FamilyTV[.exe]
@@ -45,10 +45,17 @@ curl -fsSk https://127.0.0.1:8443/api/health | grep -q FamilyTV
 grep -q '"tls_port": 8443' "$data/settings.json"
 grep -q "is running at" "$data/familytv.log"
 
-# 2. Parent account, then FFmpeg arrives by itself.
+# 2. Parent account. FFmpeg waits for the parent, who sees its license first.
 jar="$work/cookies"
 curl -fsS -X POST "$base/api/setup" -H 'Content-Type: application/json' -d '{"password":"correct horse battery staple"}' >/dev/null
 curl -fsS -c "$jar" -X POST "$base/api/login" -H 'Content-Type: application/json' -d '{"password":"correct horse battery staple","pin":""}' >/dev/null
+sleep 2
+curl -fsS -b "$jar" "$base/api/media/places" > "$work/places.json"
+if ! grep -q '"video_tools_status":"ready"' "$work/places.json"; then
+  grep -q '"video_tools_status":"missing"' "$work/places.json" || { echo "FFmpeg started without the parent"; cat "$work/places.json"; exit 1; }
+  grep -q 'GNU General Public License, version 3' "$work/places.json"
+  curl -fsS -b "$jar" -X POST "$base/api/computer/video-tools" >/dev/null
+fi
 for _ in $(seq 1 180); do
   curl -fsS -b "$jar" "$base/api/media/places" > "$work/places.json"
   grep -q '"video_tools_status":"downloading"' "$work/places.json" || break

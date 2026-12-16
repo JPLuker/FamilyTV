@@ -6,6 +6,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -187,4 +188,82 @@ func TestComputerButtonsStayOnTheComputer(t *testing.T) {
 		t.Fatal("a newer copy couldn't stop this one", code)
 	}
 	<-stopped
+}
+
+// The parent is told which build, which license and where its source is,
+// and nothing downloads until the parent confirms.
+func TestFFmpegWaitsForTheParentAndNamesItsLicense(t *testing.T) {
+	if videoToolsPlatform() == "" {
+		t.Skip("no FFmpeg download on " + runtime.GOOS + "/" + runtime.GOARCH)
+	}
+	t.Setenv("PATH", t.TempDir())
+	dir := t.TempDir()
+	t.Setenv("FAMILYTV_FFMPEG_DIR", dir)
+	srv := fakeRelease(t, false)
+	f := newFactHarness(t)
+	tools := &VideoTools{Dir: dir, BaseURL: srv.URL + "/"}
+	f.s.EnableDesktop(DesktopOptions{VideoTools: tools})
+	h := f.s.Routes()
+	places := func() map[string]any {
+		r := httptest.NewRequest("GET", "/api/media/places", nil)
+		r.AddCookie(f.admin)
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		var out map[string]any
+		if err := json.Unmarshal(w.Body.Bytes(), &out); err != nil {
+			t.Fatal(w.Code, w.Body.String())
+		}
+		return out
+	}
+	got := places()
+	if got["video_tools_status"] != "missing" {
+		t.Fatal("FFmpeg should wait for the parent, got", got["video_tools_status"])
+	}
+	offer, _ := got["video_tools_offer"].(map[string]any)
+	if offer == nil || !strings.Contains(offer["license"].(string), "version 3") ||
+		!strings.Contains(offer["source_url"].(string), "/FFmpeg/FFmpeg/tree/n"+offer["version"].(string)) ||
+		!strings.HasPrefix(offer["license_url"].(string), "https://www.gnu.org/licenses/gpl-3.0") {
+		t.Fatal("the offer doesn't name its license and source:", offer)
+	}
+	time.Sleep(200 * time.Millisecond)
+	if entries, _ := os.ReadDir(dir); len(entries) > 0 {
+		t.Fatal("FFmpeg downloaded before the parent confirmed")
+	}
+	r := httptest.NewRequest("POST", "/api/computer/video-tools", nil)
+	r.RemoteAddr = "192.168.1.20:5000"
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, r)
+	if w.Code != 401 {
+		t.Fatal("downloaded without a parent signed in", w.Code)
+	}
+	r = httptest.NewRequest("POST", "/api/computer/video-tools", nil)
+	r.AddCookie(f.admin)
+	w = httptest.NewRecorder()
+	h.ServeHTTP(w, r)
+	if w.Code != 202 {
+		t.Fatal(w.Code, w.Body.String())
+	}
+	if status, problem := waitForVideoTools(t, tools); status != "ready" {
+		t.Fatal(status, problem)
+	}
+}
+
+// FFmpeg's own Apple silicon files in the pinned release are built as
+// "nonfree and unredistributable", so FamilyTV never fetches them.
+func TestNoNonfreeFFmpegBuild(t *testing.T) {
+	for asset := range videoToolsChecksums {
+		if strings.Contains(asset, "darwin-arm64") {
+			t.Fatal("FamilyTV would download", asset)
+		}
+	}
+	for platform, build := range videoToolsBuilds {
+		for _, tool := range []string{"ffmpeg", "ffprobe"} {
+			if videoToolsChecksums[tool+"-"+platform+".gz"] == "" {
+				t.Fatal("no checksum for", tool, platform)
+			}
+		}
+		if build.Version == "" || build.BuiltBy == "" || build.SizeMB == 0 {
+			t.Fatal("incomplete build notes for", platform)
+		}
+	}
 }

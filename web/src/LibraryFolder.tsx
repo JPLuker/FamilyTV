@@ -3,7 +3,8 @@ import {ApiError,errorMessage,request} from './api'
 
 type Folder={selected:string;path:string;folders:string[]}
 type Place={name:string;path:string}
-type Places={places:Place[];current:string;video_tools:boolean;video_tools_status?:string;video_tools_error?:string;video_tools_dir?:string;system:string}
+type Offer={version:string;built_by:string;license:string;license_url:string;source_url:string;release_url:string;size_mb:number;rosetta:boolean}
+type Places={places:Place[];current:string;video_tools:boolean;video_tools_status?:string;video_tools_error?:string;video_tools_dir?:string;video_tools_offer?:Offer|null;system:string}
 
 // On the computer app, a parent first picks where the videos are (a folder or a drive),
 // then which folder inside it. On a server install the videos folder is set at install.
@@ -32,7 +33,7 @@ export default function LibraryFolder({scanning,onScan,onReady}:{scanning:boolea
     const timer=window.setInterval(()=>{request<Places>('media/places').then(result=>setPlaces(p=>p&&{...p,...result,current:p.current})).catch(()=>{/* Try again next time. */})},3000)
     return ()=>window.clearInterval(timer)
   },[places?.video_tools_status])
-  async function retryVideoTools(){
+  async function downloadVideoTools(){
     setBusy(true);setError('')
     try{
       const result=await request<{status:string;error:string}>('computer/video-tools','POST')
@@ -62,14 +63,8 @@ export default function LibraryFolder({scanning,onScan,onReady}:{scanning:boolea
   if(places===undefined)return <p role="status">Loading…</p>
   return <div className="library-folder">
     {places&&!places.video_tools&&(places.video_tools_status==='downloading'?<div className="notice" role="status">
-      <p><strong>FamilyTV is getting FFmpeg.</strong> It's a free program FamilyTV uses to read your videos. This takes a minute or two, and you can choose your videos folder meanwhile.</p>
-    </div>:<div className="notice" role="alert">
-      <p><strong>FamilyTV needs FFmpeg to read your videos.</strong> It's a free program that FamilyTV uses to check each video.</p>
-      {places.video_tools_status==='failed'&&<p>{places.video_tools_error||'The download didn\'t work.'} <button disabled={busy} onClick={retryVideoTools}>Try again</button></p>}
-      {places.system==='windows'?<p>You can also install it yourself: open the Start menu, type <strong>cmd</strong>, open Command Prompt, then type <code>winget install Gyan.FFmpeg</code> and press Enter. Then reload this page.</p>:
-       places.system==='darwin'?<p>You can also download FFmpeg and ffprobe for Mac from <a href="https://ffmpeg.org/download.html" target="_blank" rel="noreferrer">ffmpeg.org</a> and put both files in {places.video_tools_dir?<code>{places.video_tools_dir}</code>:'the same folder as FamilyTV'}. Then reload this page.</p>:
-       <p>You can also install the <strong>ffmpeg</strong> package from your system's software center. Then reload this page.</p>}
-    </div>)}
+      <p><strong>FamilyTV is getting FFmpeg.</strong> This takes a minute or two, and you can choose your videos folder meanwhile.</p>
+    </div>:<VideoToolsOffer places={places} busy={busy} onDownload={downloadVideoTools}/>)}
     {places&&choosingPlace&&<fieldset><legend>Where are your videos?</legend>
       <ul className="place-list">{places.places.map(p=><li key={p.path}><button disabled={busy} onClick={()=>choosePlace(p)}><strong>{p.name}</strong><span className="hint">{p.path}</span></button></li>)}</ul>
       {!places.places.length&&<p>FamilyTV couldn't find any folders. Plug in the drive with your videos, then reload this page.</p>}
@@ -89,5 +84,25 @@ export default function LibraryFolder({scanning,onScan,onReady}:{scanning:boolea
       <button disabled={busy} onClick={()=>{setOpen(false);setError('')}}>Cancel</button>
     </fieldset>}
     {error&&<p role="alert">{error}</p>}
+  </div>
+}
+
+// Before FFmpeg downloads, the parent sees what it is, who built it, its
+// license and where its source code is, and chooses whether to download it.
+function VideoToolsOffer({places,busy,onDownload}:{places:Places;busy:boolean;onDownload:()=>void}){
+  const offer=places.video_tools_offer
+  const failed=places.video_tools_status==='failed'
+  return <div className="notice warn" role={failed?'alert':undefined}>
+    <p><strong>FamilyTV needs FFmpeg to read your videos.</strong> FFmpeg is a free program made by the FFmpeg project, not by FamilyTV.</p>
+    {offer&&<>
+      <p>FamilyTV can download FFmpeg {offer.version} for you, about {offer.size_mb} MB. This copy was built by {offer.built_by} and is shared through the ffmpeg-static project on GitHub. FamilyTV checks the download against a fingerprint before using it, and nothing downloads until you choose to.</p>
+      {offer.rosetta&&<p>This copy is made for Intel Macs. Macs with Apple chips run it with Apple's Rosetta, and FamilyTV tells you how to add Rosetta if your Mac needs it.</p>}
+      <p>FFmpeg is free software under the <a href={offer.license_url} target="_blank" rel="noreferrer">{offer.license}</a>. You don't need to agree to anything to use it. The license lets anyone use, share and change FFmpeg, and anyone who shares it must also offer its source code. Here is the <a href={offer.source_url} target="_blank" rel="noreferrer">source code for FFmpeg {offer.version}</a> and <a href={offer.release_url} target="_blank" rel="noreferrer">where the download comes from</a>.</p>
+      {failed&&<p className="problem">{places.video_tools_error||'The download didn\'t work.'}</p>}
+      <button className="primary" disabled={busy} onClick={onDownload}>{failed?'Try the download again':'Download FFmpeg'}</button>
+    </>}
+    {places.system==='windows'?<p>Or install it yourself: open the Start menu, type <strong>cmd</strong>, open Command Prompt, then type <code>winget install Gyan.FFmpeg</code> and press Enter. Then reload this page.</p>:
+     places.system==='darwin'?<p>Or download FFmpeg and ffprobe for Mac from <a href="https://ffmpeg.org/download.html" target="_blank" rel="noreferrer">ffmpeg.org</a> and put both files in {places.video_tools_dir?<code>{places.video_tools_dir}</code>:'the same folder as FamilyTV'}. Then reload this page.</p>:
+     <p>Or install the <strong>ffmpeg</strong> package from your system's software center. Then reload this page.</p>}
   </div>
 }

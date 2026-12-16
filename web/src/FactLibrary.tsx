@@ -9,7 +9,7 @@ export const gradeLabel=(min:number,max:number)=>min===0&&max===12?'All grades':
 const blank={text:'',subject:'',grade_min:0,grade_max:12,source:'',url:'',question:'',answer:'',wrong:'',false:''}
 const pageSize=25
 
-export default function FactLibrary({onExpired,onChanged}:{onExpired:()=>void;onChanged:()=>void}){
+export default function FactLibrary({onExpired,onChanged,home=false}:{onExpired:()=>void;onChanged:()=>void;home?:boolean}){
   const [facts,setFacts]=useState<Fact[]>([])
   const [subjects,setSubjects]=useState<string[]>([])
   const [subject,setSubject]=useState('')
@@ -39,7 +39,7 @@ export default function FactLibrary({onExpired,onChanged}:{onExpired:()=>void;on
   const matching=facts.filter(f=>(!subject||f.subject===subject)&&(!withPictures||f.picture)&&(!term||(f.text+' '+f.source).toLowerCase().includes(term)))
   return <section aria-labelledby="facts-heading">
     <h2 id="facts-heading">Fun facts</h2>
-    <p>Facts appear at the end of a session and in Classroom Mode. Each one needs a source. Hidden facts never reach a screen.</p>
+    <p>Facts appear at the end of a session{home?'':' and in Classroom Mode'}. Each one needs a source. Hidden facts never reach a screen.</p>
     <details><summary>Browse, add and import facts</summary>
     <div className="actions">
       <label>Filter by subject<select value={subject} onChange={e=>{setSubject(e.target.value);setShown(pageSize)}}><option value="">All subjects</option>{subjects.map(s=><option key={s}>{s}</option>)}</select></label>

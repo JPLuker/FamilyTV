@@ -29,18 +29,32 @@ test('parent can edit, export and remove a returning child profile',async({page,
     await page.getByRole('button',{name:'Sign in'}).click()
   }
   // Creating the account signs the parent straight in, to a setup guide that shows one step at a time.
-  for(const [i,title] of ['Add a child','Find your videos','Choose what they can watch','Set a parent PIN','Link a TV or tablet'].entries()){
+  for(const [i,title] of ['Where will you use FamilyTV?','Add a child','Find your videos','Choose what they can watch','Set a parent PIN','Link a TV or tablet'].entries()){
     await expect(page.getByRole('heading',{name:title,level:1})).toBeVisible()
-    await expect(page.getByText(`Step ${i+1} of 5`)).toBeVisible()
+    await expect(page.getByText(`Step ${i+1} of 6`)).toBeVisible()
     await checkAccessibility(page)
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
-    await page.getByRole('button',{name:'Skip'}).click()
+    // The first step asks home or classroom, so parents at home never see the teacher tools.
+    if(i===0){
+      await page.getByLabel(/At home/).check()
+      await page.getByRole('button',{name:'Next'}).click()
+    }else await page.getByRole('button',{name:'Skip'}).click()
   }
   await expect(page.getByRole('heading',{name:'Setup paused'})).toBeVisible()
   await page.getByRole('button',{name:'Open dashboard'}).click()
   const setupCard=page.getByRole('navigation',{name:'Setup'})
-  await expect(setupCard.getByText('0 of 5 steps done',{exact:false})).toBeVisible()
+  await expect(setupCard.getByText('1 of 6 steps done',{exact:false})).toBeVisible()
   await checkAccessibility(page)
+  await expect(page.getByRole('heading',{name:'Classroom lessons'})).toHaveCount(0)
+  await expect(page.getByLabel('Profile type').locator('option')).toHaveText(['Family','Watch together'])
+  // The answer can be changed later, and the classroom tools come back. The later tests use them.
+  await page.getByText('Where you use FamilyTV',{exact:true}).click()
+  await checkAccessibility(page)
+  await page.getByLabel(/In a classroom/).check()
+  await expect(page.getByText('Saved. Classroom tools are showing.')).toBeVisible()
+  await expect(page.getByRole('heading',{name:'Classroom lessons'})).toBeVisible()
+  await expect(page.getByLabel('Profile type').locator('option')).toHaveText(['Family','Classroom','Watch together'])
+  await page.getByText('Where you use FamilyTV',{exact:true}).click()
   await page.getByText('Discovery preferences',{exact:true}).click()
   await page.getByLabel('Reading detail').selectOption('detail')
   await page.getByLabel('Profile avatar').selectOption('leaf')
@@ -89,7 +103,7 @@ test('parent can edit, export and remove a returning child profile',async({page,
   await page.getByRole('button',{name:'Import video'}).click()
   await page.getByLabel('New screen name').fill('Kitchen TV')
   await page.getByRole('button',{name:'Get pairing code'}).click()
-  const gateLink=await page.getByLabel('One-time viewer link',{exact:false}).inputValue()
+  const gateLink=await page.getByLabel(/Or open this link/).inputValue()
   const gateContext=await browser.newContext()
   const gate=await gateContext.newPage()
   await gate.goto(gateLink)
@@ -298,7 +312,7 @@ test('parent can edit, export and remove a returning child profile',async({page,
   await page.getByRole('button',{name:'Remove video forest'}).click()
   await expect(video).toHaveCount(0)
   await page.getByRole('button',{name:'Scan now'}).click()
-  await expect(page.getByText(/Scan complete\. Imported [1-9]/)).toBeVisible()
+  await expect(page.getByText(/Found [0-9]+ new videos?\./)).toBeVisible()
   const season=page.getByRole('heading',{name:'Sesame Street · Season 1'}).locator('..')
   await expect(season.locator('li strong')).toHaveText(['A','C'])
   await expect(page.getByRole('heading',{name:'Sesame Street · Specials'})).toBeVisible()
@@ -329,7 +343,7 @@ test('parent can edit, export and remove a returning child profile',async({page,
   await page.getByRole('button',{name:'Back up a folder'}).click()
   await page.getByRole('button',{name:'Use this folder and find videos'}).click()
   await expect(page.getByText('Shared media / Lessons',{exact:true})).toBeVisible()
-  await expect(page.getByText(/Scan complete. Imported 0 · skipped 0 · failed 0/)).toBeVisible()
+  await expect(page.getByText('No videos found here. Choose the folder that has your videos.')).toBeVisible()
   await page.reload()
   await expect(page.getByText('Shared media / Lessons',{exact:true})).toBeVisible()
   expect((await page.request.put('/api/media/library-folder',{data:{path:'../'}})).status()).toBe(400)

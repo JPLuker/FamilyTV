@@ -120,7 +120,7 @@ func serve(foreground bool) error {
 		return fmt.Errorf("FamilyTV couldn't save its settings: %w", err)
 	}
 	s.StartLibraryScanner(ctx)
-	tools.Start(ctx)
+	// FFmpeg downloads only after the parent confirms it in the dashboard.
 
 	host, _ := os.Hostname()
 	if i := strings.IndexByte(host, '.'); i > 0 {

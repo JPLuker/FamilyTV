@@ -2,6 +2,21 @@
 
 Versions follow `web/package.json`. History before 0.35.0 is in HANDOFF.md.
 
+## [0.48.0] — 2026-12-16
+### Added
+- Setup now starts by asking **Where will you use FamilyTV?**, **At home** or **In a classroom**. At home, the dashboard hides the classroom tools: the **Classroom lessons** section, the **Classroom** profile type (and with it classroom subjects, team scoring and the classroom start screen) and the mention of Classroom Mode under **Fun facts**. **Where you use FamilyTV** on the dashboard changes the answer later, and nothing is deleted. A household that set up before 0.48.0 sees everything until it answers.
+### Changed
+- FFmpeg no longer downloads by itself. When it's missing, setup explains what FFmpeg is, which copy FamilyTV would download and who built it, its license (GNU GPL version 3, which needs no agreement to use) and where its source code is, and downloads only when the parent chooses **Download FFmpeg**. The manual steps are still there.
+- Apple silicon Macs get the Intel Mac FFmpeg build, which runs through Rosetta. The Apple silicon files in the ffmpeg-static b6.1.1 release are built with `--enable-nonfree`, which FFmpeg marks "nonfree and unredistributable", so FamilyTV no longer fetches them. If Rosetta is missing, setup says how to add it.
+- The scan result is in plain words ("Found 2 new videos. They wait for you to approve them."). The file that couldn't be read is behind a "Which video couldn't be read" link.
+- FFmpeg notices are dark text on light yellow, and the messages are whole sentences.
+- **Link a screen** says to type the code in the TV app, and on the computer app the one-time link uses the home Wi-Fi address instead of 127.0.0.1, so it works on another device.
+### Fixed
+- The 0.46.0 notes said FamilyTV downloads FFmpeg 6.1.1 everywhere. The release tag is b6.1.1, but the Linux files are FFmpeg 7.0.2 (John Van Sickle), Windows is 6.1.1 (gyan.dev) and the Intel Mac build is 6.1.1 (evermeet.cx).
+### Known limits
+- The Rosetta check runs only on a real Apple silicon Mac, which hasn't been tried.
+- Home or classroom only changes what the dashboard shows. A Classroom profile made before switching to **At home** keeps working and keeps its type.
+
 ## [0.47.0] — 2026-12-16
 ### Added
 - The TV app (Android 0.39.0) links to the computer app. It finds the computer on the Wi-Fi, and when the parent types the pairing code from **Link a screen** (or uses the phone QR flow), it proves it has that code over HTTPS, checks the computer's answer, and then trusts that computer's certificate by its fingerprint. The code itself is never sent. Playback, the child viewer and parent mode all use the pinned certificate. A server with a normal trusted certificate works as before.

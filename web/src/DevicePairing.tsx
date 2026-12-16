@@ -21,6 +21,15 @@ export default function DevicePairing({challenge,onPaired,profileRevision}:{
   const [busy,setBusy]=useState(false)
   const [linkOpen,setLinkOpen]=useState(false)
   const [loaded,setLoaded]=useState(false)
+  // On the computer app the dashboard is often open at localhost, which a TV
+  // or another device can't reach, so links use the home Wi-Fi address.
+  const [homeAddress,setHomeAddress]=useState('')
+  useEffect(()=>{
+    let live=true
+    request<{computer?:{phone_address?:string}|null}>('admin').then(r=>{if(live)setHomeAddress(r.computer?.phone_address||'')}).catch(()=>{/* Fall back to this page's address. */})
+    return ()=>{live=false}
+  },[])
+  const linkBase=homeAddress||location.origin
   useEffect(()=>{
     let mounted=true
     async function refresh(){
@@ -47,9 +56,9 @@ export default function DevicePairing({challenge,onPaired,profileRevision}:{
     <label>New screen name (optional)<input value={name} maxLength={60} placeholder="Living room TV" onChange={e=>setName(e.target.value)}/></label>
     <label className="toggle"><input type="checkbox" checked={allowStart} onChange={e=>setAllowStart(e.target.checked)}/> Start videos here with the parent PIN</label>
     <button className={challenge?'quiet':'primary'} disabled={busy} onClick={()=>change('POST')}>{code?'Replace pairing code':'Get pairing code'}</button>
-    {code&&<><p>Device pairing code <strong>{code}</strong> · valid for 10 minutes</p>
-      <label>One-time viewer link<input readOnly value={location.origin+'/watch#'+code} onFocus={e=>e.target.select()}/></label>
-      <p>Use this link in the child’s browser. Opening it in the parent browser signs you out.</p></>}
+    {code&&<><p>Pairing code <strong>{code}</strong> · works for 10 minutes. Type it in the FamilyTV app on the TV.</p>
+      <label>Or open this link in the browser on the child’s screen<input readOnly value={linkBase+'/watch#'+code} onFocus={e=>e.target.select()}/></label>
+      <p className="hint">It works once. Opening it in this browser signs you out of the dashboard.</p></>}
     </details>
     {screens.map((screen,index)=>{
       const title=screen.name||'Screen '+(index+1)

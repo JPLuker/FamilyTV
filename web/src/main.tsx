@@ -11,6 +11,7 @@ import GettingStarted from './GettingStarted'
 import PhoneLink from './PhoneLink'
 import ComputerApp from './ComputerApp'
 import SetupGuide from './SetupGuide'
+import {PurposeSetting,usePurpose} from './Purpose'
 import {ApiError,errorMessage,request} from './api'
 import './style.css'
 import './childViewer.css'
@@ -59,6 +60,8 @@ function App() {
   const [factRevision,setFactRevision]=useState(0)
   const [mediaRevision,setMediaRevision]=useState(0)
   const [setupRevision,setSetupRevision]=useState(0)
+  const purpose=usePurpose(setupRevision,phase==='dashboard')
+  const home=purpose==='home'
   const mediaChanged=useCallback(()=>setMediaRevision(n=>n+1),[])
   const [,setHasProfiles]=useState<boolean>()
   const [hasApproval,setHasApproval]=useState<boolean>()
@@ -114,11 +117,13 @@ function App() {
       <GettingStarted revision={profileRevision+mediaRevision+setupRevision+(hasApproval?1:0)} open={step=>{setGuideStep(step);setPhase('guide')}}/>
       <PhoneLink/>
       <DevicePairing challenge={incomingTV} onPaired={()=>{setIncomingTV(undefined);setSetupRevision(n=>n+1)}} profileRevision={profileRevision}/> 
-      <Profiles onExpired={onExpired} onProfiles={setHasProfiles} onChanged={()=>setProfileRevision(n=>n+1)} factRevision={factRevision}/>
+      <Profiles onExpired={onExpired} onProfiles={setHasProfiles} onChanged={()=>setProfileRevision(n=>n+1)} factRevision={factRevision} home={home}/>
       <MediaLibrary profileRevision={profileRevision} onApproval={setHasApproval} onMedia={mediaChanged}/>
-      <FactLibrary onExpired={onExpired} onChanged={()=>setFactRevision(n=>n+1)}/>
-      <Lessons onExpired={onExpired} revision={profileRevision+factRevision+mediaRevision}/>
+      <FactLibrary onExpired={onExpired} onChanged={()=>setFactRevision(n=>n+1)} home={home}/>
+      {/* At home the classroom tools stay out of the way. They come back if the parent changes Where you use FamilyTV. */}
+      {!home&&<Lessons onExpired={onExpired} revision={profileRevision+factRevision+mediaRevision}/>}
       <ParentPin onExpired={onExpired} onSaved={()=>setSetupRevision(n=>n+1)}/>
+      <PurposeSetting purpose={purpose} onExpired={onExpired} onSaved={()=>setSetupRevision(n=>n+1)}/>
       <ComputerApp onExpired={onExpired}/>
       {error&&<p role="alert">{error}</p>}
     </section> : <section aria-labelledby="heading">

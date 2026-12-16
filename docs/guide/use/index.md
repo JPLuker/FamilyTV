@@ -110,6 +110,8 @@ Open **Fun facts** in the dashboard. FamilyTV comes with about 1,500 facts acros
 
 ## Classroom Mode
 
+Classroom Mode shows only if you chose **In a classroom** in setup. If you chose **At home**, open **Where you use FamilyTV** on the dashboard and choose **In a classroom**. Nothing is deleted when you switch back.
+
 Create a profile with **Profile type: Classroom**. Choose a grade and, if you like, a list of subjects, one per line. The classroom screen then shows only approved videos and facts in those subjects and that grade.
 
 Under **Classroom lessons**, build a lesson: give it a title, add approved videos and facts, and put them in order. On the classroom screen, open the lesson. You move through it with **Back** and **Next**; videos play only when you choose **Play video**. **Fact cards** steps through up to 20 facts for the class.

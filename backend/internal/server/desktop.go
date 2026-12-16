@@ -105,7 +105,7 @@ func (s *Server) mediaPlaces(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.Method == "GET" {
 		status, problem := s.videoToolsStatus()
-		write(w, 200, map[string]any{"places": computerPlaces(), "current": os.Getenv("FAMILYTV_MEDIA_DIR"), "video_tools": status == "ready", "video_tools_status": status, "video_tools_error": problem, "video_tools_dir": os.Getenv("FAMILYTV_FFMPEG_DIR"), "system": runtime.GOOS})
+		write(w, 200, map[string]any{"places": computerPlaces(), "current": os.Getenv("FAMILYTV_MEDIA_DIR"), "video_tools": status == "ready", "video_tools_status": status, "video_tools_error": problem, "video_tools_dir": os.Getenv("FAMILYTV_FFMPEG_DIR"), "video_tools_offer": s.videoToolsOffer(), "system": runtime.GOOS})
 		return
 	}
 	var input struct {
@@ -183,9 +183,18 @@ func (s *Server) videoToolsStatus() (string, string) {
 	return s.desktop.VideoTools.Status()
 }
 
-// computerControl handles the computer app's own buttons: fetching FFmpeg
-// again, starting with the computer, stopping and removing FamilyTV. All but
-// the FFmpeg retry work only from the computer itself.
+// videoToolsOffer is the FFmpeg build the parent can choose to download.
+func (s *Server) videoToolsOffer() *VideoToolsBuild {
+	if s.desktop == nil || s.desktop.VideoTools == nil {
+		return nil
+	}
+	return s.desktop.VideoTools.Offer()
+}
+
+// computerControl handles the computer app's own buttons: downloading FFmpeg
+// (only when the parent confirms it), starting with the computer, stopping
+// and removing FamilyTV. All but the FFmpeg download work only from the
+// computer itself.
 func (s *Server) computerControl(w http.ResponseWriter, r *http.Request) {
 	if s.desktop == nil {
 		http.NotFound(w, r)

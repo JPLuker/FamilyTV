@@ -37,7 +37,7 @@ const defaults: Settings = {quiet_ending:false,discovery:discoveryDefaults,name:
 const navigationModes: Record<string,string> = {visual:'Pictures', 'visual-text':'Pictures and text', text:'Text'}
 const toggles = [['resume_videos','Resume a video from its saved position'], ['captions','Captions'], ['audio_description','Audio description'], ['reduced_motion','Reduced motion'], ['large_text','Larger text'], ['high_contrast','High contrast'], ['ending_music','Session-ending music'], ['quiet_ending','Quiet ending (message only)']] as const
 
-export default function Profiles({onExpired,onProfiles,onChanged,factRevision}: {onExpired: () => void;onProfiles:(present:boolean)=>void;onChanged:()=>void;factRevision:number}) {
+export default function Profiles({onExpired,onProfiles,onChanged,factRevision,home=false}: {onExpired: () => void;onProfiles:(present:boolean)=>void;onChanged:()=>void;factRevision:number;home?:boolean}) {
   const [topics,setTopics] = useState<string[]>([])
   const [formOpen,setFormOpen] = useState(false)
   useEffect(()=>{
@@ -135,7 +135,10 @@ export default function Profiles({onExpired,onProfiles,onChanged,factRevision}: 
       <label htmlFor="child-name">Profile name</label>
       <input ref={nameInput} id="child-name" value={settings.name} maxLength={50} required onChange={e => setSettings({...settings,name:e.target.value})}/>
       <label>Profile type<select value={settings.kind||''} onChange={e=>setSettings({...settings,kind:e.target.value})}>
-        <option value="">Family</option><option value="classroom">Classroom</option><option value="together">Watch together</option>
+        <option value="">Family</option>
+        {/* At home the Classroom type stays hidden, unless this profile already is one, so editing it never changes its type by accident. */}
+        {(!home||settings.kind==='classroom')&&<option value="classroom">Classroom</option>}
+        <option value="together">Watch together</option>
       </select></label>
       {settings.kind==='together'&&<fieldset><legend>Who watches together</legend>
         {profiles.filter(c=>!c.kind&&c.id!==editing).map(c=><label className="toggle" key={c.id}><input type="checkbox" checked={settings.members?.includes(c.id)||false} onChange={e=>setSettings({...settings,members:e.target.checked?[...(settings.members||[]),c.id]:(settings.members||[]).filter(id=>id!==c.id)})}/> {c.name}</label>)}
