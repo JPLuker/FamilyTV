@@ -51,6 +51,14 @@ You approve videos for children, not for watch-together groups. A group uses its
 
 The subject you enter in Review decides where a video sits on the child's board and which icon it gets. Icons come from the subject's name, never from the video's picture.
 
+## Add videos from YouTube
+
+Under **Media library → Add from YouTube**, paste a link to one video or a playlist and choose **Add to library**. FamilyTV downloads it on your server, up to 1080p, with English captions when the uploader added them. A playlist adds its first 25 videos. The list under the box shows each link's progress. New videos land in the approval queue, so nothing plays until you approve it. Removing a downloaded video also deletes its file.
+
+Only add videos you have the right to keep. YouTube's terms allow downloads only through its own download button or with the owner's permission, so this fits your own videos, videos with a Creative Commons license, and videos the owner said you can save. Copyright still applies to anything you download.
+
+Downloads use a tool called yt-dlp, which is part of the FamilyTV server image. When YouTube changes how it serves videos, downloads can stop working until you rebuild with `docker compose up -d --build`, which picks up a newer yt-dlp. Private, members-only and live videos can't be downloaded.
+
 ## Sessions
 
 A child's screen only plays during a session. Start one from **Session** on a child's profile and choose when it ends:
