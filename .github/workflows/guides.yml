@@ -33,8 +33,10 @@ jobs:
         run: |
           site=https://jpluker.github.io/FamilyTV
           for attempt in {1..30}; do
-            if curl -fsSL "$site/?rev=$GITHUB_SHA" | grep -F 'Pick what plays.' >/dev/null &&
-               curl -fsSL "$site/setup/?rev=$GITHUB_SHA" | grep -F 'id="connect-your-phone-and-tv"' >/dev/null; then
+            if curl -fsSL "$site/?rev=$GITHUB_SHA" | grep -F 'img/viewer-shelf.webp' >/dev/null &&
+               curl -fsSL "$site/setup/?rev=$GITHUB_SHA" | grep -F 'id="connect-your-phone-and-tv"' >/dev/null &&
+               curl -fsSL "$site/use/?rev=$GITHUB_SHA" | grep -F 'id="sessions"' >/dev/null &&
+               curl -fsSL "$site/img/viewer-shelf.webp?rev=$GITHUB_SHA" -o /dev/null; then
               exit 0
             fi
             sleep 10

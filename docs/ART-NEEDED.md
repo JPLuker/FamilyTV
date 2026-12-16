@@ -13,7 +13,6 @@ confetti pieces, background colors, the FamilyTV wordmark (text in the Jua font)
 | `game-host` | Games: beside every question, and on the end screen | About 84–210 px wide on the question screen, 120–260 px on the end screen, taller than wide (about 16:17) | `idle`, `think` (waiting for an answer), `happy` (right answer), `oops` (wrong answer), `cheer` (end screen); shown as `data-state` | The "Telly" TV character drawn in code in 0.39.0 |
 | `welcome-picture` | Parent sign-in and Dashboard headings | About 58 × 42 px | One | A small toy TV drawn in CSS |
 | `ending-night` | Child's screen when viewing time is over (hidden with a quiet ending) | About 112 × 88 px on a dark blue background | One | A crescent moon and stars drawn in CSS |
-| `guide-hero` | Home page of the online guide (`docs/guide/index.html`), beside the heading | About 450 × 350 px on a desktop, full width on a phone | One | A cartoon TV with a landscape and sparkles drawn in CSS |
 
 ## Not AI-made, kept for now
 
@@ -21,6 +20,8 @@ confetti pieces, background colors, the FamilyTV wordmark (text in the Jua font)
 - **Profile avatars and topic badges**: emoji from the device's own emoji font (☀️ 🌙 ⭐ 🍃 🐟, and 🚀 🐠 🌳 and others by subject). They look different on each device. Swap them for your own pictures if you'd like one look everywhere.
 
 ## Docs
+
+The site uses real screenshots of FamilyTV with a demo household, not mascot art.
 
 - The ending-screen screenshot was taken out of the setup guide because it showed the drawn moon. Add a new one once `ending-night` has real art.
 

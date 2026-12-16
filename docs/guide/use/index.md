@@ -5,11 +5,14 @@ title: Using FamilyTV
 
 # Use FamilyTV every day
 
-This guide covers what you do after setup: profiles, approving videos, sessions, screens, fun facts, Classroom Mode and games. If FamilyTV isn't running yet, start with the [setup guide](../setup/).
+**Approve a video, start a session, then hand over the screen.** Your dashboard stays separate from the linked viewer. If you haven't connected a screen yet, start with [Set up FamilyTV](../setup/).
+
+FamilyTV is in development. These steps describe the current build. Test with a sample library and test profiles on your home network; see [what's been checked](https://github.com/JPLuker/FamilyTV/blob/main/docs/VALIDATION.md) for what still needs testing.
 
 <nav class="jump" aria-label="Guide sections">
 <a href="#profiles">Profiles</a>
 <a href="#approve-videos">Approve videos</a>
+<a href="#add-videos-from-youtube">YouTube imports</a>
 <a href="#sessions">Sessions</a>
 <a href="#screens">Screens</a>
 <a href="#fun-facts">Fun facts</a>
@@ -41,7 +44,7 @@ Choose **Export profile settings** to save every profile as a JSON file.
 
 ## Approve videos
 
-Nothing plays until you approve it.
+Imported videos stay unapproved until you choose who can watch them. Approval doesn't override profile restrictions or a session deadline.
 
 1. Under **Media library**, choose **Scan now**. FamilyTV imports new videos from your media folder and its subfolders, skips duplicates and checks again every hour. It accepts MP4, MKV and WebM. A WebVTT caption file with the same name, such as `Forest.vtt` beside `Forest.mp4`, is picked up as captions.
 2. For one video, choose **Preview**, then **Review**. Tick each child under **Approved for**, set the **Subject**, and choose **Save review**. If a profile needs captions or audio description, mark them as verified here.
@@ -57,9 +60,15 @@ Under **Media library → Add from YouTube**, paste a link to one video or a pla
 
 Only add videos you have the right to keep. YouTube's terms allow downloads only through its own download button or with the owner's permission, so this fits your own videos, videos with a Creative Commons license, and videos the owner said you can save. Copyright still applies to anything you download.
 
-Downloads use a tool called yt-dlp, which is part of the FamilyTV server image. When YouTube changes how it serves videos, downloads can stop working until you rebuild with `docker compose up -d --build`, which picks up a newer yt-dlp. Private, members-only and live videos can't be downloaded.
+Downloads use yt-dlp, included in the FamilyTV Docker image. A standalone host needs yt-dlp installed, and downloads are disabled in Android Parent mode when connected to a computer with a pinned certificate. Downloads can fail when YouTube changes its service; rebuilding the server can pick up a newer yt-dlp, but won't necessarily fix the problem. Private, members-only and live videos aren't supported.
 
 ## Sessions
+
+<figure>
+<img src="../img/parent-dashboard.webp" width="1280" height="720" loading="lazy" alt="FamilyTV parent dashboard with viewing session settings visible for the demo profile">
+<figcaption>Open Session beside a profile to choose when viewing ends.</figcaption>
+</figure>
+
 
 A child's screen only plays during a session. Start one from **Session** on a child's profile and choose when it ends:
 
@@ -68,11 +77,13 @@ A child's screen only plays during a session. Start one from **Session** on a ch
 - **After a duration**
 - **Finish by a clock time.** Only videos that fit the time left appear.
 
-Videos never start on their own. When the session ends, the screen shows a short fun fact, or just a message if you turned on **Quiet ending**. You can add your own ending music by putting `session-ending.ogg` in your media folder and turning on **Session-ending music** in the profile.
+The viewer starts a video only when someone selects it. When it finishes, the viewer returns to choices unless the ending rule stops the session. To stop playback from the dashboard, use **End now** or **End after current video** in the active session.
+
+When the session ends, the screen shows a short fun fact, or a message if you selected **Quiet ending**. You can add ending music by putting `session-ending.ogg` in your media folder and turning on **Session-ending music** in the profile. Screen time continues while a video is paused or while the child browses. Changing screens doesn't restart the clock.
 
 ## Screens
 
-Under **Household devices**, choose **Get pairing code**, give the screen a name such as "Den TV", and type the code on the screen. Screens show their name, not a number.
+Under **Screens → Link a screen**, enter a name such as “Den TV” and choose **Get pairing code**. Enter the six-character code on the viewer within ten minutes, or use the one-time viewer link in a separate browser. See [the setup guide](../setup/#connect-your-phone-and-tv) for Android and QR pairing.
 
 Each screen shows one profile at a time; pick it with **Viewing profile**. If you allow starts on a screen, then when a session ends the screen asks **Who is watching** and for your parent PIN. You can choose any child or watch-together group. The screen then shows that choice and starts one video. Five wrong PINs pause starts on every screen for five minutes.
 
@@ -114,7 +125,7 @@ Games are off until you turn them on. Open a profile with **Edit**, open **Games
 
 The child never picks a game; you send one. While a session is running, open that child's **Session** on the dashboard and press **Send Quiz**, **Send True or false**, **Send Picture Detective** or **Send Memory Match**. The game opens on the child's screen within a couple of seconds, or after the current video if one is playing. **Take back** cancels it before it's finished. A game fills the screen with big answer buttons for a remote or a finger, and a row of five stars at the top fills in gold for each right answer. A round is five questions with no timer. After each answer the host says whether it was right, the screen shows the right answer, a **Did you know?** line with the fact and its source, and the child chooses **Next question**. At the end it celebrates with confetti, up to three stars and a title such as **Rising Star!**, then offers only **Back to videos**; the game is then cleared and never starts again by itself. Reduced motion turns the confetti and pop-in off. When viewing time ends, the game closes with the session.
 
-The game host and the other pictures are labeled placeholders until real art is added; see [art needed](https://github.com/JPLuker/FamilyTV/blob/main/docs/ART-NEEDED.md).
+Some spots still show labeled art placeholders. They aren't a gallery of included illustrations. See [the art checklist](https://github.com/JPLuker/FamilyTV/blob/main/docs/ART-NEEDED.md).
 
 Questions come only from the fact library, for the profile's grade and, in a classroom, its subjects. The 40 starter facts have prepared questions and false versions; the library facts don't yet. A fact without a prepared question becomes "Which topic is this fact about?", which needs facts from at least two subjects for an easier quiz and three for the normal one. True or false uses only false versions someone wrote; FamilyTV never changes a fact to make it false. If there isn't enough for a round, that game's button doesn't show.
 
@@ -135,20 +146,23 @@ Each profile can turn on captions, audio description, reduced motion, larger tex
 
 ## Backups and updates
 
-PostgreSQL keeps profiles, approvals, facts, lessons and screens. Your videos stay in your own folder; back them up separately. Follow [backup and recovery](https://github.com/JPLuker/FamilyTV/blob/main/docs/BACKUPS.md) before every update.
+**Computer app:** Stop FamilyTV on the host before backing up its settings folder. The desktop package's `READ-ME-FIRST.txt` lists where the folder lives. Keep the backup and all household credentials private, and back up the source videos separately. To update a background build, open a newer download from the project's own GitHub Actions. Check its version and included instructions before starting it. The launcher replaces the running program, not your video folder.
 
-To update, run these on the server in the FamilyTV folder:
+**Docker:** PostgreSQL stores the household data. Back up the database, the source media and the downloads volume or folder (including fact pictures) separately. Follow the [backup and recovery guide](https://github.com/JPLuker/FamilyTV/blob/main/docs/BACKUPS.md) to verify a restore before updating. Then, in the FamilyTV folder:
 
 ```sh
 git pull
+```
+
+```sh
 docker compose up -d --build
 ```
 
-The [changelog](https://github.com/JPLuker/FamilyTV/blob/main/CHANGELOG.md) lists what changed in each version.
+If you use the Snap override, keep the same Compose files you used to start the app. See the [changelog](https://github.com/JPLuker/FamilyTV/blob/main/CHANGELOG.md) for changes. If upgrading from a build with live TV, back up first. Channels, guides and live tuning were removed; FamilyTV now focuses on on-demand videos.
 
 ## Using AI to Help Manage Your Library
 
-You don't need AI to use FamilyTV, and FamilyTV never sends anything to an AI service. These prompts are for a chat assistant you already use. Copy one, fill in the parts in brackets, and paste it in. Check every suggestion yourself before you act on it: AI can be wrong about what's in a video and about facts.
+You don't need AI to use FamilyTV, and FamilyTV never sends anything to an AI service. These prompts are for a chat assistant you already use. Copy one, fill in the parts in brackets, and paste it in. Check every suggestion yourself: AI can be wrong about videos and facts. Don't paste private family details, account credentials, pairing codes, or unredacted logs into a chat service.
 
 **Screen a show for a young child**
 

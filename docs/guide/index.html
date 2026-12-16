@@ -3,26 +3,70 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Run FamilyTV on your own computer or server, approve videos for each child, and choose when viewing ends.">
-<title>FamilyTV - Pick what plays.</title>
+<meta name="theme-color" content="#291749">
+<meta name="description" content="FamilyTV is a self-hosted video shelf. Import local videos, choose what each child can watch, and set a finish time.">
+<title>FamilyTV | Pick what plays.</title>
 <link rel="stylesheet" href="./assets/playroom.css">
-<script>
-const guideSections = ['install-on-your-server','share-a-plex-folder','if-another-app-uses-port-8080','start-familytv','approve-a-video','connect-your-phone-and-tv','test-a-session','if-setup-gets-stuck','set-up-familytv','set-it-up-by-hand','choosing-a-folder-later','on-a-windows-or-mac-computer','if-windows-or-your-mac-warns-you','stop-or-remove-familytv','about-the-ffmpeg-download'];
-if (guideSections.includes(location.hash.slice(1))) location.replace('./setup/' + location.hash);
-</script>
+<script src="./assets/guide.js" defer></script>
 </head>
-<body>
-<header><span class="brand" aria-label="FamilyTV">Family<b>TV</b></span><nav aria-label="Main"><a href="./setup/">Setup guide</a><a href="./use/">Using FamilyTV</a><a href="https://github.com/JPLuker/FamilyTV">GitHub</a></nav></header>
-<main>
-<section class="hero"><div><h1>Pick what <em>plays.</em></h1><p>Give your child a shelf of videos from your own library. You choose what goes on it and when it's time to stop.</p><a class="button" href="./setup/">Set up FamilyTV</a></div>
-<div class="stage art-slot" aria-hidden="true" data-art="guide-hero"><b>Guide picture</b><small>Art needed</small></div></section>
-<div class="features">
-<section><h2>Use your existing library</h2><p>Point FamilyTV at the same folder Plex uses. Pick the episodes you want to import. Both apps can read the same files.</p></section>
-<section><h2>Choose for each child</h2><p>Approve an episode for one child or several. Each child can browse their own choices on Android TV or in a browser.</p></section>
-<section><h2>Finish by dinner</h2><p>Set a finish time from your phone. FamilyTV shows videos that fit the time left and ends the session at the cutoff.</p></section></div>
-<section class="details"><div><h2>Try the development build</h2><p>FamilyTV runs on a Windows or Mac computer, or in Docker on a home server, and keeps profiles and approvals there. One approved clip is enough to try it. The <a href="./setup/#connect-your-phone-and-tv">TV setup instructions</a> cover pairing and the current test build.</p></div><img src="./img/session.png" width="454" height="343" loading="lazy" alt="Parent dashboard with a 25-minute session selected for Robin"></section>
-<section class="free"><h2>Free, with no catches</h2><p>FamilyTV costs nothing. There are no ads, no subscription, no account with us and no tracking. Your videos and your family's information stay on your own computer.</p><p>The first time you open it, Windows or your Mac may warn you. That's because FamilyTV isn't paid-signed with Microsoft or Apple, not because anything is wrong. <a href="./setup/#if-windows-or-your-mac-warns-you">See how to open it.</a></p></section>
-<section class="report"><h2>Report a problem</h2><p>Issues are monitored. <a href="https://github.com/JPLuker/FamilyTV/issues/new/choose">Report a bug or request a feature on GitHub.</a></p></section>
+<body class="home">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap nav-row">
+<a class="brand" href="./" aria-label="FamilyTV home">Family<b>TV</b></a>
+<nav aria-label="Main"><a href="./setup/">Setup</a><a href="./use/">How to use</a><a href="https://github.com/JPLuker/FamilyTV">GitHub</a></nav>
+</div></header>
+<main id="main">
+<section class="hero">
+<div class="wrap hero-grid">
+  <div class="hero-copy">
+    <p class="eyebrow">A video shelf from your own library</p>
+    <h1>Pick what <em>plays.</em></h1>
+    <p>Add videos from your computer. Choose what goes on each child’s shelf and when watching ends.</p>
+    <a class="button" href="./setup/">Set up FamilyTV <span aria-hidden="true">→</span></a>
+  </div>
+  <figure class="hero-screen">
+    <div class="screen-chrome" aria-hidden="true"><i></i><i></i><i></i><span>FamilyTV viewer</span></div>
+    <img src="./img/viewer-shelf.webp" width="1280" height="720" alt="The FamilyTV browser viewer showing a demo shelf of approved videos" fetchpriority="high">
+    <figcaption>Browser viewer · demo library · <a href="./setup/#screenshots">Image credits</a></figcaption>
+  </figure>
+</div>
+</section>
+<aside class="status">
+<div class="wrap status-inner"><strong>Development preview</strong><span>Try sample videos on a trusted home network. Not ready for unsupervised use or public internet exposure.</span></div>
+</aside>
+<section class="feature library"><div class="wrap feature-grid">
+  <div>
+    <p class="eyebrow">01 / Build the shelf</p>
+    <h2>Start with videos you already have.</h2>
+    <p>Choose a folder, scan it, and approve videos for each profile. FamilyTV can read the same files as Plex or Jellyfin without moving them.</p>
+    <a class="inline" href="./setup/#approve-a-video">Import and approve a video <span aria-hidden="true">→</span></a>
+  </div>
+  <figure class="shot"><img src="./img/setup-approval.webp" width="1280" height="720" loading="lazy" alt="FamilyTV's setup step for selecting videos to approve for a demo profile"><figcaption>Choose what each profile can see during setup.</figcaption></figure>
+</div></section>
+<section class="feature sessions"><div class="wrap feature-grid">
+  <div>
+    <p class="eyebrow">02 / Set the session</p>
+    <h2>Give watching a finish time.</h2>
+    <p>Start a session from the parent dashboard. Choose a timer or a finish time; the viewer shows approved videos that fit the time left.</p>
+    <a class="inline" href="./use/#sessions">How viewing sessions work <span aria-hidden="true">→</span></a>
+  </div>
+  <figure class="shot"><img src="./img/parent-dashboard.webp" width="1280" height="720" loading="lazy" alt="The FamilyTV parent dashboard with session controls for a demo profile"><figcaption>Start or end a session from the parent dashboard.</figcaption></figure>
+</div></section>
+<section class="install"><div class="wrap">
+  <p class="eyebrow">03 / Try it at home</p>
+  <h2>Set up once. Watch on your devices.</h2>
+  <div class="paths">
+    <a href="./setup/#on-a-windows-or-mac-computer"><span aria-hidden="true">01</span><strong>Windows or Mac</strong><small>Set up the computer that holds your videos.</small></a>
+    <a href="./setup/#install-on-your-server"><span aria-hidden="true">02</span><strong>Linux server</strong><small>Use Docker Compose on your home network.</small></a>
+    <a href="./setup/#connect-your-phone-and-tv"><span aria-hidden="true">03</span><strong>TV, tablet or browser</strong><small>Connect a viewer after the server is running.</small></a>
+  </div>
+  <p class="compat-note">Downloads are development builds. The setup guide shows where to get them and how to verify which build you have.</p>
+</div></section>
+<section class="more"><div class="wrap more-grid">
+  <div><p class="eyebrow">Your home server</p><h2>No account with us.</h2><p>Your parent login, profiles and videos live on your FamilyTV server. The optional imports and downloads that use the internet are listed in the project’s network notes.</p><a class="inline" href="https://github.com/JPLuker/FamilyTV#network-connections">See network connections</a></div>
+  <div><p class="eyebrow">Need a hand?</p><h2>Start with the guide.</h2><p>Use the walkthrough to pair a viewer, test a session, or save a backup. Report bugs on GitHub without including pairing codes, IP addresses, or family details.</p><a class="inline" href="https://github.com/JPLuker/FamilyTV/issues/new/choose">Report an issue</a></div>
+</div></section>
 </main>
-<footer><span>© 2026 Joseph Luker</span><nav aria-label="Footer"><a href="./setup/">Setup guide</a><a href="./use/">Using FamilyTV</a><a href="https://github.com/JPLuker/FamilyTV">Source</a><a href="https://github.com/JPLuker/FamilyTV/blob/main/SECURITY.md">Security</a></nav></footer>
-</body></html>
+<footer class="site-footer"><div class="wrap footer-row"><a class="brand" href="./">Family<b>TV</b></a><nav aria-label="Footer"><a href="./setup/">Setup</a><a href="./use/">How to use</a><a href="https://github.com/JPLuker/FamilyTV/blob/main/SECURITY.md">Security</a><a href="https://github.com/JPLuker/FamilyTV">Source</a></nav></div></footer>
+</body>
+</html>
