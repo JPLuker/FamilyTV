@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Run FamilyTV on your own server, approve videos for each child, and choose when viewing ends.">
+<meta name="description" content="Run FamilyTV on your own computer or server, approve videos for each child, and choose when viewing ends.">
 <title>FamilyTV - Pick what plays.</title>
 <link rel="stylesheet" href="./assets/playroom.css">
 <script>
-const guideSections = ['install-on-your-server','share-a-plex-folder','if-another-app-uses-port-8080','start-familytv','approve-a-video','connect-your-phone-and-tv','test-a-session','if-setup-gets-stuck','set-up-familytv','set-it-up-by-hand','choosing-a-folder-later'];
+const guideSections = ['install-on-your-server','share-a-plex-folder','if-another-app-uses-port-8080','start-familytv','approve-a-video','connect-your-phone-and-tv','test-a-session','if-setup-gets-stuck','set-up-familytv','set-it-up-by-hand','choosing-a-folder-later','on-a-windows-or-mac-computer','if-windows-or-your-mac-warns-you'];
 if (guideSections.includes(location.hash.slice(1))) location.replace('./setup/' + location.hash);
 </script>
 </head>
@@ -20,7 +20,8 @@ if (guideSections.includes(location.hash.slice(1))) location.replace('./setup/' 
 <section><h2>Use your existing library</h2><p>Point FamilyTV at the same folder Plex uses. Pick the episodes you want to import. Both apps can read the same files.</p></section>
 <section><h2>Choose for each child</h2><p>Approve an episode for one child or several. Each child can browse their own choices on Android TV or in a browser.</p></section>
 <section><h2>Finish by dinner</h2><p>Set a finish time from your phone. FamilyTV shows videos that fit the time left and ends the session at the cutoff.</p></section></div>
-<section class="details"><div><h2>Try the development build</h2><p>The server runs in Docker and keeps profiles and approvals in your household database. One approved clip is enough to try it. The <a href="./setup/#connect-your-phone-and-tv">TV setup instructions</a> cover pairing and the current test build.</p></div><img src="./img/session.png" width="454" height="343" loading="lazy" alt="Parent dashboard with a 25-minute session selected for Robin"></section>
+<section class="details"><div><h2>Try the development build</h2><p>FamilyTV runs on a Windows or Mac computer, or in Docker on a home server, and keeps profiles and approvals there. One approved clip is enough to try it. The <a href="./setup/#connect-your-phone-and-tv">TV setup instructions</a> cover pairing and the current test build.</p></div><img src="./img/session.png" width="454" height="343" loading="lazy" alt="Parent dashboard with a 25-minute session selected for Robin"></section>
+<section class="free"><h2>Free, with no catches</h2><p>FamilyTV costs nothing. There are no ads, no subscription, no account with us and no tracking. Your videos and your family's information stay on your own computer.</p><p>The first time you open it, Windows or your Mac may warn you. That's because FamilyTV isn't paid-signed with Microsoft or Apple, not because anything is wrong. <a href="./setup/#if-windows-or-your-mac-warns-you">See how to open it.</a></p></section>
 <section class="report"><h2>Report a problem</h2><p>Issues are monitored. <a href="https://github.com/JPLuker/FamilyTV/issues/new/choose">Report a bug or request a feature on GitHub.</a></p></section>
 </main>
 <footer><span>© 2026 Joseph Luker</span><nav aria-label="Footer"><a href="./setup/">Setup guide</a><a href="./use/">Using FamilyTV</a><a href="https://github.com/JPLuker/FamilyTV">Source</a><a href="https://github.com/JPLuker/FamilyTV/blob/main/SECURITY.md">Security</a></nav></footer>
