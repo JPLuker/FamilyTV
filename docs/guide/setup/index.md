@@ -14,6 +14,7 @@ There are two ways to install it. Most families should use the computer app.
 
 <nav class="jump" aria-label="Guide sections">
 <a href="#on-a-windows-or-mac-computer">Computer app</a>
+<a href="#if-windows-or-your-mac-warns-you">Windows or Mac warning</a>
 <a href="#install-on-your-server">Server install</a>
 <a href="#approve-a-video">Approve a video</a>
 <a href="#connect-your-phone-and-tv">Pair your TV</a>
@@ -26,8 +27,10 @@ There are two ways to install it. Most families should use the computer app.
 1. Download the FamilyTV zip for your computer: **windows-amd64** for Windows, **mac-arm64** for a Mac from 2020 or later, **mac-amd64** for an older Mac. The test builds are on each [GitHub build](https://github.com/JPLuker/FamilyTV/actions/workflows/ci.yml) under **FamilyTV-computer-app**.
 2. Open the zip and move the FamilyTV folder somewhere you'll find it, like your Documents folder.
 3. Start FamilyTV:
-   - **Windows:** double-click **FamilyTV.exe**. If Windows says "Windows protected your PC", choose **More info**, then **Run anyway**. When Windows asks whether FamilyTV may use the network, choose **Allow**.
-   - **Mac:** right-click **FamilyTV** and choose **Open**, then **Open** again. If your Mac still won't open it, go to **System Settings → Privacy & Security** and choose **Open Anyway**.
+   - **Windows:** double-click **FamilyTV.exe**. When Windows asks whether FamilyTV may use the network, choose **Allow**.
+   - **Mac:** double-click **FamilyTV**.
+
+   The first time, Windows or your Mac will probably warn you. [Here's why, and how to open it.](#if-windows-or-your-mac-warns-you)
 4. A small window opens. Keep it open: closing it stops FamilyTV. Your browser opens FamilyTV's setup page by itself.
 5. Make a parent password. This only works on the computer running FamilyTV, so nobody else on your Wi-Fi can do it first.
 6. Follow the steps. At **Find your videos**, choose where your videos are, like **Videos** or an external drive, then the folder inside it, and choose **Use this folder and find videos**.
@@ -39,6 +42,31 @@ If the setup page says FamilyTV needs FFmpeg, follow the steps it shows, then cl
 **Keep the computer on** while your family watches, with FamilyTV's window open. Your settings are kept in `%AppData%\FamilyTV` on Windows and `~/Library/Application Support/FamilyTV` on a Mac.
 
 **The TV app can't link to the computer app yet,** because it only accepts HTTPS addresses. Until it can, open FamilyTV's address in a browser on the TV, or on a laptop plugged into the TV, and use **Link a screen** in the dashboard.
+
+## If Windows or your Mac warns you
+
+FamilyTV is free, with no catches. There are no ads, no subscription, no account with us and no tracking, and your videos and your family's information stay on your own computer.
+
+Microsoft and Apple charge developers every year to "sign" their apps. FamilyTV isn't paid-signed, so the first time you open it, your computer says it doesn't know who made it. That's all the warning means. You only need to get past it once.
+
+**On Windows**
+
+1. Double-click **FamilyTV.exe**. A blue box says "Windows protected your PC".
+2. Choose **More info**. A **Run anyway** button appears.
+3. Choose **Run anyway**.
+4. If Windows asks whether FamilyTV may use public and private networks, choose **Allow**. Your phone and TV need this to reach FamilyTV.
+
+**On a Mac**
+
+1. Double-click **FamilyTV**. Your Mac says FamilyTV can't be opened, or "Not Opened". Choose **Done** (or **OK**).
+2. Open the Apple menu and choose **System Settings**, then **Privacy & Security** on the left.
+3. Scroll down to **Security**. Next to the line about FamilyTV, choose **Open Anyway**, then enter your Mac's password.
+4. Double-click **FamilyTV** again and choose **Open Anyway**.
+5. If your Mac asks whether FamilyTV may accept incoming network connections, or find devices on your local network, choose **Allow**.
+
+On an older Mac, you can instead right-click **FamilyTV**, choose **Open**, then choose **Open** again.
+
+If you'd rather check FamilyTV first, all of its code is on [GitHub](https://github.com/JPLuker/FamilyTV), and each download is built there by GitHub, from that code.
 
 ## Install on your server
 

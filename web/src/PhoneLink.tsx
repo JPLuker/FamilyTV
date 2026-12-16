@@ -1,5 +1,6 @@
 import {useEffect,useState} from 'react'
 import {request} from './api'
+import QrCode from './QrCode'
 
 type Computer={phone_address:string}
 
@@ -14,8 +15,13 @@ export default function PhoneLink(){
   if(!address)return null
   return <aside className="phone-link" aria-labelledby="phone-link-title">
     <h2 id="phone-link-title">Use FamilyTV on your phone</h2>
-    <p>On a phone connected to the same Wi-Fi as this computer, open the browser and type:</p>
-    <p className="phone-address"><a href={address}>{address.replace(/^http:\/\//,'')}</a></p>
+    <div className="phone-link-body">
+      <QrCode text={address} label={'QR code that opens '+address}/>
+      <div>
+        <p>Connect your phone to the same Wi-Fi as this computer, then point its camera at the code and tap the link. You can also type this address in the phone's browser:</p>
+        <p className="phone-address"><a href={address}>{address.replace(/^http:\/\//,'')}</a></p>
+      </div>
+    </div>
     <p className="hint">Add it to your home screen or bookmarks so you can find it again. This computer needs to stay on, with FamilyTV open, while your family watches.</p>
   </aside>
 }

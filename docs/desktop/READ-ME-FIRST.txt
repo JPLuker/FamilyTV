@@ -6,17 +6,27 @@ and your TV connect to it over your Wi-Fi. Nothing goes to the internet.
 
 Start FamilyTV
 --------------
+FamilyTV is free, with no catches: no ads, no subscription, no account with
+us and no tracking. Microsoft and Apple charge developers to "sign" apps, and
+FamilyTV isn't paid-signed, so the first time you open it your computer warns
+that it doesn't know who made it. You only need to get past this once.
+
 Windows:
   1. Double-click FamilyTV.exe.
   2. If Windows says "Windows protected your PC", choose "More info", then
-     "Run anyway". This copy of FamilyTV isn't signed yet.
+     "Run anyway".
   3. If Windows asks whether FamilyTV may use the network, choose "Allow" so
      your phone and TV can reach it.
 
 Mac:
-  1. Right-click (or Control-click) FamilyTV and choose "Open".
-  2. If your Mac says it can't check the app, choose "Open" again, or go to
-     System Settings > Privacy & Security and choose "Open Anyway".
+  1. Double-click FamilyTV. Your Mac says it can't be opened. Choose "Done".
+  2. Open System Settings > Privacy & Security, scroll down to Security, and
+     choose "Open Anyway" next to the line about FamilyTV. Enter your Mac's
+     password.
+  3. Double-click FamilyTV again and choose "Open Anyway".
+  4. If your Mac asks whether FamilyTV may find devices on your local network
+     or accept incoming connections, choose "Allow".
+  (On an older Mac, right-click FamilyTV, choose "Open", then "Open" again.)
 
 Linux:
   Double-click FamilyTV, or run ./FamilyTV in a terminal.

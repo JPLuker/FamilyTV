@@ -1,13 +1,14 @@
 {
   "name": "familytv-parent",
   "private": true,
-  "version": "0.45.0",
+  "version": "0.45.1",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc -b && vite build"
   },
   "dependencies": {
+    "qrcode-generator": "^2.0.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

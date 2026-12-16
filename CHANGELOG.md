@@ -2,6 +2,13 @@
 
 Versions follow `web/package.json`. History before 0.35.0 is in HANDOFF.md.
 
+## [0.45.1] — 2026-12-16
+### Added
+- In the computer app, the phone card shows a QR code. Parents point the phone's camera at it to open FamilyTV, with no address to type. It uses the small MIT-licensed `qrcode-generator` package and draws dark on white in every theme.
+- The website and setup guide explain that FamilyTV is free with no catches, why Windows and macOS warn about it the first time (it isn't paid-signed), and how to get past each warning, step by step. READ-ME-FIRST.txt says the same.
+### Changed
+- The Mac steps follow current macOS, where Open Anyway in Privacy & Security replaces right-click Open.
+
 ## [0.45.0] — 2026-12-16
 ### Added
 - A FamilyTV app for Windows, Mac and Linux computers, for families without a server. Double-click it and the browser opens setup by itself. It needs no Docker, database or terminal. It keeps its settings in the computer's usual app-settings folder and picks a free port, and running it again opens the browser on the copy already running. `scripts/build-desktop.sh` builds the zips, each with a READ-ME-FIRST.txt, and CI builds them and runs a start-to-scan check on Windows, Mac and Linux.
