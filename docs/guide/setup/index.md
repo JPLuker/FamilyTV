@@ -5,15 +5,40 @@ title: FamilyTV setup guide
 
 # Set up FamilyTV
 
-FamilyTV runs on your server. You manage it from a browser on your phone or computer, and your child watches in a browser or the Android app. GitHub Pages hosts this guide. Your dashboard, videos and profiles stay on your server.
+FamilyTV runs on a computer at home that has your family's videos. You manage it from a browser on your phone or computer, and your child watches on a TV, tablet or browser. Your videos and profiles stay on that computer.
+
+There are two ways to install it. Most families should use the computer app.
+
+- **On a Windows or Mac computer:** download one file and double-click it. No other programs to install, apart from FFmpeg if FamilyTV asks for it.
+- **On a home server with Docker:** for people who already run Plex or Jellyfin on a Linux server.
 
 <nav class="jump" aria-label="Guide sections">
-<a href="#install-on-your-server">Install</a>
+<a href="#on-a-windows-or-mac-computer">Computer app</a>
+<a href="#install-on-your-server">Server install</a>
 <a href="#approve-a-video">Approve a video</a>
 <a href="#connect-your-phone-and-tv">Pair your TV</a>
 <a href="#test-a-session">Test a session</a>
 <a href="#if-setup-gets-stuck">Troubleshooting</a>
 </nav>
+
+## On a Windows or Mac computer
+
+1. Download the FamilyTV zip for your computer: **windows-amd64** for Windows, **mac-arm64** for a Mac from 2020 or later, **mac-amd64** for an older Mac. The test builds are on each [GitHub build](https://github.com/JPLuker/FamilyTV/actions/workflows/ci.yml) under **FamilyTV-computer-app**.
+2. Open the zip and move the FamilyTV folder somewhere you'll find it, like your Documents folder.
+3. Start FamilyTV:
+   - **Windows:** double-click **FamilyTV.exe**. If Windows says "Windows protected your PC", choose **More info**, then **Run anyway**. When Windows asks whether FamilyTV may use the network, choose **Allow**.
+   - **Mac:** right-click **FamilyTV** and choose **Open**, then **Open** again. If your Mac still won't open it, go to **System Settings → Privacy & Security** and choose **Open Anyway**.
+4. A small window opens. Keep it open: closing it stops FamilyTV. Your browser opens FamilyTV's setup page by itself.
+5. Make a parent password. This only works on the computer running FamilyTV, so nobody else on your Wi-Fi can do it first.
+6. Follow the steps. At **Find your videos**, choose where your videos are, like **Videos** or an external drive, then the folder inside it, and choose **Use this folder and find videos**.
+
+If the setup page says FamilyTV needs FFmpeg, follow the steps it shows, then close FamilyTV's window and open FamilyTV again.
+
+**On your phone:** the dashboard shows an address like `192.168.1.20:8080`. Type it into your phone's browser while the phone is on the same Wi-Fi, and bookmark it.
+
+**Keep the computer on** while your family watches, with FamilyTV's window open. Your settings are kept in `%AppData%\FamilyTV` on Windows and `~/Library/Application Support/FamilyTV` on a Mac.
+
+**The TV app can't link to the computer app yet,** because it only accepts HTTPS addresses. Until it can, open FamilyTV's address in a browser on the TV, or on a laptop plugged into the TV, and use **Link a screen** in the dashboard.
 
 ## Install on your server
 

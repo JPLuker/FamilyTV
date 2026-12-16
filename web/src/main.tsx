@@ -8,6 +8,7 @@ import MediaLibrary from './MediaLibrary'
 import FactLibrary from './FactLibrary'
 import Lessons from './Lessons'
 import GettingStarted from './GettingStarted'
+import PhoneLink from './PhoneLink'
 import SetupGuide from './SetupGuide'
 import {ApiError,errorMessage,request} from './api'
 import './style.css'
@@ -110,6 +111,7 @@ function App() {
     : phase==='dashboard' ? <section aria-labelledby="welcome">
       <div className="welcome-card"><h1 id="welcome">Dashboard</h1><ToyTV/></div>
       <GettingStarted revision={profileRevision+mediaRevision+setupRevision+(hasApproval?1:0)} open={step=>{setGuideStep(step);setPhase('guide')}}/>
+      <PhoneLink/>
       <DevicePairing challenge={incomingTV} onPaired={()=>{setIncomingTV(undefined);setSetupRevision(n=>n+1)}} profileRevision={profileRevision}/> 
       <Profiles onExpired={onExpired} onProfiles={setHasProfiles} onChanged={()=>setProfileRevision(n=>n+1)} factRevision={factRevision}/>
       <MediaLibrary profileRevision={profileRevision} onApproval={setHasApproval} onMedia={mediaChanged}/>

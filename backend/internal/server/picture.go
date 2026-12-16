@@ -3,7 +3,6 @@ package server
 import (
 	"context"
 	"net/http"
-	"os"
 	"os/exec"
 	"sync"
 	"time"
@@ -58,8 +57,9 @@ func (s *Server) picture(w http.ResponseWriter, r *http.Request) {
 			http.NotFound(w, r)
 			return
 		}
-		cmd := exec.CommandContext(ctx, "ffmpeg", "-v", "error", "-protocol_whitelist", "file", "-format_whitelist", "mov,matroska,webm", "-threads", "1", "-i", "/proc/self/fd/3", "-an", "-sn", "-vf", "scale=240:135:force_original_aspect_ratio=decrease", "-frames:v", "1", "-threads", "1", "-c:v", "mjpeg", "-f", "image2pipe", "pipe:1")
-		cmd.ExtraFiles = []*os.File{f}
+		cmd := exec.CommandContext(ctx, toolPath("ffmpeg"), "-v", "error", "-protocol_whitelist", "file", "-format_whitelist", "mov,matroska,webm", "-threads", "1", "-i")
+		cmd.Args = append(cmd.Args, ffFiles(cmd, f)...)
+		cmd.Args = append(cmd.Args, "-an", "-sn", "-vf", "scale=240:135:force_original_aspect_ratio=decrease", "-frames:v", "1", "-threads", "1", "-c:v", "mjpeg", "-f", "image2pipe", "pipe:1")
 		frame, err = cmd.Output()
 		if err != nil || len(frame) == 0 || len(frame) > 256<<10 {
 			http.NotFound(w, r)

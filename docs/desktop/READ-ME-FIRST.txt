@@ -1,0 +1,48 @@
+FamilyTV for your computer
+==========================
+
+FamilyTV runs on a computer at home that has your family's videos. Your phone
+and your TV connect to it over your Wi-Fi. Nothing goes to the internet.
+
+Start FamilyTV
+--------------
+Windows:
+  1. Double-click FamilyTV.exe.
+  2. If Windows says "Windows protected your PC", choose "More info", then
+     "Run anyway". This copy of FamilyTV isn't signed yet.
+  3. If Windows asks whether FamilyTV may use the network, choose "Allow" so
+     your phone and TV can reach it.
+
+Mac:
+  1. Right-click (or Control-click) FamilyTV and choose "Open".
+  2. If your Mac says it can't check the app, choose "Open" again, or go to
+     System Settings > Privacy & Security and choose "Open Anyway".
+
+Linux:
+  Double-click FamilyTV, or run ./FamilyTV in a terminal.
+
+A small window opens and stays open while FamilyTV runs, and your browser
+opens FamilyTV's setup page. Closing that small window stops FamilyTV.
+
+Set it up
+---------
+Your browser walks you through it:
+  1. Make a parent password.
+  2. Add your children.
+  3. Show FamilyTV where your videos are (a folder or an external drive).
+  4. Tick the videos each child may watch.
+  5. Link the TV.
+
+FamilyTV also needs a free program called FFmpeg to read videos. If it's
+missing, the setup page says how to add it.
+
+Use it on your phone
+--------------------
+The setup page and the small window both show an address like
+http://192.168.1.20:8080. Type it into your phone's browser while the phone
+is on the same Wi-Fi, and bookmark it.
+
+Your family's settings are kept on this computer only:
+  Windows:  %AppData%\FamilyTV
+  Mac:      ~/Library/Application Support/FamilyTV
+  Linux:    ~/.config/FamilyTV

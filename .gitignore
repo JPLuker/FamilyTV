@@ -13,3 +13,7 @@ web/playwright-report/
 android-tv/.gradle/
 android-tv/**/build/
 android-tv/local.properties
+
+backend/internal/webui/dist/*
+!backend/internal/webui/dist/README.txt
+/dist-desktop/

@@ -3,6 +3,7 @@ import {ApiError,errorMessage,request} from './api'
 import {avatars} from './avatars'
 import {Scanner} from './CatalogTools'
 import type {ReviewedMedia} from './MediaReview'
+import PhoneLink from './PhoneLink'
 
 export type Setup={profiles:boolean;videos:boolean;approved:boolean;pin:boolean;screens:number}
 type Child={id:string;name:string;kind?:string;avatar?:string}
@@ -154,6 +155,7 @@ export default function SetupGuide({start,onClose,onExpired,onChanged}:{start?:n
   if(step>=total)return <section className="setup" aria-labelledby="setup-title">
     <h1 id="setup-title" tabIndex={-1}>{firstOpenStep(setup)>=total?'All set':'Setup paused'}</h1>
     <p>{firstOpenStep(setup)>=total?'Start a video from the TV with your PIN, or from a child’s profile here.':`${setupSteps.filter((_,i)=>!stepDone(setup,i)).length} steps left. Finish them any time from the dashboard.`}</p>
+    <PhoneLink/>
     <button className="primary" onClick={onClose}>Open dashboard</button>
   </section>
   const done=stepDone(setup,step)
@@ -168,7 +170,7 @@ export default function SetupGuide({start,onClose,onExpired,onChanged}:{start?:n
     <h1 id="setup-title" tabIndex={-1}>{setupSteps[step]}</h1>
     <p className="setup-lede">{[
       'Each child gets their own videos and limits.',
-      'FamilyTV finds videos in your media folder. Children see none of them until you approve.',
+      'Show FamilyTV the folder or drive with your videos. Children see none of them until you approve.',
       'Tick the videos this child may watch.',
       'You type it on a TV to start a video. Keep it from the children.',
       'Pair the screen your child watches on.',

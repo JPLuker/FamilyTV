@@ -28,7 +28,7 @@ func openCachedConversion(key string) (*os.File, error) {
 	if cachedConversion.file == nil || cachedConversion.key != key {
 		return nil, nil
 	}
-	return os.Open("/proc/self/fd/" + strconv.Itoa(int(cachedConversion.file.Fd())))
+	return reopenConversion(cachedConversion.file)
 }
 
 func compatibilityFile(ctx context.Context, m Media, input *os.File, force bool, allowed func() bool) (*os.File, error) {
@@ -54,12 +54,8 @@ func compatibilityFile(ctx context.Context, m Media, input *os.File, force bool,
 		return file, err
 	}
 
-	output, err := os.CreateTemp("", "familytv-play-*.mp4")
+	output, err := newConversionFile()
 	if err != nil {
-		return nil, err
-	}
-	if err = os.Remove(output.Name()); err != nil {
-		output.Close()
 		return nil, err
 	}
 	// Cancel preparation if the parent stops playback or changes eligibility.
@@ -84,12 +80,12 @@ func compatibilityFile(ctx context.Context, m Media, input *os.File, force bool,
 	cancel()
 	<-done
 	if err != nil || !allowed() {
-		output.Close()
+		dropConversion(output)
 		return nil, errors.New("conversion interrupted")
 	}
 	cachedConversion.Lock()
 	if cachedConversion.file != nil {
-		cachedConversion.file.Close()
+		dropConversion(cachedConversion.file)
 	}
 	cachedConversion.file = output
 	cachedConversion.key = key
@@ -118,7 +114,7 @@ func convertMP4(ctx context.Context, input, output *os.File, force bool) error {
 			audioIndex++
 		}
 	}
-	args := []string{"-nostdin", "-v", "error", "-y", "-protocol_whitelist", "file", "-format_whitelist", "mov,matroska,webm", "-threads", "2", "-i", "/proc/self/fd/3", "-map", "0:V:0", "-map", fmt.Sprintf("0:a:%d?", selectedAudio), "-map_metadata", "-1", "-map_chapters", "-1"}
+	args := []string{"-nostdin", "-v", "error", "-y", "-protocol_whitelist", "file", "-format_whitelist", "mov,matroska,webm", "-threads", "2", "-i", "%INPUT%", "-map", "0:V:0", "-map", fmt.Sprintf("0:a:%d?", selectedAudio), "-map_metadata", "-1", "-map_chapters", "-1"}
 	if video == "h264" && !force {
 		args = append(args, "-c:v", "copy")
 	} else {
@@ -129,9 +125,15 @@ func convertMP4(ctx context.Context, input, output *os.File, force bool) error {
 	} else {
 		args = append(args, "-c:a", "aac", "-ac", "2", "-b:a", "128k")
 	}
-	args = append(args, "-fs", strconv.Itoa(maxConversionBytes), "-f", "mp4", "/proc/self/fd/4")
-	cmd := exec.CommandContext(ctx, "ffmpeg", args...)
-	cmd.ExtraFiles = []*os.File{input, output}
+	cmd := exec.CommandContext(ctx, toolPath("ffmpeg"))
+	paths := ffFiles(cmd, input, output)
+	args = append(args, "-fs", strconv.Itoa(maxConversionBytes), "-f", "mp4", paths[1])
+	for i, arg := range args {
+		if arg == "%INPUT%" {
+			args[i] = paths[0]
+		}
+	}
+	cmd.Args = append(cmd.Args, args...)
 	if err := cmd.Run(); err != nil {
 		return err
 	}

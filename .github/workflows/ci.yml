@@ -67,3 +67,58 @@ jobs:
           name: FamilyTV-Android-debug
           path: android-tv/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+  desktop-build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: FAMILYTV_REBUILD_WEB=1 bash scripts/build-desktop.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FamilyTV-computer-app
+          path: dist-desktop/*.zip
+          if-no-files-found: error
+
+  desktop-smoke:
+    needs: desktop-build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            app: linux-amd64/FamilyTV
+          - os: windows-latest
+            app: windows-amd64/FamilyTV.exe
+          - os: macos-latest
+            app: mac-arm64/FamilyTV
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: FamilyTV-computer-app
+          path: zips
+      - name: Install FFmpeg
+        run: |
+          case "$RUNNER_OS" in
+            Linux) sudo apt-get update -q && sudo apt-get install -yq ffmpeg ;;
+            macOS) brew install ffmpeg ;;
+            Windows) choco install ffmpeg -y --no-progress ;;
+          esac
+      - name: Unzip
+        run: |
+          cd zips
+          for z in *.zip; do unzip -q "$z"; done
+      - run: |
+          app=$(ls -d zips/FamilyTV-*-${{ matrix.app }})
+          chmod +x "$app"
+          bash scripts/desktop-smoke.sh "$app"

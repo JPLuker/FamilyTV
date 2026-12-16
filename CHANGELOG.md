@@ -2,6 +2,22 @@
 
 Versions follow `web/package.json`. History before 0.35.0 is in HANDOFF.md.
 
+## [0.45.0] — 2026-12-16
+### Added
+- A FamilyTV app for Windows, Mac and Linux computers, for families without a server. Double-click it and the browser opens setup by itself. It needs no Docker, database or terminal. It keeps its settings in the computer's usual app-settings folder and picks a free port, and running it again opens the browser on the copy already running. `scripts/build-desktop.sh` builds the zips, each with a READ-ME-FIRST.txt, and CI builds them and runs a start-to-scan check on Windows, Mac and Linux.
+- In the computer app, setup asks "Where are your videos?" and lists the Videos, Movies, Downloads and Desktop folders and any plugged-in drives, so parents pick their videos folder in the browser and never type a path.
+- In the computer app, the dashboard shows the address to type on a phone on the same Wi-Fi.
+- If FFmpeg is missing, setup says so before a scan and shows the steps for that computer. FamilyTV also finds FFmpeg next to itself or in an `ffmpeg` folder beside it.
+### Changed
+- Reading and converting videos now works on Windows and Mac as well as Linux.
+- In the computer app, only the computer running FamilyTV can create the parent account, so nobody else on the Wi-Fi can take over a fresh install.
+- A fresh install no longer shows a failed scan before a videos folder is chosen; automatic scans wait for one, and Scan now stays hidden until then.
+- The folder buttons are renamed "Back up a folder" and "Use this folder and find videos".
+- The setup guide puts the computer app first and the Docker install second.
+### Known limits
+- The TV app can't link to the computer app yet, because release TV builds accept HTTPS addresses only. A browser on the TV works.
+- The Windows and Mac apps aren't code-signed, so Windows SmartScreen and macOS Gatekeeper warn on first start. READ-ME-FIRST.txt shows how to open it anyway.
+
 ## [0.44.1] — 2026-12-16
 ### Fixed
 - A browser test expected every Weather ending fact to credit the National Weather Service. Weather now also has library facts from Wikipedia, so the test accepts either source. It failed in CI about half the time.

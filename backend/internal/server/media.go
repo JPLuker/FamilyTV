@@ -85,8 +85,8 @@ func probeMedia(ctx context.Context, file *os.File) (float64, []MediaStream, err
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
 	// Probe the already-open file descriptor. Permit only the supported local containers.
-	cmd := exec.CommandContext(ctx, "ffprobe", "-v", "error", "-protocol_whitelist", "file", "-format_whitelist", "mov,matroska,webm", "-show_entries", "stream=codec_type,codec_name:stream_disposition=attached_pic,default:format=duration", "-of", "json", "/proc/self/fd/3")
-	cmd.ExtraFiles = []*os.File{file}
+	cmd := exec.CommandContext(ctx, toolPath("ffprobe"), "-v", "error", "-protocol_whitelist", "file", "-format_whitelist", "mov,matroska,webm", "-show_entries", "stream=codec_type,codec_name:stream_disposition=attached_pic,default:format=duration", "-of", "json")
+	cmd.Args = append(cmd.Args, ffFiles(cmd, file)...)
 	output, err := cmd.Output()
 	if err != nil {
 		return 0, nil, err

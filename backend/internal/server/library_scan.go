@@ -53,7 +53,7 @@ func (s *Server) StartLibraryScanner(ctx context.Context) {
 }
 func (s *LibraryScanner) schedule() {
 	if os.Getenv("FAMILYTV_SCAN_ON_START") != "false" {
-		s.start()
+		s.automatic()
 	}
 	t := time.NewTicker(time.Hour)
 	defer t.Stop()
@@ -62,9 +62,18 @@ func (s *LibraryScanner) schedule() {
 		case <-s.ctx.Done():
 			return
 		case <-t.C:
-			s.start()
+			s.automatic()
 		}
 	}
+}
+
+// automatic scans wait quietly until a videos folder is chosen, so a fresh
+// computer install doesn't greet the parent with a failed scan.
+func (s *LibraryScanner) automatic() {
+	if os.Getenv("FAMILYTV_MEDIA_DIR") == "" {
+		return
+	}
+	s.start()
 }
 func (s *LibraryScanner) start() {
 	s.mu.Lock()
@@ -91,12 +100,20 @@ func (s *LibraryScanner) run() {
 		failed("Library unavailable.")
 		return
 	}
+	if os.Getenv("FAMILYTV_MEDIA_DIR") == "" {
+		failed("Choose the folder with your videos first.")
+		return
+	}
 	root, err := os.OpenRoot(os.Getenv("FAMILYTV_MEDIA_DIR"))
 	if err != nil {
 		failed("Media folder unavailable.")
 		return
 	}
 	defer root.Close()
+	if videoToolsMissing() {
+		failed("FamilyTV needs FFmpeg to read your videos. The setup guide shows how to add it.")
+		return
+	}
 	folder = defaultFolder(folder)
 	if !libraryDirectory(root, folder) {
 		failed("Selected folder unavailable.")

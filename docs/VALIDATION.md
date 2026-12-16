@@ -2,6 +2,8 @@
 
 This records what was checked automatically for 0.43.1 on 2026-12-16, and what only a person can check. Passing automated checks is not household testing. Joseph signs off M8 on real devices.
 
+**0.45.0 (computer app), 2026-12-16:** `go test -race ./...` with PostgreSQL, `go vet` for Linux, Windows and Mac, the web build and Playwright were rerun. New tests check that only the computer itself can create the parent account, choosing the videos folder, serving the built-in pages, finding FFmpeg in its own folder and that a scan asks for a folder first. `scripts/desktop-smoke.sh` started the Linux build with an empty settings folder and ran setup, folder choice, a scan that found the test video, and a restart that kept the folder. CI runs the same check on Windows and Mac. Not run: the app on a real Windows PC or Mac, with SmartScreen, Gatekeeper or a firewall prompt, or from a phone.
+
 **0.44.0 (shipped fact library), 2026-12-16:** `go test ./...` with PostgreSQL 16, with and without `-race`, `go vet`, the web build and all 9 Playwright tests with axe were rerun and pass. New tests check that every shipped fact is valid with an https source, that no fact repeats, that starter facts keep their game questions and that subjects take turns when facts are picked. The Compose smoke test, the LukerPlus-like run and setup.sh weren't rerun for this version; nothing they cover changed.
 
 ## Checked automatically

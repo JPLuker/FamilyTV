@@ -5,6 +5,10 @@ Self-hosted parent-controlled children's video platform. **Pre-release developme
 [FamilyTV](https://jpluker.github.io/FamilyTV/) · [Setup guide](https://jpluker.github.io/FamilyTV/setup/) · [Read the guide on GitHub](docs/guide/setup/index.md)
 
 ## Run
+
+**On a Windows or Mac computer:** download the FamilyTV zip for your computer (built by CI as the `FamilyTV-computer-app` artifact; `scripts/build-desktop.sh` makes it locally), open it and double-click FamilyTV. The browser opens setup by itself, and you pick your videos folder there. See `docs/desktop/READ-ME-FIRST.txt`. The TV app can't link to it yet, because release TV builds accept HTTPS only.
+
+**On a Linux server with Docker:**
 ```sh
 ./setup.sh
 ```

@@ -10,6 +10,7 @@ export function Scanner({refresh,compact}:{refresh:()=>void;compact?:boolean}){
   const [submitting,setSubmitting]=useState(false)
   const [error,setError]=useState('')
   const [revision,setRevision]=useState(0)
+  const [ready,setReady]=useState(true)
   const lastFinish=useRef(0)
   useEffect(()=>{
     let live=true
@@ -34,10 +35,10 @@ export function Scanner({refresh,compact}:{refresh:()=>void;compact?:boolean}){
     catch(e){setError(errorMessage(e))}finally{setSubmitting(false)}
   }
   return <section aria-label={compact?'Library scan':undefined}>{!compact&&<h3>Library scan</h3>}
-    <LibraryFolder scanning={Boolean(scan?.running)} onScan={()=>setRevision(n=>n+1)}/>
+    <LibraryFolder scanning={Boolean(scan?.running)} onScan={()=>setRevision(n=>n+1)} onReady={setReady}/>
     {!compact&&<p>At startup and every hour FamilyTV imports new videos from your media folder and its subfolders. Review them together in the approval queue.</p>}
-    <button id="scan-library" disabled={submitting||scan?.running} onClick={start}>Scan now</button>
-    {scan&&(scan.running||scan.finished>0)&&<p role="status">{scan.running?'Scanning…':'Scan complete.'} Imported {scan.imported} · skipped {scan.skipped} · failed {scan.failed}. {scan.last_error} {!scan.running&&!scan.imported&&!scan.skipped&&!scan.failed&&'No supported videos found. Choose the folder that contains your videos.'}</p>}
+    {ready&&<button id="scan-library" disabled={submitting||scan?.running} onClick={start}>Scan now</button>}
+    {ready&&scan&&(scan.running||scan.finished>0)&&<p role="status">{scan.running?'Scanning…':'Scan complete.'} Imported {scan.imported} · skipped {scan.skipped} · failed {scan.failed}. {scan.last_error} {!scan.running&&!scan.imported&&!scan.skipped&&!scan.failed&&'No supported videos found. Choose the folder that contains your videos.'}</p>}
     {error&&<p role="alert">{error}</p>}
   </section>
 }

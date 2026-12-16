@@ -9,11 +9,13 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"io/fs"
 	"maps"
 	"net"
 	"net/http"
 	"net/url"
 	"os"
+	"path"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -57,6 +59,8 @@ type Server struct {
 	data          state
 	secureCookies bool
 	save          func(state) error
+	desktop       *DesktopOptions
+	webFiles      fs.FS
 }
 
 func New(path string, secure bool) (*Server, error) {
@@ -181,6 +185,12 @@ func (s *Server) Routes() http.Handler {
 		defer s.mu.Unlock()
 		if s.data.Account != nil {
 			write(w, 409, map[string]string{"error": "already configured"})
+			return
+		}
+		// The computer app listens on the home network, so only the computer
+		// itself may create the parent account.
+		if s.desktop != nil && !fromThisComputer(r) {
+			write(w, 403, map[string]string{"error": "Create your parent account on the computer running FamilyTV first."})
 			return
 		}
 		salt := token()
@@ -350,6 +360,8 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("POST /api/media/youtube", s.youtubeDownloads)
 	mux.HandleFunc("GET /api/media/library-folder", s.libraryFolder)
 	mux.HandleFunc("PUT /api/media/library-folder", s.libraryFolder)
+	mux.HandleFunc("GET /api/media/places", s.mediaPlaces)
+	mux.HandleFunc("PUT /api/media/places", s.mediaPlaces)
 	mux.HandleFunc("GET /api/media/scan", s.scanMedia)
 	mux.HandleFunc("PUT /api/media/{id}/metadata", s.editMetadata)
 	mux.HandleFunc("DELETE /api/media/{id}/metadata", s.editMetadata)
@@ -397,8 +409,27 @@ func (s *Server) Routes() http.Handler {
 			"approved": approved,
 			"pin":      s.data.Account != nil && s.data.Account.PINHash != "",
 			"screens":  len(s.data.Devices[householdDevices].Screens),
-		}})
+		}, "computer": s.desktopInfo()})
 	})
+	if s.webFiles != nil && os.Getenv("FAMILYTV_WEB_DIR") == "" {
+		files := http.FileServerFS(s.webFiles)
+		mux.Handle("GET /", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if strings.HasPrefix(r.URL.Path, "/api/") {
+				http.NotFound(w, r)
+				return
+			}
+			name := strings.TrimPrefix(path.Clean(r.URL.Path), "/")
+			if name == "" || name == "index.html" {
+				serveIndex(w, r, s.webFiles)
+				return
+			}
+			if info, e := fs.Stat(s.webFiles, name); e != nil || info.IsDir() {
+				serveIndex(w, r, s.webFiles)
+				return
+			}
+			files.ServeHTTP(w, r)
+		}))
+	}
 	if dir := os.Getenv("FAMILYTV_WEB_DIR"); dir != "" {
 		fs := http.FileServer(http.Dir(dir))
 		mux.Handle("GET /", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
