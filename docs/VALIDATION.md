@@ -2,11 +2,13 @@
 
 This records what was checked automatically for 0.43.1 on 2026-12-16, and what only a person can check. Passing automated checks is not household testing. Joseph signs off M8 on real devices.
 
+**0.44.0 (shipped fact library), 2026-12-16:** `go test ./...` with PostgreSQL 16, with and without `-race`, `go vet`, the web build and all 9 Playwright tests with axe were rerun and pass. New tests check that every shipped fact is valid with an https source, that no fact repeats, that starter facts keep their game questions and that subjects take turns when facts are picked. The Compose smoke test, the LukerPlus-like run and setup.sh weren't rerun for this version; nothing they cover changed.
+
 ## Checked automatically
 
 | Area | What ran | Result |
 | --- | --- | --- |
-| Server logic and security | `go test ./...` with PostgreSQL 17 and `go vet ./...`. Covers parent-only endpoints, login and PIN attempt limits, approval enforcement, revocation, session deadlines, screen pairing, starting any child on a screen, watch-together approvals, fun facts and lessons, parent-sent games, YouTube downloads (with a stand-in for yt-dlp) and fact pictures (file checks, who can see them, picture games). | Pass, also with `-race` |
+| Server logic and security | `go test ./...` with PostgreSQL 17 and `go vet ./...`. Covers parent-only endpoints, login and PIN attempt limits, approval enforcement, revocation, session deadlines, screen pairing, starting any child on a screen, watch-together approvals, fun facts and lessons, parent-sent games, YouTube downloads (with a stand-in for yt-dlp), fact pictures (file checks, who can see them, picture games). | Pass, also with `-race` |
 | Dashboard and child viewer | Playwright with axe (WCAG 2.2 AA rules) on first-run setup (each of the five guided steps), dashboard, child viewer, all four games sent from the parent's controls, adding from YouTube, the fact picture form, classroom presenter and a watch-together screen. Covers keyboard focus, reduced motion, no page overflow and touch playback after rotation. | 9 of 9 pass, no axe violations |
 | Household install | `scripts/compose-smoke.sh` against a local build of the image: PostgreSQL over a private socket, recursive scan of nested folders, duplicate skipped, new videos stay unapproved, folder selection, container recreation, backup and restore into a fresh database. | Pass |
 | LukerPlus-like run | Compose with `.env` set to port 8095 and a nested media folder: create the account with a PIN, add two children and a watch-together group, scan, approve, pair a named screen, start the group from the screen with the PIN, restart the API. | Pass. The group, its members and the screen's choice survived the restart. |

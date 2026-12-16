@@ -2,7 +2,7 @@
 
 ## Start here
 
-**Status:** web and server 0.38.1, Android 0.38.0 (version code 38). Feature work for v1.0 is in: Classroom Mode and the fun-fact library (M7A), watch-together profiles, starting any child on any screen, in-app parent mode on Android, a guided first-run setup (one step per screen), and two optional games, Quiz and True or false (M7B). M8 automated validation is recorded in `docs/VALIDATION.md`. The user guides are in `docs/guide/` (setup and everyday use, including the AI prompts section). What remains needs Joseph on real hardware. Do not tag a release candidate until Joseph signs off.
+**Status:** web and server 0.44.0, Android 0.38.0 (version code 38). Feature work for v1.0 is in: Classroom Mode and the fun-fact library (M7A), watch-together profiles, starting any child on any screen, in-app parent mode on Android, a guided first-run setup (one step per screen), and two optional games, Quiz and True or false (M7B). M8 automated validation is recorded in `docs/VALIDATION.md`. The user guides are in `docs/guide/` (setup and everyday use, including the AI prompts section). What remains needs Joseph on real hardware. Do not tag a release candidate until Joseph signs off.
 
 **Verified here:** Go tests with PostgreSQL and `go vet`, Playwright with axe (7 of 7), `scripts/compose-smoke.sh` against a local image build, and a LukerPlus-like Compose run on port 8095. Android only builds and tests in CI because this sandbox has no Android SDK. See `CHANGELOG.md` for each version.
 
@@ -33,6 +33,7 @@ Android APK: [FamilyTV-Android-debug from CI run 49618598811](https://github.com
 ### Decisions to confirm with Joseph
 
 - A watch-together group shows only videos approved for every child unless a parent switches it to "any child".
+- Fact library (0.44.0): 1,477 checked facts from the fun-fact library ship next to the 40 starter facts. To update, run `python3 scripts/import-fact-library.py path/to/fun-facts.json` with a newer library export; only facts marked checked (PENDING_IMAGE or APPROVED) go in. See `docs/FACT_SOURCES.md`.
 - Fact pictures (0.43.0): a parent adds a JPEG or PNG to a fact with what it shows, a credit and a license. FamilyTV ships none; choosing licensed pictures is Joseph's.
 - Games (M7B): Quiz, True or false, Picture Detective and Memory Match are built and off by default. A parent sends each one from the session controls. The picture games appear once facts the profile can see have pictures of three different things.
 

@@ -2,6 +2,13 @@
 
 Versions follow `web/package.json`. History before 0.35.0 is in HANDOFF.md.
 
+## [0.44.0] — 2026-12-16
+### Added
+- 1,477 checked facts from the fun-fact library ship with FamilyTV, next to the 40 starter facts, across 20 subjects. 1,175 come from open data (countries, US states, the periodic table, NASA planet data and World Bank population figures), and 302 hand-written facts were each checked against a source page (mostly NASA and Wikipedia). Each one shows its source and links to it. Parents can hide them like starter facts. The library's facts still waiting on a check aren't included.
+- `scripts/import-fact-library.py` rebuilds the shipped list from a newer `fun-facts.json`. Fact ids stay the same, so hidden facts and lesson steps keep working. `docs/FACT_SOURCES.md` lists the sources and their licenses.
+### Changed
+- When FamilyTV picks facts for a screen, it takes turns between subjects, so the hundreds of country and element facts can't crowd out the small subjects.
+
 ## [0.43.1] — 2026-12-16
 ### Added
 - Fact pictures can use the Unsplash License. The form and guide say to skip Unsplash+ photos, which use a paid license, and to download each photo rather than link to it.

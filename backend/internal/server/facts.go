@@ -63,10 +63,20 @@ var starterFactsJSON []byte
 
 //go:embed quiz.json
 var starterQuizJSON []byte
+
+// library_facts.json is the checked part of the fun-fact library, written by
+// scripts/import-fact-library.py. It ships with FamilyTV like the starter facts:
+// parents can hide these facts but not edit or delete them.
+//
+//go:embed library_facts.json
+var libraryFactsJSON []byte
 var starterFacts = func() []Fact {
-	var facts []Fact
+	var facts, library []Fact
 	var quizzes map[string]*Quiz
 	if err := json.Unmarshal(starterFactsJSON, &facts); err != nil {
+		panic(err)
+	}
+	if err := json.Unmarshal(libraryFactsJSON, &library); err != nil {
 		panic(err)
 	}
 	if err := json.Unmarshal(starterQuizJSON, &quizzes); err != nil {
@@ -75,7 +85,7 @@ var starterFacts = func() []Fact {
 	for i := range facts {
 		facts[i].Quiz = quizzes[facts[i].ID]
 	}
-	return facts
+	return append(facts, library...)
 }()
 
 func (s *Server) factLibrary() []Fact {
@@ -145,13 +155,38 @@ func (s *Server) childFacts(p ChildProfile, topic string, subjects []string) []F
 	}
 	return out
 }
+
+// sampleFacts picks up to limit facts, taking turns between subjects so a large
+// subject (hundreds of country facts) can't crowd out the small ones.
 func sampleFacts(facts []Fact, limit int) []Fact {
 	if len(facts) <= limit {
 		return facts
 	}
-	facts = slices.Clone(facts)
-	rand.Shuffle(len(facts), func(i, j int) { facts[i], facts[j] = facts[j], facts[i] })
-	return facts[:limit]
+	groups := map[string][]Fact{}
+	order := []string{}
+	for _, f := range facts {
+		key := strings.ToLower(f.Subject)
+		if _, ok := groups[key]; !ok {
+			order = append(order, key)
+		}
+		groups[key] = append(groups[key], f)
+	}
+	for _, key := range order {
+		g := slices.Clone(groups[key])
+		rand.Shuffle(len(g), func(i, j int) { g[i], g[j] = g[j], g[i] })
+		groups[key] = g
+	}
+	rand.Shuffle(len(order), func(i, j int) { order[i], order[j] = order[j], order[i] })
+	out := make([]Fact, 0, limit)
+	for round := 0; len(out) < limit; round++ {
+		for _, key := range order {
+			if round < len(groups[key]) && len(out) < limit {
+				out = append(out, groups[key][round])
+			}
+		}
+	}
+	rand.Shuffle(len(out), func(i, j int) { out[i], out[j] = out[j], out[i] })
+	return out
 }
 
 func cleanFact(f Fact) (Fact, string) {

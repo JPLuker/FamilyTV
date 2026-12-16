@@ -7,6 +7,8 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -95,7 +97,11 @@ func TestFactLibraryParentOnlyAndValidation(t *testing.T) {
 		Subjects []string
 	}
 	f.ok(f.call("GET", "/api/facts", nil, f.admin), 200, &list)
-	if len(list.Facts) != 40 || len(list.Subjects) != 5 {
+	subjects := map[string]bool{}
+	for _, fact := range starterFacts {
+		subjects[strings.ToLower(fact.Subject)] = true
+	}
+	if len(list.Facts) != len(starterFacts) || len(list.Subjects) != len(subjects) {
 		t.Fatal(len(list.Facts), list.Subjects)
 	}
 	for _, bad := range []map[string]any{
@@ -226,8 +232,8 @@ func TestClassroomFactsLessonsAndEnding(t *testing.T) {
 			t.Fatal("fact outside grade or subject", fact)
 		}
 	}
-	if len(catalog.Facts) != 8 {
-		t.Fatal(len(catalog.Facts))
+	if want := countFacts("Space", 2); len(catalog.Facts) != want {
+		t.Fatal(len(catalog.Facts), want)
 	}
 	if len(catalog.Lessons) != 1 || len(catalog.Lessons[0].Steps) != 2 || catalog.Lessons[0].Steps[0].Fact.ID != "starter-001" || catalog.Lessons[0].Steps[1].Video.ID != "space" {
 		t.Fatal("lesson should drop the unapproved video and the hidden fact", catalog.Lessons)
@@ -278,5 +284,69 @@ func TestStarterFactsAreValid(t *testing.T) {
 			t.Fatal(fact, problem)
 		}
 		seen[fact.ID] = true
+	}
+}
+
+// countFacts counts the built-in facts a profile in this grade sees for a subject.
+func countFacts(subject string, grade int) int {
+	n := 0
+	for _, f := range starterFacts {
+		if f.Subject == subject && f.GradeMin <= grade && grade <= f.GradeMax {
+			n++
+		}
+	}
+	return n
+}
+
+func TestLibraryFactsShipWithStarters(t *testing.T) {
+	var library []Fact
+	if err := json.Unmarshal(libraryFactsJSON, &library); err != nil {
+		t.Fatal(err)
+	}
+	if len(library) < 1000 || len(starterFacts) != 40+len(library) {
+		t.Fatal(len(library), len(starterFacts))
+	}
+	texts := map[string]bool{}
+	for _, f := range starterFacts {
+		key := strings.ToLower(f.Text)
+		if texts[key] {
+			t.Fatal("repeated fact", f.Text)
+		}
+		texts[key] = true
+	}
+	for _, f := range library {
+		if !strings.HasPrefix(f.ID, "ff-") || f.Quiz != nil || f.Custom {
+			t.Fatal("library fact looks wrong", f)
+		}
+	}
+	// Starter facts keep their game questions.
+	if i := slices.IndexFunc(starterFacts, func(f Fact) bool { return f.ID == "starter-001" }); i < 0 || starterFacts[i].Quiz == nil {
+		t.Fatal("starter-001 lost its quiz")
+	}
+}
+
+func TestSampleFactsTakesTurnsBetweenSubjects(t *testing.T) {
+	facts := []Fact{}
+	for i := range 500 {
+		facts = append(facts, Fact{ID: "geo-" + strconv.Itoa(i), Subject: "Geography"})
+	}
+	for i := range 5 {
+		facts = append(facts, Fact{ID: "space-" + strconv.Itoa(i), Subject: "Space"})
+	}
+	for range 20 {
+		picked := sampleFacts(facts, 20)
+		space, seen := 0, map[string]bool{}
+		for _, f := range picked {
+			if seen[f.ID] {
+				t.Fatal("fact picked twice", f.ID)
+			}
+			seen[f.ID] = true
+			if f.Subject == "Space" {
+				space++
+			}
+		}
+		if len(picked) != 20 || space != 5 {
+			t.Fatal(len(picked), space)
+		}
 	}
 }
