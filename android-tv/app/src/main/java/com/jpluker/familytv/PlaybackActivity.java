@@ -49,7 +49,14 @@ public final class PlaybackActivity extends Activity {
         server = getIntent().getStringExtra("server");
         if (server == null || ViewerActivity.origin(server, getString(R.string.local_test_origin)) == null) { finish(); return; }
         HttpUrl origin = HttpUrl.get(server);
-        http = new OkHttpClient.Builder().followRedirects(false).followSslRedirects(false)
+        OkHttpClient.Builder builder = new OkHttpClient.Builder();
+        String pin = getIntent().getStringExtra("pin");
+        if (pin != null && pin.matches("[0-9a-f]{64}")) {
+            // A FamilyTV computer's own certificate, checked with the pairing code.
+            javax.net.ssl.X509TrustManager trust = ServerTrust.pinned(pin);
+            builder.sslSocketFactory(ServerTrust.socketFactory(trust), trust).hostnameVerifier(ServerTrust.ANY_NAME_FOR_THE_PINNED_CERT);
+        }
+        http = builder.followRedirects(false).followSslRedirects(false)
                 .addInterceptor(chain -> {
                     HttpUrl url = chain.request().url();
                     if (!url.scheme().equals(origin.scheme()) || !url.host().equals(origin.host())

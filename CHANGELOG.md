@@ -2,6 +2,16 @@
 
 Versions follow `web/package.json`. History before 0.35.0 is in HANDOFF.md.
 
+## [0.47.0] — 2026-12-16
+### Added
+- The TV app (Android 0.39.0) links to the computer app. It finds the computer on the Wi-Fi, and when the parent types the pairing code from **Link a screen** (or uses the phone QR flow), it proves it has that code over HTTPS, checks the computer's answer, and then trusts that computer's certificate by its fingerprint. The code itself is never sent. Playback, the child viewer and parent mode all use the pinned certificate. A server with a normal trusted certificate works as before.
+- The computer app's Wi-Fi announcement also gives the plain address phones should open, so the TV's QR code sends the phone to a page it can load.
+### Known limits
+- If the computer's address changes, the TV asks for a new code.
+- Opening parent mode on the TV for a computer needs the code typed once.
+- Downloads started inside parent mode are turned off for a pinned computer.
+- The Android build and tests run only on GitHub's machines. Not yet tried on a real TV with a real computer, including the Mac local-network prompt.
+
 ## [0.46.0] — 2026-12-16
 ### Added
 - The computer app now runs in the background. Double-clicking it copies FamilyTV to the user's own programs folder, sets it to start when the computer does (the Run list on Windows, a launch agent on a Mac, the autostart folder on Linux), starts it with no window and opens the dashboard. Double-clicking a newer download stops the running copy and replaces it. No Docker, database, terminal or administrator permission is needed.

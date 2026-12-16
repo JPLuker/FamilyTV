@@ -58,7 +58,7 @@ FamilyTV doesn't include FFmpeg, so the download stays small. When it's missing,
 
 If the download doesn't work, the setup page has a **Try again** button and the steps to install FFmpeg yourself.
 
-**The TV app can't link to the computer app yet,** because it only accepts HTTPS addresses. Until it can, open FamilyTV's address in a browser on the TV, or on a laptop plugged into the TV, and use **Link a screen** in the dashboard.
+**To add a TV,** install the FamilyTV TV app on it while the computer is on and both are on the same Wi-Fi. The TV finds the computer by itself. In the dashboard, choose **Link a screen** to get a six-letter code, and type it on the TV (or scan the TV's QR code with your phone). The TV checks that code with the computer before it trusts it, so nobody else on the Wi-Fi can pretend to be your FamilyTV. If the computer's address changes later, the TV asks for a new code.
 
 ## If Windows or your Mac warns you
 

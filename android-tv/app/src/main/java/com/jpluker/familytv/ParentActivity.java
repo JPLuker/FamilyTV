@@ -5,10 +5,12 @@ import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
+import android.net.http.SslError;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.webkit.CookieManager;
+import android.webkit.SslErrorHandler;
 import android.webkit.URLUtil;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -24,9 +26,12 @@ import android.widget.Toast;
  */
 public final class ParentActivity extends Activity {
     static final String EXTRA_SERVER = "server";
+    /** The fingerprint of a FamilyTV computer's own certificate, checked with a pairing code. */
+    static final String EXTRA_PIN = "pin";
     private static final int PICK_FILE = 1;
     private WebView dashboard;
-    private String server;
+    private String server, pin;
+    private boolean warned;
     private ValueCallback<Uri[]> pendingFile;
 
     @Override public void onCreate(Bundle saved) {
@@ -35,6 +40,8 @@ public final class ParentActivity extends Activity {
         server = ViewerActivity.origin(String.valueOf(getIntent().getStringExtra(EXTRA_SERVER)),
                 getString(R.string.local_test_origin));
         if (server == null) { finish(); return; }
+        pin = getIntent().getStringExtra(EXTRA_PIN);
+        if (pin == null) pin = "";
         dashboard = new WebView(this);
         dashboard.getSettings().setJavaScriptEnabled(true);
         dashboard.getSettings().setDomStorageEnabled(true);
@@ -46,6 +53,15 @@ public final class ParentActivity extends Activity {
                 if (sameServer(req.getUrl())) return false;
                 openOutside(req.getUrl());
                 return true;
+            }
+            @Override public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
+                if (ViewerActivity.pinnedCertificate(server, pin, error)) { handler.proceed(); return; }
+                handler.cancel();
+                if (warned) return;
+                warned = true;
+                new android.app.AlertDialog.Builder(ParentActivity.this)
+                        .setMessage("This device hasn't checked this FamilyTV yet. Go back, type a pairing code from the dashboard, then choose Parent mode.")
+                        .setPositiveButton("OK", (d, w) -> finish()).setCancelable(false).show();
             }
         });
         dashboard.setWebChromeClient(new WebChromeClient() {
@@ -86,6 +102,11 @@ public final class ParentActivity extends Activity {
         Uri uri = Uri.parse(url);
         if (!sameServer(uri)) return;
         String name = URLUtil.guessFileName(url, disposition, mime);
+        if (!pin.isEmpty()) {
+            // Android's downloader can't check a FamilyTV computer's own certificate.
+            Toast.makeText(this, "Save " + name + " from the dashboard on the FamilyTV computer instead.", Toast.LENGTH_LONG).show();
+            return;
+        }
         try {
             DownloadManager.Request request = new DownloadManager.Request(uri)
                     .addRequestHeader("Cookie", String.valueOf(CookieManager.getInstance().getCookie(url)))

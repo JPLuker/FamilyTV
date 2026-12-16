@@ -139,7 +139,8 @@ func serve(foreground bool) error {
 			TXT: func() []string {
 				txt := []string{"fp=" + fingerprint}
 				if a := ip(); a != nil {
-					txt = append(txt, "origin=https://"+a.String()+":"+strconv.Itoa(tlsPort))
+					// origin is for TVs; web is the plain address a phone opens.
+					txt = append(txt, "origin=https://"+a.String()+":"+strconv.Itoa(tlsPort), "web=http://"+a.String()+":"+strconv.Itoa(port))
 				}
 				return txt
 			},

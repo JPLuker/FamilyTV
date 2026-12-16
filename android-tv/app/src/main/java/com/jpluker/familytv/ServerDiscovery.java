@@ -10,7 +10,9 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -23,6 +25,8 @@ final class ServerDiscovery implements NsdManager.DiscoveryListener {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final Set<String> candidates = new HashSet<>();
+    /** For a FamilyTV computer: the plain address a phone opens on the same Wi-Fi. */
+    private final Map<String,String> phoneAddresses = new HashMap<>();
     private final ArrayDeque<NsdServiceInfo> pending = new ArrayDeque<>();
     private final Consumer<String> found;
     private String local;
@@ -53,20 +57,36 @@ final class ServerDiscovery implements NsdManager.DiscoveryListener {
                     main.post(()->{
                         resolving=false;
                         byte[] value=info.getAttributes().get("origin");
-                        if(!closed && value!=null)verify(new String(value,StandardCharsets.UTF_8));
+                        if(!closed && value!=null)verify(new String(value,StandardCharsets.UTF_8),text(info,"fp"),text(info,"web"));
                         resolveNext();
                     });
                 }
             });
         } catch(RuntimeException e){resolving=false;}
     }
-    private void verify(String value) {
+    private static String text(NsdServiceInfo info,String key){
+        byte[] value=info.getAttributes().get(key);
+        return value==null?null:new String(value,StandardCharsets.UTF_8);
+    }
+    /** The address to put in a QR code for a phone, if this is a FamilyTV computer. */
+    String phoneAddress(String origin){return phoneAddresses.get(origin);}
+    private void verify(String value) {verify(value,null,null);}
+    // A computer's certificate isn't one the TV trusts, so the advertised
+    // fingerprint is used to list it. Trust comes later, from the pairing code.
+    private void verify(String value,String fingerprint,String web) {
         String origin=ViewerActivity.origin(value,local);
         if(closed || origin==null || candidates.size()>=12 || !candidates.add(origin))return;
+        boolean computer=fingerprint!=null && fingerprint.matches("[0-9a-f]{64}");
+        if(web!=null && web.matches("http://(\\d{1,3}\\.){3}\\d{1,3}:\\d{1,5}"))phoneAddresses.put(origin,web);
         worker.execute(()->{
             HttpURLConnection conn=null;
             try {
                 conn=(HttpURLConnection)new URL(origin+"/api/health").openConnection();
+                if(computer && conn instanceof javax.net.ssl.HttpsURLConnection){
+                    javax.net.ssl.HttpsURLConnection secure=(javax.net.ssl.HttpsURLConnection)conn;
+                    secure.setSSLSocketFactory(ServerTrust.socketFactory(ServerTrust.pinned(fingerprint)));
+                    secure.setHostnameVerifier(ServerTrust.ANY_NAME_FOR_THE_PINNED_CERT);
+                }
                 conn.setInstanceFollowRedirects(false);
                 conn.setConnectTimeout(1400);conn.setReadTimeout(1400);
                 if(conn.getResponseCode()!=200)return;

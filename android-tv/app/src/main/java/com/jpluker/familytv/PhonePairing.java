@@ -12,6 +12,8 @@ import java.util.Locale;
 
 final class PhonePairing {
     final String secret;
+    /** The SHA-256 of the secret, which the phone gives the server. */
+    final String challenge;
     final String identifier;
     final BitMatrix matrix;
 
@@ -20,6 +22,7 @@ final class PhonePairing {
         byte[] digest = MessageDigest.getInstance("SHA-256").digest(secret.getBytes(StandardCharsets.UTF_8));
         StringBuilder challenge = new StringBuilder();
         for (byte b : digest) challenge.append(String.format(Locale.ROOT, "%02x", b & 255));
+        this.challenge = challenge.toString();
         identifier = challenge.substring(0, 8);
         matrix = new QRCodeWriter().encode(origin + "/#pair-tv=" + challenge, BarcodeFormat.QR_CODE, 384, 384);
     }

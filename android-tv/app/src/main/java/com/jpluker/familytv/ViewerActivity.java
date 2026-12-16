@@ -12,7 +12,11 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.View;
+import android.net.http.SslError;
+import android.os.Handler;
+import android.os.Looper;
 import android.webkit.CookieManager;
+import android.webkit.SslErrorHandler;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
@@ -23,14 +27,19 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.net.URI;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public final class ViewerActivity extends Activity {
     private WebView viewer;
     private String server;
     private ServerDiscovery discovery;
     private int pairingGeneration;
+    private final ExecutorService trustWork = Executors.newSingleThreadExecutor();
+    private final Handler main = new Handler(Looper.getMainLooper());
 
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -99,9 +108,10 @@ public final class ViewerActivity extends Activity {
             if (origin == null) { manual.setVisibility(View.VISIBLE); address.setError("Enter an HTTPS address or the configured local test address."); address.requestFocus(); return; }
             String key = code.getText().toString().trim().replace("-", "").toUpperCase(Locale.ROOT);
             if (!key.matches("[A-Z2-7]{6}|[A-Z2-7]{13}")) { code.setError("Enter the six-character code shown on the parent dashboard."); code.requestFocus(); return; }
-            server = origin;
-            getPreferences(MODE_PRIVATE).edit().putString("server", server).putBoolean("parentMode",false).apply();
-            openViewer(key);
+            checkThen(origin, ServerTrust.secretHash(key), join, code, () -> {
+                getPreferences(MODE_PRIVATE).edit().putBoolean("parentMode",false).apply();
+                openViewer(key);
+            });
         });
         if (tv) addPhonePairing(form, address, margin);
         form.addView(section("A parent's device", "Manage profiles, videos and screens here. You sign in with your parent password.", margin));
@@ -111,17 +121,55 @@ public final class ViewerActivity extends Activity {
         parent.setOnClickListener(v->{
             String target=origin(address.getText().toString().trim(),getString(R.string.local_test_origin));
             if(target==null){manual.setVisibility(View.VISIBLE);address.setError("Choose or enter your FamilyTV server.");address.requestFocus();return;}
-            server=target;
-            getPreferences(MODE_PRIVATE).edit().putString("server",server).putBoolean("parentMode",true).apply();
-            showParentHome();
-            launchParentDashboard();
+            // A FamilyTV computer is trusted once this device has checked a code with it.
+            String typed=code.getText().toString().trim().replace("-", "").toUpperCase(Locale.ROOT);
+            String hash=typed.matches("[A-Z2-7]{6}|[A-Z2-7]{13}")?ServerTrust.secretHash(typed):null;
+            if(hash==null&&target.equals(server)&&!pin().isEmpty()){openParentMode();return;}
+            checkThen(target,hash,parent,code,this::openParentMode);
         });
         setContentView(scroll);
         if (tv) code.requestFocus();
     }
 
+    private void openParentMode() {
+        getPreferences(MODE_PRIVATE).edit().putBoolean("parentMode",true).apply();
+        showParentHome();
+        launchParentDashboard();
+    }
     private void launchParentDashboard() {
-        startActivity(new Intent(this, ParentActivity.class).putExtra(ParentActivity.EXTRA_SERVER, server));
+        startActivity(new Intent(this, ParentActivity.class).putExtra(ParentActivity.EXTRA_SERVER, server).putExtra(ParentActivity.EXTRA_PIN, pin()));
+    }
+    /** The fingerprint of the FamilyTV computer this device trusts, or "". */
+    private String pin() { return getPreferences(MODE_PRIVATE).getString("pin", ""); }
+
+    /**
+     * Checks this device can trust the server at origin, then saves it and
+     * continues. A FamilyTV computer proves it knows the code first; the
+     * check takes a moment, so it runs off the main thread.
+     */
+    private void checkThen(String origin, String secretHash, Button button, EditText errors, Runnable then) {
+        CharSequence label = button.getText();
+        button.setEnabled(false);
+        button.setText("Checking…");
+        int generation = pairingGeneration;
+        trustWork.execute(() -> {
+            String fingerprint = null, problem = null;
+            try { fingerprint = ServerTrust.establish(origin, secretHash); }
+            catch (ServerTrust.Problem e) { problem = e.getMessage(); }
+            catch (IOException e) { problem = "FamilyTV couldn't reach that address. Check the computer or server is on and on the same Wi-Fi."; }
+            String found = fingerprint, message = problem;
+            main.post(() -> {
+                if (isDestroyed() || generation != pairingGeneration) return;
+                button.setEnabled(true);
+                button.setText(label);
+                if (message != null) { errors.setError(message); errors.requestFocus(); return; }
+                server = origin;
+                android.content.SharedPreferences.Editor edit = getPreferences(MODE_PRIVATE).edit().putString("server", server);
+                if (found == null) edit.remove("pin"); else edit.putString("pin", found);
+                edit.apply();
+                then.run();
+            });
+        });
     }
     private void showParentHome() {
         pairingGeneration++;
@@ -154,7 +202,8 @@ public final class ViewerActivity extends Activity {
         scan.setOnClickListener(v -> {
             String origin = origin(address.getText().toString().trim(), getString(R.string.local_test_origin));
             if (origin == null) { address.setError("Check your FamilyTV server address."); address.requestFocus(); return; }
-            showPhonePairing(origin);
+            String phone = discovery == null ? null : discovery.phoneAddress(origin);
+            showPhonePairing(origin, phone == null ? origin : phone, scan, address);
         });
     }
     private LinearLayout section(String title, String help, int margin) {
@@ -179,9 +228,9 @@ public final class ViewerActivity extends Activity {
         form.addView(button, layout);
     }
 
-    private void showPhonePairing(String origin) {
+    private void showPhonePairing(String origin, String phoneAddress, Button button, EditText errors) {
         try {
-            PhonePairing pairing = new PhonePairing(origin);
+            PhonePairing pairing = new PhonePairing(phoneAddress);
             BitMatrix matrix = pairing.matrix;
             Bitmap bitmap = Bitmap.createBitmap(matrix.getWidth(), matrix.getHeight(), Bitmap.Config.ARGB_8888);
             int[] row = new int[matrix.getWidth()];
@@ -196,11 +245,11 @@ public final class ViewerActivity extends Activity {
             new AlertDialog.Builder(this).setTitle("Pair TV " + pairing.identifier)
                     .setMessage("Scan with your phone. Confirm this TV code under Household devices, then open the viewer.")
                     .setView(image).setNegativeButton("Cancel", null)
-                    .setPositiveButton("Open paired viewer", (dialog, which) -> {
-                        server = origin;
-                        getPreferences(MODE_PRIVATE).edit().putString("server", server).putBoolean("parentMode",false).apply();
-                        openViewer(pairing.secret);
-                    }).show();
+                    .setPositiveButton("Open paired viewer", (dialog, which) ->
+                        checkThen(origin, pairing.challenge, button, errors, () -> {
+                            getPreferences(MODE_PRIVATE).edit().putBoolean("parentMode",false).apply();
+                            openViewer(pairing.secret);
+                        })).show();
         } catch (NoSuchAlgorithmException | WriterException | IllegalArgumentException ex) {
             new AlertDialog.Builder(this).setMessage("QR pairing is unavailable. Use the pairing code instead.")
                     .setPositiveButton("OK", null).show();
@@ -237,6 +286,12 @@ public final class ViewerActivity extends Activity {
         return !top && path != null && !path.contains("%") && !path.contains("..") &&
                 (path.startsWith("/assets/") || path.equals("/api/watch") || path.startsWith("/api/watch/"));
     }
+    static boolean pinnedCertificate(String server, String pin, SslError error) {
+        if (pin == null || pin.isEmpty() || error == null || server == null) return false;
+        Uri configured = Uri.parse(server), url = Uri.parse(String.valueOf(error.getUrl()));
+        return "https".equals(url.getScheme()) && configured.getEncodedAuthority().equalsIgnoreCase(String.valueOf(url.getEncodedAuthority()))
+                && pin.equals(ServerTrust.fingerprint(error.getCertificate()));
+    }
     private void stopDiscovery() {
         if(discovery!=null){discovery.close();discovery=null;}
     }
@@ -253,10 +308,16 @@ public final class ViewerActivity extends Activity {
         viewer.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 if (req.isForMainFrame() && req.getUrl().toString().equals(server + "/watch/native")) {
-                    startActivityForResult(new Intent(ViewerActivity.this, PlaybackActivity.class).putExtra("server", server), 1);
+                    startActivityForResult(new Intent(ViewerActivity.this, PlaybackActivity.class).putExtra("server", server).putExtra("pin", pin()), 1);
                     return true;
                 }
                 return !allowed(req.getUrl(), req.isForMainFrame());
+            }
+            // A FamilyTV computer's own certificate: accepted only if it's the
+            // one this TV checked with the pairing code.
+            @Override public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
+                if (pinnedCertificate(server, pin(), error)) handler.proceed();
+                else handler.cancel();
             }
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
                 if (allowed(req.getUrl(), req.isForMainFrame())) return null;
@@ -290,5 +351,5 @@ public final class ViewerActivity extends Activity {
         super.onPause();
     }
     @Override protected void onResume() {super.onResume(); if (viewer != null) viewer.onResume();}
-    @Override protected void onDestroy() {pairingGeneration++;stopDiscovery();destroyViewer(); super.onDestroy();}
+    @Override protected void onDestroy() {pairingGeneration++;stopDiscovery();destroyViewer();trustWork.shutdownNow(); super.onDestroy();}
 }
