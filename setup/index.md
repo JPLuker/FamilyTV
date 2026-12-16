@@ -33,7 +33,7 @@ Start on the computer that has your videos. Once FamilyTV is open there, you can
 <ol>
 <li>Open <strong>Downloads</strong>. Right-click the ZIP you saved and choose <strong>Extract All</strong>. If it contains another ZIP, extract the one ending in <strong>windows-amd64.zip</strong>.</li>
 <li>From the extracted folder, open <strong>FamilyTV.exe</strong>. FamilyTV opens in your browser. If Windows asks about network access, allow <strong>Private networks</strong> only if you want to connect other screens at home.</li>
-<li>Choose <strong>Create account</strong> and <a href="#approve-a-video">add your first video</a>. Keep this PC awake while someone watches.</li>
+<li>Follow the <a href="#approve-a-video">setup steps</a> on screen. Keep this PC awake while someone watches. To open FamilyTV again later, find it in the <strong>Start</strong> menu.</li>
 </ol>
 <p><a href="#if-windows-or-your-mac-warns-you">Windows won’t open the app?</a></p>
 </section>
@@ -46,7 +46,7 @@ Start on the computer that has your videos. Once FamilyTV is open there, you can
 <ol>
 <li>Open <strong>Downloads</strong> and double-click the ZIP you saved. If it contains another ZIP, open the one ending in <strong>mac-arm64.zip</strong> for an Apple chip or <strong>mac-amd64.zip</strong> for Intel.</li>
 <li>From the extracted folder, open <strong>FamilyTV</strong>. FamilyTV opens in your browser. If your Mac asks for local network access, allow it only if you want to connect other screens at home.</li>
-<li>Choose <strong>Create account</strong> and <a href="#approve-a-video">add your first video</a>. Keep this Mac awake while someone watches.</li>
+<li>Follow the <a href="#approve-a-video">setup steps</a> on screen. Keep this Mac awake while someone watches. To open FamilyTV again later, find it in <strong>Launchpad</strong> or your <strong>Applications</strong> folder.</li>
 </ol>
 <p><a href="#if-windows-or-your-mac-warns-you">Mac won’t open the app?</a></p>
 </section>
@@ -124,26 +124,27 @@ In the parent dashboard, go to **Media library → Choose folder**. Choose a fol
 <h2 id="approve-a-video">Add your first video</h2>
 
 <figure>
-<img src="../img/setup-account.webp" width="1280" height="720" loading="lazy" alt="The FamilyTV Create parent account screen with an empty password field">
-<figcaption>Create a parent account on the computer running FamilyTV.</figcaption>
+<img src="../img/setup-account.webp" width="1280" height="720" loading="lazy" alt="The first FamilyTV setup step, asking whether FamilyTV is used at home or in a classroom">
+<figcaption>Setup asks one thing per screen. You can change every answer later.</figcaption>
 </figure>
 
+On the computer running FamilyTV, setup walks you through eight steps, one per screen:
 
-On the computer running FamilyTV, choose **Create account** and use a password with at least 12 characters. Then follow the steps on screen:
-
-1. **Where will you use FamilyTV?** Choose **At home** or **In a classroom**. At home, the classroom tools stay hidden. You can change this any time under **Where you use FamilyTV** on the dashboard.
-2. **Add a child:** make a test profile and choose pictures, pictures and text, or text for the menus.
-3. **Find your videos:** choose the folder where you keep your videos. If FamilyTV asks for a free tool called FFmpeg, choose **Download FFmpeg** to let it read them.
-4. **Choose what they can watch:** select a sample and approve it for the test profile. Scanning does **not** approve videos.
-5. **Set a parent PIN:** choose 6–12 digits if you want to allow a linked screen to start a one-video session with a parent's PIN.
-6. **Link a TV or tablet:** generate a pairing code, or skip until you're ready.
+1. **Where will you use FamilyTV?** Choose **At home** or **In a classroom**. At home you add each child. In a classroom you add a class instead, so students don't need their own profiles.
+2. **Create your parent account:** choose a password with at least 12 characters. Only grown-ups sign in.
+3. **Choose what FamilyTV does:** tick the parts you want, such as **Fun facts**, **Learning games**, **Watch together** (at home), **Lessons** (in a classroom) and **Add videos from YouTube**. Anything you leave off stays hidden. Videos, approvals, time limits and the parent PIN are always on.
+4. **Find your videos:** choose the folder where you keep your videos. If FamilyTV asks for a free tool called FFmpeg, choose **Download FFmpeg** to let it read them.
+5. **Add a child** or **Add a class:** a child gets a name, a picture and how menus look. A class gets a name, like Room 12, and a grade.
+6. **Choose what they can watch:** select a sample and approve it. Scanning does **not** approve videos.
+7. **Set a parent PIN:** choose 6–12 digits if you want to allow a linked screen to start a one-video session with a parent's PIN.
+8. **Link a TV or tablet:** generate a pairing code, or skip until you're ready.
 
 <figure>
 <img src="../img/setup-approval.webp" width="1280" height="720" loading="lazy" alt="FamilyTV’s setup review step with several demo videos selected for approval">
 <figcaption>Only approve the videos you want this profile to see.</figcaption>
 </figure>
 
-**Skip** moves past a step. **Finish later** opens the dashboard. The **Setup → Continue setup** card takes you back to unfinished steps.
+**Back** returns to the step before. **Skip** moves past a step. **Finish later** opens the dashboard. The **Setup → Continue setup** card takes you back to unfinished steps. To change where you use FamilyTV or what it does, open **Setup choices** on the dashboard. Nothing you made is deleted when you turn something off.
 
 To review an individual video later, open **Media library**, choose **Preview**, then **Review**. Select **Approved for**, check any accessibility requirements and **Save review**. For reviewed batches, use **Approval queue and library coverage**.
 

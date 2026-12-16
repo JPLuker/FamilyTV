@@ -25,11 +25,11 @@ FamilyTV is in development. These steps describe the current build. Test with a 
 
 ## Profiles
 
-Open **Child profiles** in the dashboard. A profile saves what a child can watch and how their menus look. There are three types.
+Open **Children** (at home) or **Classes** (in a classroom) in the dashboard. A profile saves what a child or class can watch and how menus look. There are three types. At home you see **Child** and, if it's on, **Watch together**. In a classroom every profile is a class.
 
-- **Family:** one child. Videos appear only after you approve them for this child.
+- **Child:** one child. Videos appear only after you approve them for this child.
 - **Watch together:** two to six children watching at once. A group has no approvals of its own. Under **Videos to show**, **Only videos approved for every child here** is the default and suits siblings of different ages. **Videos approved for any child here** shows everything any of them may watch. The group's own blocks, video length limit and time limits apply on top. To delete a child who belongs to a group, take them out of the group first.
-- **Classroom:** a teacher-led screen with a grade and a list of subjects. See [Classroom Mode](#classroom-mode).
+- **Class:** a teacher-led screen with a grade and a list of subjects. See [Classroom Mode](#classroom-mode).
 
 Each profile also has:
 
@@ -56,7 +56,7 @@ The subject you enter in Review decides where a video sits on the child's board 
 
 ## Add videos from YouTube
 
-Under **Media library → Add from YouTube**, paste a link to one video or a playlist and choose **Add to library**. FamilyTV downloads it on your server, up to 1080p, with English captions when the uploader added them. A playlist adds its first 25 videos. The list under the box shows each link's progress. New videos land in the approval queue, so nothing plays until you approve it. Removing a downloaded video also deletes its file.
+**Add from YouTube** shows when **Add videos from YouTube** is ticked under **Setup choices**. Under **Media library → Add from YouTube**, paste a link to one video or a playlist and choose **Add to library**. FamilyTV downloads it on your server, up to 1080p, with English captions when the uploader added them. A playlist adds its first 25 videos. The list under the box shows each link's progress. New videos land in the approval queue, so nothing plays until you approve it. Removing a downloaded video also deletes its file.
 
 Only add videos you have the right to keep. YouTube's terms allow downloads only through its own download button or with the owner's permission, so this fits your own videos, videos with a Creative Commons license, and videos the owner said you can save. Copyright still applies to anything you download.
 
@@ -115,15 +115,15 @@ Open **Fun facts** in the dashboard. FamilyTV comes with about 1,500 facts acros
 
 ## Classroom Mode
 
-Classroom Mode shows only if you chose **In a classroom** in setup. If you chose **At home**, open **Where you use FamilyTV** on the dashboard and choose **In a classroom**. Nothing is deleted when you switch back.
+Classroom Mode shows only if you chose **In a classroom** in setup. If you chose **At home**, open **Setup choices** on the dashboard and choose **In a classroom**. **Classroom lessons** shows when **Lessons** is ticked there too. Nothing is deleted when you switch back.
 
-Create a profile with **Profile type: Classroom**. Choose a grade and, if you like, a list of subjects, one per line. The classroom screen then shows only approved videos and facts in those subjects and that grade.
+Add a class under **Classes**. Choose a grade and, if you like, a list of subjects, one per line. The classroom screen then shows only approved videos and facts in those subjects and that grade.
 
 Under **Classroom lessons**, build a lesson: give it a title, add approved videos and facts, and put them in order. On the classroom screen, open the lesson. You move through it with **Back** and **Next**; videos play only when you choose **Play video**. **Fact cards** steps through up to 20 facts for the class.
 
 ## Games
 
-Games are off until you turn them on. Open a profile with **Edit**, open **Games** and tick **Show games**. Then choose:
+Games are off until you turn them on. They need **Learning games** and **Fun facts** ticked under **Setup choices**. Then open a profile with **Edit**, open **Games** and tick **Show games**. Then choose:
 
 - **Games to show:** **Quiz** (pick the right answer), **True or false**, **Picture Detective** (name what's in a picture) and **Memory Match** (match each picture with its name).
 - **Easier games:** two answers instead of three, and three pairs instead of four in Memory Match.
