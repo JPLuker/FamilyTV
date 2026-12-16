@@ -9,7 +9,6 @@ FamilyTV runs on your server. You manage it from a browser on your phone or comp
 
 <nav class="jump" aria-label="Guide sections">
 <a href="#install-on-your-server">Install</a>
-<a href="#share-a-plex-folder">Share a Plex folder</a>
 <a href="#approve-a-video">Approve a video</a>
 <a href="#connect-your-phone-and-tv">Pair your TV</a>
 <a href="#test-a-session">Test a session</a>
@@ -18,59 +17,50 @@ FamilyTV runs on your server. You manage it from a browser on your phone or comp
 
 ## Install on your server
 
-You'll need Git, Docker with the Compose plugin, and a video you can play locally. One short captioned episode is enough for the first test. Run these commands on the server:
+You'll need Git and Docker with the Compose plugin on the server. Run these commands there:
 
 ```sh
 git clone https://github.com/JPLuker/FamilyTV.git
 cd FamilyTV
-docker compose version
+./setup.sh
 ```
 
-If you've already cloned FamilyTV, open that folder. Run the remaining Compose commands there.
+The setup script asks three things and suggests an answer for each, so you can press Enter through it:
 
-## Share a Plex folder
+1. **Your videos.** If Plex, Jellyfin or Emby runs in Docker on the server, the script lists the folders it already shares, and you pick one by number. Otherwise type the folder path. FamilyTV only reads this folder, and Plex keeps using the same files.
+2. **Who can reach FamilyTV.** Say yes to open FamilyTV from phones on your Wi-Fi. Say no to keep it on the server only.
+3. **The port.** The script picks a free one, so another app on port 8080 isn't a problem.
 
-Use the folder path on the server. If Plex maps `/mnt/media/TV:/tv`, FamilyTV needs `/mnt/media/TV`. To look up the path, use this command with jq and your Plex container's name. The left side of each line is the host path.
+It saves your answers in `.env`, builds and starts FamilyTV (the first start takes a few minutes), waits until it answers, and prints the address to open on your phone. Open that address, create your parent account, and FamilyTV walks you through the rest.
 
-```sh
-docker inspect plex | jq -r '.[0].Mounts[] | "\(.Source) -> \(.Destination)"'
-```
+Run `./setup.sh` again any time to change an answer. It keeps everything else in `.env`. On Ubuntu with Docker installed as a Snap, the script adds the Snap settings for you.
 
-Open or create `.env` beside `compose.yaml`. Add this line, replacing the example with your folder. Keep any settings already in the file.
+### Set it up by hand
+
+If you'd rather not run the script, put these lines in `.env` beside `compose.yaml`, with your own folder, address and port:
 
 ```dotenv
 FAMILYTV_MEDIA_ROOT="/mnt/media/TV"
+FAMILYTV_BIND_ADDRESS="192.168.86.163"
+FAMILYTV_PORT="8080"
 ```
 
-FamilyTV reads this folder through a read-only mount. Importing creates a catalog entry. Plex keeps using the same file. After installation, open **Media library → Choose folder** in the parent dashboard. Browse to a folder and choose **Use this folder and scan**. FamilyTV remembers the selection for future scans and keeps existing imports and approvals. For example, put `Forest.vtt` beside `Forest.mp4`.
-
-### If another app uses port 8080
-
-The default address is `127.0.0.1:8080`. If qBittorrent or another service already uses that port, choose a free one and add it to the same `.env` file:
-
-```dotenv
-FAMILYTV_PORT=18080
-```
-
-To let phones and TVs on your Wi-Fi reach the dashboard directly, also set the server's LAN address, for example `FAMILYTV_BIND_ADDRESS=192.168.86.163`. Check the result with `docker compose port api 8080`. If an older `compose.override.yaml` sets `ports`, remove that block so `.env` takes effect.
-
-Use your chosen port in the dashboard URL, SSH tunnel and reverse proxy below. The examples use the default port.
-
-### Start FamilyTV
+Use the folder path on the server, not the path inside the Plex container. To see Plex's folders, run `docker inspect plex | jq -r '.[0].Mounts[] | "\(.Source) -> \(.Destination)"'`; the left side of each line is the server path. `FAMILYTV_BIND_ADDRESS=127.0.0.1` keeps FamilyTV on the server only. Then start it:
 
 ```sh
 docker compose up -d --build
-docker compose ps
 curl -fsS http://127.0.0.1:8080/api/health
 ```
 
-The health response should include `"status":"ok"`. Compose runs the FamilyTV web app and API together, plus a PostgreSQL container for household data.
+The health response should include `"status":"ok"`. On Ubuntu with Docker installed as a Snap, see [Docker installed as a Snap](https://github.com/JPLuker/FamilyTV/blob/main/docs/SNAP_DOCKER.md).
 
-On Ubuntu with Docker installed as a Snap, the API container can fail to start with an AppArmor or "operation not permitted" error. See [Docker installed as a Snap](https://github.com/JPLuker/FamilyTV/blob/main/docs/SNAP_DOCKER.md).
+### Choosing a folder later
+
+After installation, open **Media library → Choose folder** in the parent dashboard to scan just one folder inside your videos folder. A WebVTT caption file with the same name, such as `Forest.vtt` beside `Forest.mp4`, is picked up as captions. You can also add videos from YouTube; see the user guide.
 
 ## Approve a video
 
-On the server, open `http://127.0.0.1:8080`. If the server has no desktop, run the following on your laptop. Replace `user@server` with your SSH login, keep the connection open, then visit `http://127.0.0.1:18081` on the laptop.
+Open the address the setup script printed. If you kept FamilyTV on the server only and the server has no desktop, run the following on your laptop instead. Replace `user@server` with your SSH login, keep the connection open, then visit `http://127.0.0.1:18081` on the laptop.
 
 ```sh
 ssh -L 18081:127.0.0.1:8080 user@server
@@ -117,8 +107,8 @@ For the cutoff test, start a fresh session and choose **Finish by a clock time**
 
 | What you see | What to check |
 | --- | --- |
-| The server won't start | Run `docker compose logs --tail=50 api db`. If the port is in use, change the host port above. |
-| The scan finds no files | Run `docker compose exec api ls -la /media`. Check the host path in `.env`, the container's read access and the file type. FamilyTV accepts MP4, MKV and WebM. Run `docker compose up -d api` after changing the path. |
+| The server won't start | Run `docker compose logs --tail=50 api db`. If the port is in use, run `./setup.sh --port 18080` with a free port. |
+| The scan finds no files | Run `docker compose exec api ls -la /media`. If it's empty, run `./setup.sh` again and pick the right folder. FamilyTV accepts MP4, MKV and WebM. |
 | You can preview an episode but the child can't see it | Check **Approved for**, the profile's accessibility requirements and how much session time is left. |
 | The dashboard works on the server but the TV can't connect | Open the same HTTPS address on your phone over Wi-Fi. Check household DNS, the certificate and the proxy's upstream port. |
 | The pairing code expired | Open **Household devices** and get a fresh code. |
