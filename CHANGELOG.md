@@ -2,6 +2,14 @@
 
 Versions follow `web/package.json`. History before 0.35.0 is in HANDOFF.md.
 
+## [0.42.0] — 2026-12-16
+### Added
+- `./setup.sh`: one command to install. It checks Docker, lists the folders Plex, Jellyfin or Emby already share so you pick one by number, asks whether phones on your Wi-Fi should reach FamilyTV (and finds the server's network address), picks a free port, writes `.env` while keeping your other settings, adds the Snap settings when Docker is a Snap, starts FamilyTV, waits until it answers and prints the address to open on your phone. Running it again changes only what you change. `scripts/setup-test.sh` checks it in CI.
+### Changed
+- The setup guide starts with `./setup.sh`. Editing `.env`, looking up Plex paths and choosing a port moved to **Set it up by hand**.
+### Removed
+- The cartoon TV drawn in CSS on the online guide's home page. It's now a labeled **Art needed** placeholder (`guide-hero` in `docs/ART-NEEDED.md`).
+
 ## [0.41.0] — 2026-12-16
 ### Added
 - **Add from YouTube** in the media library. A parent pastes a link to one video or a playlist (first 25 videos), and the server downloads it with yt-dlp, up to 1080p, with English captions when the video has them. Downloaded videos go to the approval queue like any other import, and removing one deletes its files. The panel says only to add videos you have the right to keep.

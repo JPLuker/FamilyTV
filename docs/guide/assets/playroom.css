@@ -14,16 +14,8 @@ h1{font-size:clamp(4rem,8vw,7.2rem);line-height:.94;letter-spacing:-.045em}h1 em
 .button{font-size:1.3rem;display:inline-flex;align-items:center;gap:1rem;padding:.7rem 1.35rem;color:white;background:#6539ae;border:var(--edge);border-radius:2rem;box-shadow:0 5px var(--ink);text-decoration:none}
 .button:after{content:'➜';font:inherit}.button:active{box-shadow:0 2px var(--ink);transform:translateY(3px)}
 /* Toy television, drawn with shapes. The dials are part of the illustration. */
-.stage{position:relative;aspect-ratio:1.28;display:grid;place-items:center;background:#a5def3;border:var(--edge);border-radius:47% 52% 44% 46%;isolation:isolate}
-.tv{position:relative;width:76%;height:60%;margin-top:7%;background:#fc8171;border:4px solid #322448;border-radius:16% / 23%;box-shadow:inset -7px -8px #d75557,5px 7px #322448;transform:rotate(-5deg);display:flex;align-items:center;justify-content:space-evenly}
-.tv:before,.tv:after{content:'';position:absolute;width:4%;height:30%;bottom:100%;left:47%;border-radius:8px;background:#322448;transform-origin:bottom;transform:rotate(-37deg)}
-.tv:after{transform:rotate(37deg)}
-.screen{position:relative;overflow:hidden;width:70%;height:73%;border:4px solid #322448;border-radius:21% / 25%;background:radial-gradient(ellipse at 28% 27%,#ffe279 0 10%,transparent 10.7%),#98daed}
-.screen:before,.screen:after{content:'';position:absolute;width:120%;height:90%;border-radius:50%;background:#76b79f;bottom:-40%;left:12%;transform:rotate(-17deg)}
-.screen:after{background:#37867b;left:-38%;bottom:-50%;transform:rotate(18deg)}
-.dials{width:11%;height:70%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9%}
-.dials i{width:100%;aspect-ratio:1;background:linear-gradient(130deg,#ffdc78 44%,#322448 45% 54%,#ffdc78 55%);border:3px solid #322448;border-radius:50%}
-.stage:before,.stage:after{position:absolute;content:'✦';font-size:clamp(2rem,6vw,5rem);color:#7148ad;top:0;right:8%;line-height:1}.stage:after{top:auto;right:auto;bottom:4%;left:7%;color:#ae3f5f;font-size:2.8rem}
+.stage{position:relative;aspect-ratio:1.28;display:grid;place-content:center;gap:.3rem;text-align:center;background:#ffffffb3;border:4px dashed #322448;border-radius:1.5rem;font:600 1.2rem/1.2 system-ui,sans-serif;color:#322448}
+.stage small{font-size:.8em;opacity:.8}
 .features{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;padding:1rem 0 3rem}
 .features section{border:var(--edge);border-radius:1.6rem;padding:1.45rem;box-shadow:0 5px var(--ink);background:#ffe095;color:#322448}
 .features section:nth-child(2){background:#cfb8f4}.features section:nth-child(3){background:#a9dfc7}

@@ -7,7 +7,7 @@
 <title>FamilyTV - Pick what plays.</title>
 <link rel="stylesheet" href="./assets/playroom.css">
 <script>
-const guideSections = ['install-on-your-server','share-a-plex-folder','if-another-app-uses-port-8080','start-familytv','approve-a-video','connect-your-phone-and-tv','test-a-session','if-setup-gets-stuck','set-up-familytv'];
+const guideSections = ['install-on-your-server','share-a-plex-folder','if-another-app-uses-port-8080','start-familytv','approve-a-video','connect-your-phone-and-tv','test-a-session','if-setup-gets-stuck','set-up-familytv','set-it-up-by-hand','choosing-a-folder-later'];
 if (guideSections.includes(location.hash.slice(1))) location.replace('./setup/' + location.hash);
 </script>
 </head>
@@ -15,7 +15,7 @@ if (guideSections.includes(location.hash.slice(1))) location.replace('./setup/' 
 <header><span class="brand" aria-label="FamilyTV">Family<b>TV</b></span><nav aria-label="Main"><a href="./setup/">Setup guide</a><a href="./use/">Using FamilyTV</a><a href="https://github.com/JPLuker/FamilyTV">GitHub</a></nav></header>
 <main>
 <section class="hero"><div><h1>Pick what <em>plays.</em></h1><p>Give your child a shelf of videos from your own library. You choose what goes on it and when it's time to stop.</p><a class="button" href="./setup/">Set up FamilyTV</a></div>
-<div class="stage" aria-hidden="true"><div class="tv"><span class="screen"></span><span class="dials"><i></i><i></i></span></div></div></section>
+<div class="stage art-slot" aria-hidden="true" data-art="guide-hero"><b>Guide picture</b><small>Art needed</small></div></section>
 <div class="features">
 <section><h2>Use your existing library</h2><p>Point FamilyTV at the same folder Plex uses. Pick the episodes you want to import. Both apps can read the same files.</p></section>
 <section><h2>Choose for each child</h2><p>Approve an episode for one child or several. Each child can browse their own choices on Android TV or in a browser.</p></section>

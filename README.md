@@ -6,13 +6,13 @@ Self-hosted parent-controlled children's video platform. **Pre-release developme
 
 ## Run
 ```sh
-docker compose up --build
+./setup.sh
 ```
-Open http://127.0.0.1:8080 for first-run parent setup.
+The script asks for your videos folder (it lists the folders Plex, Jellyfin or Emby already share), whether phones on your Wi-Fi should reach FamilyTV, and picks a free port. It writes `.env`, starts FamilyTV with Docker Compose, waits until it answers and prints the address to open. Run it again to change an answer. `./setup.sh --help` lists options for running it without questions.
 
-### Address and port
+### Address and port by hand
 
-Copy `.env.example` to `.env` next to `compose.yaml` and set `FAMILYTV_BIND_ADDRESS` and `FAMILYTV_PORT`. The defaults keep the dashboard on `127.0.0.1:8080`. For phones and TVs on your Wi-Fi, use the server's LAN address, for example `FAMILYTV_BIND_ADDRESS=192.168.86.163` and `FAMILYTV_PORT=8095`. Then run `docker compose up -d`. Check the result with `docker compose port api 8080`. If an older `compose.override.yaml` sets `ports`, remove that block so `.env` takes effect. For development, run `cd backend && go run ./cmd/server` and `cd web && npm install && npm run dev`.
+Instead of the script, copy `.env.example` to `.env` next to `compose.yaml` and set `FAMILYTV_BIND_ADDRESS` and `FAMILYTV_PORT`. The defaults keep the dashboard on `127.0.0.1:8080`. For phones and TVs on your Wi-Fi, use the server's LAN address, for example `FAMILYTV_BIND_ADDRESS=192.168.86.163` and `FAMILYTV_PORT=8095`. Then run `docker compose up -d`. Check the result with `docker compose port api 8080`. If an older `compose.override.yaml` sets `ports`, remove that block so `.env` takes effect. For development, run `cd backend && go run ./cmd/server` and `cd web && npm install && npm run dev`.
 
 ### Docker installed as a Snap
 
