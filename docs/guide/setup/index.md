@@ -5,56 +5,68 @@ title: Set up FamilyTV
 
 # Set up FamilyTV
 
-Start on the computer that holds your videos. Get one sample clip approved and playing in a browser before you add a TV.
+Start on the computer that has your videos. Once FamilyTV is open there, you can connect another screen to watch.
 
-FamilyTV is a **development preview** for adult testers, not ready for children to use. Test with sample profiles and videos on a trusted home network. Don't expose a FamilyTV server to the public internet.
+> **Early test version.** Try it yourself with sample videos before letting children use it. Keep it on your home Wi-Fi. Don’t make it available over the internet.
 
-<nav class="jump" aria-label="Guide sections">
-<a href="#on-a-windows-or-mac-computer">Windows or Mac</a>
-<a href="#install-on-your-server">Linux server</a>
-<a href="#approve-a-video">Approve a clip</a>
-<a href="#connect-your-phone-and-tv">Pair a screen</a>
-<a href="#test-a-session">Test a session</a>
-<a href="#if-setup-gets-stuck">Troubleshoot</a>
+## Choose your device
+
+<div id="on-a-windows-or-mac-computer"></div>
+<div class="paths method-picker">
+<a href="#setup-windows" data-method="setup-windows"><strong>Windows</strong><small>Set up the PC that has your videos.</small></a>
+<a href="#setup-mac" data-method="setup-mac"><strong>Mac</strong><small>Set up the Mac that has your videos.</small></a>
+<a href="#connect-your-phone-and-tv" data-method="connect-your-phone-and-tv"><strong>Android phones, tablets and TVs</strong><small>Connect another screen after setting up your computer.</small></a>
+<a href="#setup-browser" data-method="setup-browser"><strong>Web browser</strong><small>Watch without installing another app.</small></a>
+<a href="#install-on-your-server" data-method="install-on-your-server"><strong>Linux server</strong><small>Advanced setup for people who already use Docker.</small></a>
+</div>
+
+<nav class="jump" aria-label="More setup help">
+<a href="#approve-a-video">Add your first video</a>
+<a href="#test-a-session">Try watching</a>
+<a href="#if-setup-gets-stuck">Get help</a>
 </nav>
 
-## On a Windows or Mac computer
+<section class="method-guide" id="setup-windows" aria-labelledby="setup-windows-title">
+<h2 id="setup-windows-title">Set up on Windows</h2>
+<p><a class="download" href="https://github.com/JPLuker/FamilyTV/actions/runs/49867200592/artifacts/17032066877" data-package="FamilyTV-Windows" data-platform="Windows">Download for Windows</a></p>
+<p class="download-note">For 64-bit Intel and AMD PCs. Sign in to GitHub to download.</p>
+<ol>
+<li>Open <strong>Downloads</strong>. Right-click the ZIP you saved and choose <strong>Extract All</strong>. If it contains another ZIP, extract the one ending in <strong>windows-amd64.zip</strong>.</li>
+<li>From the extracted folder, open <strong>FamilyTV.exe</strong>. FamilyTV opens in your browser. If Windows asks about network access, allow <strong>Private networks</strong> only if you want to connect other screens at home.</li>
+<li>Choose <strong>Create account</strong> and <a href="#approve-a-video">add your first video</a>. Keep this PC awake while someone watches.</li>
+</ol>
+<p><a href="#if-windows-or-your-mac-warns-you">Windows won’t open the app?</a></p>
+</section>
 
-The computer app runs FamilyTV in the background. It doesn't need Docker or a separate database. Keep the computer awake while someone watches.
-
-1. Open [FamilyTV's CI builds](https://github.com/JPLuker/FamilyTV/actions/workflows/ci.yml). Choose a completed run with the **FamilyTV-computer-app** artifact. These ZIPs are development builds, not signed public releases. GitHub may ask you to sign in to download them.
-2. Unzip the package for your computer: **windows-amd64** for 64-bit Intel or AMD Windows, **mac-arm64** for Apple silicon, or **mac-amd64** for Intel Macs. On Mac, **Apple menu → About This Mac** tells you which chip or processor you have. The ZIP set also includes Linux packages, but use Docker for a server without a desktop login.
-3. Open **FamilyTV.exe** on Windows or **FamilyTV** on Mac. Open it on your own computer first. The downloaded launcher installs for your user, opens the browser and, in builds with background installation, sets FamilyTV to start when you sign in. If you're testing an older CI artifact, check its included **READ-ME-FIRST.txt**.
-4. On that computer, choose **Create account**. The [six-step setup](#approve-a-video) follows. Once you have a parent account, you can use the QR code on the dashboard to open it from your phone on the same trusted Wi-Fi.
-
-FamilyTV uses a free program called FFmpeg to read videos. If your computer doesn't have it, the setup page offers to download it. Read what it says, then choose **Download FFmpeg**. It takes a minute or two. [More about this download.](#about-the-ffmpeg-download)
+<section class="method-guide" id="setup-mac" aria-labelledby="setup-mac-title">
+<h2 id="setup-mac-title">Set up on Mac</h2>
+<p>Open the <strong>Apple menu → About This Mac</strong>. If it says <strong>Chip</strong> with a name like M1 or M4, pick Apple chip. If it says <strong>Processor</strong> with an Intel name, pick Intel.</p>
+<div class="download-row"><a class="download" href="https://github.com/JPLuker/FamilyTV/actions/runs/49867200592/artifacts/17032066877" data-package="FamilyTV-Mac-Apple" data-platform="Apple chip">Download for Mac (Apple chip)</a><a class="download" href="https://github.com/JPLuker/FamilyTV/actions/runs/49867200592/artifacts/17032066877" data-package="FamilyTV-Mac-Intel" data-platform="Intel Mac">Download for Mac (Intel)</a></div>
+<p class="download-note">Sign in to GitHub to download.</p>
+<ol>
+<li>Open <strong>Downloads</strong> and double-click the ZIP you saved. If it contains another ZIP, open the one ending in <strong>mac-arm64.zip</strong> for an Apple chip or <strong>mac-amd64.zip</strong> for Intel.</li>
+<li>From the extracted folder, open <strong>FamilyTV</strong>. FamilyTV opens in your browser. If your Mac asks for local network access, allow it only if you want to connect other screens at home.</li>
+<li>Choose <strong>Create account</strong> and <a href="#approve-a-video">add your first video</a>. Keep this Mac awake while someone watches.</li>
+</ol>
+<p><a href="#if-windows-or-your-mac-warns-you">Mac won’t open the app?</a></p>
+</section>
 
 ### If Windows or your Mac warns you
 
-Development downloads are not signed or notarized for distribution. Only proceed if you got the ZIP from the project's own GitHub Actions and you meant to run that build. Don't turn off your computer's security tools or make a system-wide exception.
-
-- **Windows:** If SmartScreen gives you the option, open **More info** and check the file name before choosing **Run anyway** for that file. If FamilyTV asks for network access, allow it on **Private networks** only if you need other household screens to connect. Don't allow public network access.
-- **Mac:** Try opening the file once. If Gatekeeper prevents it opening, go to **System Settings → Privacy & Security** and use **Open Anyway** for the FamilyTV file you just tried to open. If a Mac asks for local-network access, allow it only if you want to connect household devices. If your OS or administrator doesn't offer an exception, stop there.
+These are test downloads that haven’t been signed for Windows or Mac. Only open one if it came from the official FamilyTV GitHub page and you meant to install it. Don’t turn off your computer’s security settings. If you’re unsure or this is a work or school computer, stop and ask for help.
 
 ### Stop or remove FamilyTV
 
-On the host computer, open the dashboard section **FamilyTV on this computer**. Supported background builds let you turn off **Start FamilyTV when this computer starts**, stop the app or remove it. Removing it leaves your source videos alone. Leave the option to delete profile data unchecked if you plan to reinstall, and make a backup first. To open FamilyTV again after stopping it, open the downloaded launcher.
+On your computer, open the parent controls and find **FamilyTV on this computer**. There you can stop it, turn off automatic startup, or remove it. Removing it leaves your videos alone. Back up first and leave the option to delete profile data unchecked if you plan to use it again.
 
 ### About the FFmpeg download
 
-FamilyTV doesn't include FFmpeg, so the download stays small. FFmpeg is made by the FFmpeg project, not by FamilyTV. When it's missing, the setup page offers one fixed copy from the [ffmpeg-static](https://github.com/eugeneware/ffmpeg-static/releases/tag/b6.1.1) project on GitHub, and nothing downloads until you choose **Download FFmpeg**. Before you choose, the page says:
+FamilyTV may offer to download a free tool called FFmpeg so it can read your videos. Choose **Download FFmpeg** if you want FamilyTV to get it for you. On a Mac with an Apple chip, you may be asked to install Rosetta first. If the download fails, choose **Try the download again**. [Read more about what FamilyTV downloads.](https://github.com/JPLuker/FamilyTV/blob/main/SECURITY.md)
 
-- which copy it is: FFmpeg 7.0.2 built by John Van Sickle on Linux, FFmpeg 6.1.1 built by Gyan Doshi (gyan.dev) on Windows, and FFmpeg 6.1.1 built by Helmut K. C. Tessarek (evermeet.cx) on a Mac,
-- that it's free software under the [GNU General Public License, version 3](https://www.gnu.org/licenses/gpl-3.0.html). You don't need to agree to anything to use it. The license lets anyone use, share and change FFmpeg, and anyone who shares it must also offer its source code,
-- where its source code is (the FFmpeg project's own code for that version).
+<section class="method-guide" id="install-on-your-server" markdown="1" aria-labelledby="install-on-your-server-title">
+<h2 id="install-on-your-server-title">Set up a Linux server</h2>
 
-FamilyTV checks every file against a fingerprint built into FamilyTV before using it, and deletes a file that doesn't match. FFmpeg is kept beside FamilyTV, not mixed into it.
-
-On a Mac with an Apple chip, FamilyTV uses the Intel Mac copy, which runs through Apple's Rosetta. The Apple-chip copy in that release is built with parts that FFmpeg marks as not allowed to be shared, so FamilyTV doesn't offer it. If your Mac doesn't have Rosetta yet, the page tells you how to add it.
-
-If the download doesn't work, the setup page has a **Try the download again** button and the steps to install FFmpeg yourself.
-
-## Install on your server
+<p><a class="download" href="https://github.com/JPLuker/FamilyTV">Get the server files on GitHub</a></p>
 
 For this route you need Git, Docker Engine and the Compose plugin. Keep the first launch bound to the host until the parent account exists.
 
@@ -107,19 +119,21 @@ Use the printed host address and port, not the internal container port. The `/ap
 
 In the parent dashboard, go to **Media library → Choose folder**. Choose a folder inside the collection you shared, then **Use this folder and scan**. On the computer app, the first-run folder picker uses **Use this folder and find videos**. On Docker, the host mount controls which files the app can reach.
 
-## Approve a video
+</section>
+
+<h2 id="approve-a-video">Add your first video</h2>
 
 <figure>
 <img src="../img/setup-account.webp" width="1280" height="720" loading="lazy" alt="The FamilyTV Create parent account screen with an empty password field">
-<figcaption>Create the parent account on your FamilyTV server before adding a profile.</figcaption>
+<figcaption>Create a parent account on the computer running FamilyTV.</figcaption>
 </figure>
 
 
-Set up the first parent account on the host. Use a password of at least 12 characters. The guide then walks through:
+On the computer running FamilyTV, choose **Create account** and use a password with at least 12 characters. Then follow the steps on screen:
 
 1. **Where will you use FamilyTV?** Choose **At home** or **In a classroom**. At home, the classroom tools stay hidden. You can change this any time under **Where you use FamilyTV** on the dashboard.
 2. **Add a child:** make a test profile and choose pictures, pictures and text, or text for the menus.
-3. **Find your videos:** choose or scan the media folder. MP4, MKV and WebM are supported. A same-name WebVTT file such as `Forest.vtt` beside `Forest.mp4` supplies captions.
+3. **Find your videos:** choose the folder where you keep your videos. If FamilyTV asks for a free tool called FFmpeg, choose **Download FFmpeg** to let it read them.
 4. **Choose what they can watch:** select a sample and approve it for the test profile. Scanning does **not** approve videos.
 5. **Set a parent PIN:** choose 6–12 digits if you want to allow a linked screen to start a one-video session with a parent's PIN.
 6. **Link a TV or tablet:** generate a pairing code, or skip until you're ready.
@@ -133,47 +147,59 @@ Set up the first parent account on the host. Use a password of at least 12 chara
 
 To review an individual video later, open **Media library**, choose **Preview**, then **Review**. Select **Approved for**, check any accessibility requirements and **Save review**. For reviewed batches, use **Approval queue and library coverage**.
 
-## Connect your phone and TV
+<section class="method-guide" id="setup-browser" aria-labelledby="setup-browser-title">
+<h2 id="setup-browser-title">Watch in a web browser</h2>
+<p>No extra download. Keep the computer running FamilyTV awake, and use a device on the same home Wi-Fi.</p>
+<ol>
+<li>In the parent controls, open <strong>Screens → Link a screen → Get pairing code</strong>.</li>
+<li>Open the <strong>One-time viewer link</strong> on the device you’ll watch on. If you’re trying this on the same computer, use a private browser window so you stay signed in as a parent in your regular window.</li>
+<li>Go back to the parent controls and <a href="#test-a-session">start watching</a>.</li>
+</ol>
+</section>
 
-### Try a browser first
+<section class="method-guide" id="connect-your-phone-and-tv" aria-labelledby="connect-your-phone-and-tv-title">
+<h2 id="connect-your-phone-and-tv-title">Connect an Android phone, tablet or TV</h2>
+<p>Use the same test app for Android phones, tablets and Android TV (Android 8 or later). On an iPhone or iPad, <a href="#setup-browser">use a web browser</a> instead.</p>
+<p><a class="download" href="https://github.com/JPLuker/FamilyTV/actions/runs/49867200592/artifacts/17031184236" data-package="FamilyTV-Android-debug" data-platform="Android">Download for Android / Android TV</a></p>
+<p class="download-note">Sign in to GitHub to download. Unzip the file and open <strong>app-debug.apk</strong> on your Android device to install. It isn’t in an app store. If Android asks you to allow installs from that app, only proceed if you trust where you got the download. Physical TV setup is still being tested.</p>
+<ol>
+<li>Put your computer and the new screen on the same home Wi-Fi. Open FamilyTV on the new screen and choose <strong>A child’s screen</strong>.</li>
+<li>Pick your computer from the list. On that computer, open <strong>Screens → Link a screen → Get pairing code</strong>.</li>
+<li>Enter the six-character code on the new screen. It’s good for ten minutes. On a TV you can also choose <strong>Pair using a phone</strong> and follow the prompts after scanning the QR code.</li>
+<li>Under <strong>Screens</strong> on your computer, pick the child’s <strong>Viewing profile</strong>. Then <a href="#test-a-session">start watching</a>. The screen stays connected for next time.</li>
+</ol>
+<p>Want the parent controls on an Android phone or tablet? Choose <strong>A parent’s device → Parent mode</strong>.</p>
+</section>
 
-In the dashboard, choose **Screens → Link a screen → Get pairing code**. Open the **One-time viewer link** in a different browser profile or private window. Opening it in your parent browser signs that browser out. The linked screen waits for an active session.
+<span id="add-an-android-phone-tablet-or-tv"></span>
+<span id="try-a-browser-first"></span>
 
-### Add an Android phone, tablet or TV
+<details class="extra-detail" markdown="1">
+<summary>Advanced network help</summary>
 
-The same test APK is for Android phones, tablets and Android TV (Android 8.0 or later). The [CI page](https://github.com/JPLuker/FamilyTV/actions/workflows/ci.yml) lists **FamilyTV-Android-debug** under builds that produced it; the [device checklist](https://github.com/JPLuker/FamilyTV/issues/1) tracks physical testing. Desktop 0.47.0 and Android 0.39.0 introduce computer-to-TV pairing, but the physical flow is not signed off. Don't treat an older APK as a test of the new flow.
-
-1. Keep both devices on the same trusted home network. Open FamilyTV and choose **A child's screen**. For a parent phone or tablet, **A parent's device → Parent mode** opens the dashboard inside the app. Leaving Parent mode signs out.
-2. Select the discovered host, or use **Advanced server address** if it isn't listed.
-3. Create a six-character code with **Screens → Link a screen → Get pairing code** and enter it on the viewer. It expires after ten minutes. On a TV, **Pair using a phone** is an alternative. Scan the QR code, sign in on your phone, check that the identifier matches your TV, then choose **Pair TV** in **Screens** and **Open paired viewer** on the TV.
-4. Once linked, choose the child's **Viewing profile** under that screen in the dashboard. Start viewing from **Session** on the corresponding profile. The screen stays paired after the session ends.
-
-### Network notes
 
 - **Computer app:** compatible TV builds can discover the computer on Wi-Fi and trust its local HTTPS certificate after pairing. If the computer's address changes, you may need to pair again. The phone QR opens the host's local address, so use trusted Wi-Fi.
 - **Docker server:** follow the [household HTTPS guide](https://github.com/JPLuker/FamilyTV/blob/main/SECURITY.md#https-on-the-household-network). A normal TV build requires HTTPS with a certificate the device trusts. For a reverse proxy on the same host, keep the upstream bind local, preserve the Host header, set `FAMILYTV_SECURE_COOKIES=true` in `.env` and recreate the API with `docker compose up -d api`. A proxy in a separate container can't use the host's loopback address unless it uses host networking. Don't forward the service or database to the internet.
 - A laptop or phone on a guest network may be isolated from the server. Test a correct address from the same trusted network first.
 
+</details>
+
 ## Test a session
 
-1. In **Child profiles**, open **Session** next to your test profile. Set **After one video** or **Finish by a clock time**, then start the session. A clip appears only if it is approved, fits the time left and meets the profile's settings.
-2. On the linked screen, select the video or press **OK**. Check sound and captions. Use **Back** to return to choices. Videos don't autoplay.
-3. Start it again, then choose **End now** from the parent's Session controls. The viewer should lock. For a timed test, start a fresh session, leave enough time for the clip to appear, then pause it before the cutoff. Check that the screen still locks at the deadline.
+1. On your computer, open **Child profiles** and choose **Session** beside the child’s name.
+2. Pick **After one video** or **Finish by a clock time**, then start. On the connected screen, tap a video or select it with the remote.
+3. To stop watching, choose **End now** from the parent controls. The connected screen should lock.
 
 Next: [Use FamilyTV every day](../use/).
 
 ## If setup gets stuck
 
-| What you see | What to check |
-| --- | --- |
-| The server won't start | Check `docker compose logs --tail=50 api db`. For a port collision, rerun setup with a free port. |
-| Ubuntu shows an AppArmor error with Snap Docker | Use the [Snap Docker troubleshooting guide](https://github.com/JPLuker/FamilyTV/blob/main/docs/SNAP_DOCKER.md). The override was checked as configuration, not on a physical Snap host. |
-| The scan finds no videos | Check the host mount, folder selected and file type; on Docker, `docker compose exec api ls -la /media` shows what the container can read. On a computer app, check whether FFmpeg finished installing. |
-| A clip is in the library but not on the screen | Check **Approved for**, the assigned profile, accessibility settings and minutes remaining. |
-| A phone or TV can't find the host | Check that it's awake and on the same trusted Wi-Fi. Try **Advanced server address**. For Docker HTTPS, check DNS, certificate trust and the proxy's upstream address. |
-| A pairing code expires | Generate a new one under **Screens → Link a screen**. |
-| The PIN stops working after several tries | Five wrong attempts pause PIN-starts on all screens for five minutes. |
-| You need to move, update or recover the host | Back up before you change anything. See [Backups and updates](../use/#backups-and-updates). |
+- **I can’t find any videos.** Check you picked the right folder. If FamilyTV asks to download FFmpeg, let that finish and try again. Start with a short MP4 you know plays on your computer.
+- **A video isn’t showing up on the TV.** In the video’s **Review**, check **Approved for**. Make sure the TV is using that child’s profile and there’s enough time left to finish the video.
+- **My phone or TV can’t find the computer.** Keep the computer on and awake. Put both devices on your home Wi-Fi, not the guest Wi-Fi. If it’s still missing, open **Advanced network help** above.
+- **My code expired.** Get a new one from **Screens → Link a screen**.
+- **My PIN stopped working.** After five wrong guesses, wait five minutes before trying again.
+- **I need to move or update FamilyTV.** [Make a backup first](../use/#backups-and-updates).
 
 ## Screenshots
 
@@ -183,4 +209,4 @@ Download the [desktop viewer PNG](../downloads/viewer-preview.png), [phone viewe
 
 ### Android setup and playback
 
-See [Add an Android phone, tablet or TV](#add-an-android-phone-tablet-or-tv) for setup steps and [Screens](../use/#screens) for Parent mode, PIN starts and unpairing.
+See [Add an Android phone, tablet or TV](#connect-your-phone-and-tv) for setup steps and [Screens](../use/#screens) for Parent mode, PIN starts and unpairing.

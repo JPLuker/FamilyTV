@@ -5,7 +5,7 @@ title: Using FamilyTV
 
 # Use FamilyTV every day
 
-**Approve a video, start a session, then hand over the screen.** Your dashboard stays separate from the linked viewer. If you haven't connected a screen yet, start with [Set up FamilyTV](../setup/).
+**Choose what they can watch, set a finish time, and hand over the remote.** You keep your parent controls on your own device. If you haven't connected a screen yet, start with [Set up FamilyTV](../setup/).
 
 FamilyTV is in development. These steps describe the current build. Test with a sample library and test profiles on your home network; see [what's been checked](https://github.com/JPLuker/FamilyTV/blob/main/docs/VALIDATION.md) for what still needs testing.
 
@@ -25,7 +25,7 @@ FamilyTV is in development. These steps describe the current build. Test with a 
 
 ## Profiles
 
-Open **Child profiles** in the dashboard. A profile holds how a child browses and what they may watch. There are three types.
+Open **Child profiles** in the dashboard. A profile saves what a child can watch and how their menus look. There are three types.
 
 - **Family:** one child. Videos appear only after you approve them for this child.
 - **Watch together:** two to six children watching at once. A group has no approvals of its own. Under **Videos to show**, **Only videos approved for every child here** is the default and suits siblings of different ages. **Videos approved for any child here** shows everything any of them may watch. The group's own blocks, video length limit and time limits apply on top. To delete a child who belongs to a group, take them out of the group first.
@@ -40,7 +40,7 @@ Each profile also has:
 - **Ending fact topic:** the subject of the fact shown when a session ends.
 - **Discovery preferences:** how many choices appear, favorite subjects, reading detail and how suggestions are spread out.
 
-Choose **Export profile settings** to save every profile as a JSON file.
+Choose **Export profile settings** to save a copy of your profiles.
 
 ## Approve videos
 
@@ -60,7 +60,12 @@ Under **Media library → Add from YouTube**, paste a link to one video or a pla
 
 Only add videos you have the right to keep. YouTube's terms allow downloads only through its own download button or with the owner's permission, so this fits your own videos, videos with a Creative Commons license, and videos the owner said you can save. Copyright still applies to anything you download.
 
+<details class="extra-detail" markdown="1">
+<summary>Advanced YouTube download help</summary>
+
 Downloads use yt-dlp, included in the FamilyTV Docker image. A standalone host needs yt-dlp installed, and downloads are disabled in Android Parent mode when connected to a computer with a pinned certificate. Downloads can fail when YouTube changes its service; rebuilding the server can pick up a newer yt-dlp, but won't necessarily fix the problem. Private, members-only and live videos aren't supported.
+
+</details>
 
 ## Sessions
 
@@ -70,7 +75,7 @@ Downloads use yt-dlp, included in the FamilyTV Docker image. A standalone host n
 </figure>
 
 
-A child's screen only plays during a session. Start one from **Session** on a child's profile and choose when it ends:
+A child’s screen waits until you start watching time, called a **session** in FamilyTV. Start one from **Session** on a child's profile and choose when it ends:
 
 - **When I stop it**
 - **After one video**
@@ -135,6 +140,9 @@ Picture Detective and Memory Match use only the pictures you added to facts, so 
 
 On a classroom screen with team scoring, the teacher picks the answer the class agrees on, then marks **Team A got it** or **Team B got it** before **Next question**.
 
+<details class="extra-detail" markdown="1">
+<summary>How to add games to a fact file</summary>
+
 In a fact file, `quiz` looks like this. All parts are optional, but a question needs its answer and one to three wrong answers. Good wrong answers sound believable, so the right one isn't obvious, and a false version reads as a plain statement rather than a "no" or "never" sentence.
 
 ```json
@@ -142,13 +150,18 @@ In a fact file, `quiz` looks like this. All parts are optional, but a question n
  "quiz": {"question": "How far can an owl turn its head?", "answer": "About 270 degrees", "wrong": ["About 90 degrees", "About 180 degrees"], "false": "Owls can turn their heads only about 90 degrees."}}
 ```
 
+</details>
+
 ## Accessibility
 
 Each profile can turn on captions, audio description, reduced motion, larger text and high contrast. Under **Discovery preferences**, a profile can also speak focused titles aloud with the device's voice. If you require captions or audio description, only videos you've marked as verified for them appear. The child viewer works with a TV remote, a keyboard and touch.
 
 ## Backups and updates
 
-**Computer app:** Stop FamilyTV on the host before backing up its settings folder. The desktop package's `READ-ME-FIRST.txt` lists where the folder lives. Keep the backup and all household credentials private, and back up the source videos separately. To update a background build, open a newer download from the project's own GitHub Actions. Check its version and included instructions before starting it. The launcher replaces the running program, not your video folder.
+**Windows or Mac:** Stop FamilyTV before making a backup. Open **READ-ME-FIRST.txt** in your download folder to find the FamilyTV settings folder, then copy it somewhere safe. Back up your videos separately. To update, get a newer download from [the setup guide](../setup/#choose-your-device). Updating doesn’t replace your videos.
+
+<details class="extra-detail" markdown="1">
+<summary>Back up or update a Linux server</summary>
 
 **Docker:** PostgreSQL stores the household data. Back up the database, the source media and the downloads volume or folder (including fact pictures) separately. Follow the [backup and recovery guide](https://github.com/JPLuker/FamilyTV/blob/main/docs/BACKUPS.md) to verify a restore before updating. Then, in the FamilyTV folder:
 
@@ -162,9 +175,14 @@ docker compose up -d --build
 
 If you use the Snap override, keep the same Compose files you used to start the app. See the [changelog](https://github.com/JPLuker/FamilyTV/blob/main/CHANGELOG.md) for changes. If upgrading from a build with live TV, back up first. Channels, guides and live tuning were removed; FamilyTV now focuses on on-demand videos.
 
+</details>
+
 ## Using AI to Help Manage Your Library
 
 You don't need AI to use FamilyTV, and FamilyTV never sends anything to an AI service. These prompts are for a chat assistant you already use. Copy one, fill in the parts in brackets, and paste it in. Check every suggestion yourself: AI can be wrong about videos and facts. Don't paste private family details, account credentials, pairing codes, or unredacted logs into a chat service.
+
+<details class="extra-detail" markdown="1">
+<summary>Optional prompts</summary>
 
 **Screen a show for a young child**
 
@@ -221,3 +239,5 @@ What is the most likely cause, and what single step should I try first?
 ```
 
 Remove passwords, PINs and pairing codes before you paste anything into an AI assistant.
+
+</details>

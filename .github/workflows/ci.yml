@@ -84,6 +84,27 @@ jobs:
           name: FamilyTV-computer-app
           path: dist-desktop/*.zip
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: FamilyTV-Windows
+          path: dist-desktop/*-windows-amd64.zip
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: FamilyTV-Mac-Apple
+          path: dist-desktop/*-mac-arm64.zip
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: FamilyTV-Mac-Intel
+          path: dist-desktop/*-mac-amd64.zip
+          compression-level: 0
+          if-no-files-found: error
 
   desktop-smoke:
     needs: desktop-build
