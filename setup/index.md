@@ -9,12 +9,13 @@ FamilyTV runs on a computer at home that has your family's videos. You manage it
 
 There are two ways to install it. Most families should use the computer app.
 
-- **On a Windows or Mac computer:** download one file and double-click it. No other programs to install, apart from FFmpeg if FamilyTV asks for it.
+- **On a Windows or Mac computer:** download one file and double-click it. It keeps running in the background and starts again when the computer does. There's nothing else to install.
 - **On a home server with Docker:** for people who already run Plex or Jellyfin on a Linux server.
 
 <nav class="jump" aria-label="Guide sections">
 <a href="#on-a-windows-or-mac-computer">Computer app</a>
 <a href="#if-windows-or-your-mac-warns-you">Windows or Mac warning</a>
+<a href="#stop-or-remove-familytv">Stop or remove</a>
 <a href="#install-on-your-server">Server install</a>
 <a href="#approve-a-video">Approve a video</a>
 <a href="#connect-your-phone-and-tv">Pair your TV</a>
@@ -25,21 +26,37 @@ There are two ways to install it. Most families should use the computer app.
 ## On a Windows or Mac computer
 
 1. Download the FamilyTV zip for your computer: **windows-amd64** for Windows, **mac-arm64** for a Mac from 2020 or later, **mac-amd64** for an older Mac. The test builds are on each [GitHub build](https://github.com/JPLuker/FamilyTV/actions/workflows/ci.yml) under **FamilyTV-computer-app**.
-2. Open the zip and move the FamilyTV folder somewhere you'll find it, like your Documents folder.
+2. Open the zip.
 3. Start FamilyTV:
    - **Windows:** double-click **FamilyTV.exe**. When Windows asks whether FamilyTV may use the network, choose **Allow**.
-   - **Mac:** double-click **FamilyTV**.
+   - **Mac:** double-click **FamilyTV**. A Terminal window opens and says FamilyTV is running. You can close it.
 
    The first time, Windows or your Mac will probably warn you. [Here's why, and how to open it.](#if-windows-or-your-mac-warns-you)
-4. A small window opens. Keep it open: closing it stops FamilyTV. Your browser opens FamilyTV's setup page by itself.
+4. Your browser opens FamilyTV's setup page by itself. FamilyTV has copied itself to your computer and now runs in the background, with no window to keep open. It starts again by itself when the computer restarts. A Mac shows a note saying a background item was added: that's FamilyTV.
 5. Make a parent password. This only works on the computer running FamilyTV, so nobody else on your Wi-Fi can do it first.
 6. Follow the steps. At **Find your videos**, choose where your videos are, like **Videos** or an external drive, then the folder inside it, and choose **Use this folder and find videos**.
 
-If the setup page says FamilyTV needs FFmpeg, follow the steps it shows, then close FamilyTV's window and open FamilyTV again.
+FamilyTV uses a free program called FFmpeg to read videos. If your computer doesn't have it, FamilyTV downloads it by itself the first time, which takes a minute or two. [More about this download.](#about-the-ffmpeg-download)
 
-**On your phone:** the dashboard shows an address like `192.168.1.20:8080`. Type it into your phone's browser while the phone is on the same Wi-Fi, and bookmark it.
+**On your phone:** the dashboard shows a QR code and an address like `192.168.1.20:8080`. Point your phone's camera at the code while the phone is on the same Wi-Fi, and bookmark the page.
 
-**Keep the computer on** while your family watches, with FamilyTV's window open. Your settings are kept in `%AppData%\FamilyTV` on Windows and `~/Library/Application Support/FamilyTV` on a Mac.
+**Keep the computer on** while your family watches. Your settings are kept in `%AppData%\FamilyTV` on Windows and `~/Library/Application Support/FamilyTV` on a Mac.
+
+### Stop or remove FamilyTV
+
+Open the dashboard on the computer running FamilyTV and choose **FamilyTV on this computer** near the bottom. There you can:
+
+- untick **Start FamilyTV when this computer starts**,
+- choose **Stop FamilyTV**, until you open the downloaded file again or restart the computer,
+- choose **Remove FamilyTV from this computer**. It stops, won't start again, and its program and FFmpeg are deleted. Your videos are never touched. Tick **Also delete profiles, viewing history and settings** to remove those too.
+
+To open FamilyTV again later, double-click the file you downloaded. It finds the copy already on your computer and opens the dashboard.
+
+### About the FFmpeg download
+
+FamilyTV doesn't include FFmpeg, so the download stays small. When it's missing, FamilyTV downloads one fixed version (FFmpeg 6.1.1, from the [ffmpeg-static](https://github.com/eugeneware/ffmpeg-static/releases/tag/b6.1.1) project on GitHub) and checks every file against a fingerprint built into FamilyTV before using it. A file that doesn't match is deleted. That download is the only time FamilyTV goes to the internet by itself. FFmpeg is free software under the [GPL](https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/linux-x64.LICENSE), and it's kept beside FamilyTV, not mixed into it.
+
+If the download doesn't work, the setup page has a **Try again** button and the steps to install FFmpeg yourself.
 
 **The TV app can't link to the computer app yet,** because it only accepts HTTPS addresses. Until it can, open FamilyTV's address in a browser on the TV, or on a laptop plugged into the TV, and use **Link a screen** in the dashboard.
 
