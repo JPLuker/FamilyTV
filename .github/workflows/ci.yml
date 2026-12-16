@@ -117,7 +117,9 @@ jobs:
       - name: Unzip
         run: |
           cd zips
-          for z in *.zip; do unzip -q "$z"; done
+          # Git Bash on Windows has no unzip; Python's zipfile works on every runner.
+          py=$(command -v python3 || command -v python)
+          for z in *.zip; do "$py" -m zipfile -e "$z" .; done
       - run: |
           app=$(ls -d zips/FamilyTV-*-${{ matrix.app }})
           chmod +x "$app"
