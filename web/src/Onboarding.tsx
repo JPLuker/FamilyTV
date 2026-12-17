@@ -5,7 +5,10 @@ import {avatars} from './avatars'
 import {scanSummary} from './CatalogTools'
 import {grades} from './FactLibrary'
 import {allFeatures,suggestedFeatures,type Features} from './Features'
-import {VideoToolsDetails,type Folder,type Places} from './LibraryFolder'
+import {VideoToolsDetails,type Places} from './LibraryFolder'
+import FolderPicker,{videoCount,type Pick} from './FolderPicker'
+import QrCode from './QrCode'
+import FirewallNotice,{type Firewall} from './Firewall'
 import type {ReviewedMedia} from './MediaReview'
 import PhoneLink from './PhoneLink'
 import {purposeChoices,type Purpose} from './Purpose'
@@ -17,7 +20,8 @@ import {firstOpenStep,stepCount,stepDone,stepNames,type Setup} from './SetupGuid
 export type Mode='new'|'guide'|'choices'
 type Profile={id:string;name:string;kind?:string;avatar?:string}
 type Scan={running:boolean;finished:number;imported:number;skipped:number;failed:number;last_error?:string}
-type Admin={setup:Setup;purpose?:Purpose;features?:Features}
+type Admin={setup:Setup;purpose?:Purpose;features?:Features;computer?:{phone_address?:string;firewall?:Firewall}|null}
+type Screen={id:string;name?:string}
 type Option={value:string;label:string;detail?:string;badge?:string;icon?:string}
 type Data={setup:Setup;profiles:Profile[];places:Places|null|undefined;purpose:Purpose}
 
@@ -70,14 +74,14 @@ function entryFor(part:number,d:Data):string{
   switch(part){
   case 0:return 'where'
   case 1:case 2:return 'feat-facts'
-  case 3:return d.places&&!d.places.video_tools&&d.places.video_tools_status!=='downloading'&&d.places.video_tools_offer?'tools':d.places?'place':'folder'
+  case 3:return d.places&&!d.places.video_tools&&d.places.video_tools_status!=='downloading'&&d.places.video_tools_offer?'tools':'folder'
   case 4:{
     const mine=d.profiles.filter(p=>classroom?p.kind==='classroom':!p.kind)
     return (classroom?'class-':'child-')+(mine.length?'more':'name')
   }
   case 5:return 'approve:'+(watchers(d.profiles)[0]?.id||'none')
   case 6:return 'pin'
-  case 7:return 'screen-name'
+  case 7:return 'screen-how'
   default:return 'done'
   }
 }
@@ -110,8 +114,7 @@ export default function Onboarding({mode:startMode,start,onSignedIn,onClose,onEx
   const [draft,setDraft]=useState<Features>()
   const [password,setPassword]=useState('')
   const [showPassword,setShowPassword]=useState(false)
-  const [placePath,setPlacePath]=useState('')
-  const [folder,setFolder]=useState<Folder>()
+  const [pick,setPick]=useState<Pick>()
   const [scan,setScan]=useState<Scan>()
   const [childName,setChildName]=useState('')
   const [avatar,setAvatar]=useState('star')
@@ -127,6 +130,9 @@ export default function Onboarding({mode:startMode,start,onSignedIn,onClose,onEx
   const [allowStart,setAllowStart]=useState('yes')
   const [code,setCode]=useState('')
   const [screensBefore,setScreensBefore]=useState(0)
+  const [knownScreens,setKnownScreens]=useState<string[]>([])
+  const [watchWith,setWatchWith]=useState('browser')
+  const [copied,setCopied]=useState(false)
   const page=history[history.length-1]||''
   const part=sectionOf(page)
   const classroom=purpose==='classroom'
@@ -194,13 +200,15 @@ export default function Onboarding({mode:startMode,start,onSignedIn,onClose,onEx
     request<{media:ReviewedMedia[]}>('media').then(r=>{if(live)setMedia(r.media)}).catch(e=>{if(live)fail(e)})
     return ()=>{live=false}
   },[page,fail])
+  const [startFolder,setStartFolder]=useState<string>()
   useEffect(()=>{
-    if(page!=='folder'||folder)return
-    request<Folder>('media/library-folder').then(setFolder).catch(fail)
-  },[page,folder,fail])
+    if(page!=='folder'||startFolder!==undefined)return
+    request<{selected:string}>('media/library-folder').then(f=>setStartFolder(f.selected)).catch(()=>setStartFolder('.'))
+  },[page,startFolder])
+  const onPick=useCallback((p:Pick|undefined)=>setPick(p),[])
   const linked=Boolean(admin&&code&&admin.setup.screens>screensBefore)
   useEffect(()=>{
-    if(page!=='screen-code'||linked)return
+    if((page!=='screen-code'&&page!=='screen-link')||linked)return
     const timer=setInterval(()=>{request<Admin>('admin').then(setAdmin).catch(()=>{/* Next time. */})},3000)
     return ()=>clearInterval(timer)
   },[page,linked])
@@ -301,43 +309,24 @@ export default function Onboarding({mode:startMode,start,onSignedIn,onClose,onEx
         const result=await request<{status:string;error:string}>('computer/video-tools','POST')
         setPlaces(p=>p&&{...p,video_tools:result.status==='ready',video_tools_status:result.status,video_tools_error:result.error})
         if(result.status==='failed')throw new Error(result.error||'The download didn’t work.')
-        return 'place'
+        return 'folder'
       }},
-      other:{label:'Not now',run:()=>'place'},skip:true}
-    case page==='place':{
-      const list=places?.places||[]
-      const value=placePath||list.find(p=>p.path===places?.current||p.name===places?.current)?.path||list[0]?.path||''
-      return {
-        question:'Where are your videos?',
-        lede:'Pick the drive or folder that holds them. You’ll pick the exact folder next.',
-        body:list.length?<BigChoice legend="Where your videos are" name="place" value={value} onChange={setPlacePath}
-          options={list.map(p=>({value:p.path,label:p.name,detail:p.path,icon:'📁'}))}/>:
-          <p>FamilyTV couldn’t find any folders. Plug in the drive with your videos, then reload this page.</p>,
-        next:{label:'Continue',disabled:!value,run:async()=>{
-          await request('media/places','PUT',{path:value})
-          setPlacePath(value)
-          setFolder(await request<Folder>('media/library-folder?path=.'))
-          return 'folder'
-        }},skip:true}
-    }
-    case page==='folder':{
-      const top=places?.places.find(p=>p.path===placePath)?.name||places?.current||'Shared media'
-      const where=folder?(folder.path==='.'?top:top+' / '+folder.path.split('/').join(' / ')):''
-      const open=async(path:string)=>{setBusy(true);try{setFolder(await request<Folder>('media/library-folder?path='+encodeURIComponent(path)))}catch(e){fail(e)}finally{setBusy(false)}}
-      return {
-        question:'Which folder has your videos?',
-        lede:'Open a folder to look inside. When you see your videos’ folder, choose Use this folder.',
-        body:folder?<div className="folder-browser">
-          <p className="folder-here" aria-live="polite"><span aria-hidden="true">📂 </span>{where}</p>
-          {folder.path!=='.'&&<button type="button" className="quiet" disabled={busy} onClick={()=>open(folder.path.split('/').slice(0,-1).join('/')||'.')}>Back up a folder</button>}
-          {folder.folders.length?<ul>{folder.folders.map(name=><li key={name}><button type="button" disabled={busy} onClick={()=>open(folder.path==='.'?name:folder.path+'/'+name)}><span aria-hidden="true">📁 </span>{name}</button></li>)}</ul>:<p className="hint">No folders inside this one.</p>}
-        </div>:<p role="status">Loading…</p>,
-        next:{label:'Use this folder',disabled:!folder,run:async()=>{
-          await request('media/library-folder','PUT',{path:folder!.path})
-          setScan(await request<Scan>('media/library-scan','POST'))
-          return 'scan'
-        }},skip:true}
-    }
+      other:{label:'Not now',run:()=>'folder'},skip:true}
+    case page==='folder'||page==='place':return {
+      question:'Which folder has your videos?',
+      lede:places?.places.length?'Pick a place, then open folders until you find your videos. Each folder shows how many videos it holds.':'Open folders until you find your videos. Each folder shows how many videos it holds.',
+      body:startFolder===undefined?<p role="status">Loading…</p>:
+        places&&!places.places.length?<p>FamilyTV couldn’t find any folders on this computer. Plug in the drive with your videos, then reload this page.</p>:
+        <FolderPicker places={places?.places??null} startPlace={places?.current||''} startPath={places?.current?startFolder:'.'} onPick={onPick}/>,
+      next:{label:pick?.videos?`Use this folder (${videoCount(pick.videos,pick.more)})`:'Use this folder',disabled:!pick,run:async()=>{
+        if(places&&pick!.place!==places.current){
+          const result=await request<{current:string}>('media/places','PUT',{path:pick!.place})
+          setPlaces(p=>p&&{...p,current:result.current})
+        }
+        await request('media/library-folder','PUT',{path:pick!.path})
+        setScan(await request<Scan>('media/library-scan','POST'))
+        return 'scan'
+      }},skip:true}
     case page==='scan':{
       const running=!scan||scan.running
       const tools=places&&!places.video_tools
@@ -350,7 +339,7 @@ export default function Onboarding({mode:startMode,start,onSignedIn,onClose,onEx
           {tools&&<p className="notice">{places.video_tools_status==='downloading'?'FamilyTV is still getting FFmpeg. Videos it can’t read yet are found again on the next scan.':'Without FFmpeg, FamilyTV can’t read your videos yet. You can download it from Media library on the dashboard.'}</p>}
         </>,
         next:{label:'Continue',run:()=>entryFor(4,data())},
-        other:{label:'Pick a different folder',run:()=>{setFolder(undefined);return places?'place':'folder'}},skip:true}
+        other:{label:'Pick a different folder',run:()=>{setStartFolder(undefined);return 'folder'}},skip:true}
     }
     case page==='child-name':return {
       question:mine.length?'What’s the next child’s name?':'What’s your child’s name?',
@@ -439,39 +428,85 @@ export default function Onboarding({mode:startMode,start,onSignedIn,onClose,onEx
         await refresh()
         return 'screen-name'
       }},skip:true}
-    case page==='screen-name':return {
-      question:classroom?'What’s the classroom screen called?':'What’s the TV called?',
-      lede:'A name helps when you have more than one. You can leave it blank.',
-      body:<div className="ob-field"><label htmlFor="setup-screen-name">Screen name</label><input id="setup-screen-name" maxLength={60} placeholder={classroom?'Classroom TV':'Living room TV'} value={screenName} onChange={e=>setScreenName(e.target.value)}/></div>,
-      next:{label:'Continue',run:async()=>{
-        if(admin?.setup.pin)return 'screen-start'
-        return pair(false)
-      }},skip:true}
+    case page==='screen-how':return {
+      question:classroom?'How will your class watch?':'How will your family watch?',
+      lede:'You can add more screens later from the dashboard.',
+      body:<>
+        <BigChoice legend="How you’ll watch" name="watch-with" value={watchWith} onChange={setWatchWith} options={[
+          {value:'browser',label:'In a web browser',detail:'Works on a laptop, Chromebook, iPad or tablet, or a smart TV’s browser. Nothing to install.',badge:'Easiest',icon:'🌐'},
+          {value:'app',label:'With the FamilyTV app on a TV',detail:'For Android TV, Google TV and Android tablets. It isn’t in app stores yet, so it takes a few more steps.',icon:'📺'},
+          {value:'later',label:'Set this up later',detail:'You can link a screen from the dashboard any time.',icon:'⏭️'}]}/>
+        {watchWith!=='later'&&<FirewallNotice firewall={admin?.computer?.firewall}/>}
+      </>,
+      next:{label:'Continue',run:()=>watchWith==='later'?'done':watchWith==='app'?'screen-app':admin?.setup.pin?'screen-start':pair(false)},skip:true}
+    case page==='screen-app':return {
+      question:'Put FamilyTV on your TV',
+      lede:'FamilyTV isn’t in the Google Play or Amazon app stores yet. For now you install a test version of the app yourself.',
+      body:<ol className="setup-steps roomy">
+        <li>On a computer, open the <a href="https://jpluker.github.io/FamilyTV/setup/#connect-your-phone-and-tv" target="_blank" rel="noreferrer">FamilyTV setup guide</a> and download the Android app. You need a free GitHub account to download it.</li>
+        <li>Unzip it. Put <strong>app-debug.apk</strong> on a USB stick, or send it to the TV with a file-sending app.</li>
+        <li>On the TV, open the file to install it. If the TV asks, allow installs from that app.</li>
+        <li>Open FamilyTV on the TV and choose <strong>A child’s screen</strong>. Then come back here.</li>
+      </ol>,
+      next:{label:'FamilyTV is open on the TV',run:()=>admin?.setup.pin?'screen-start':pair(false)},
+      other:{label:'Use a browser instead',run:()=>{setWatchWith('browser');setDir('back');setHistory(h=>[...h.slice(0,-1)])}},skip:true}
     case page==='screen-start':{
-      const name=screenName.trim()||(classroom?'the classroom screen':'this TV')
+      const where=watchWith==='app'?(classroom?'the classroom TV':'the TV'):(classroom?'the classroom screen':'that screen')
       return {
-        question:`Start videos on ${name} with your PIN?`,
+        question:`Start videos on ${where} with your PIN?`,
         body:<BigChoice legend="Starting videos" name="allow-start" value={allowStart} onChange={setAllowStart} options={[
           {value:'yes',label:'Yes, with my PIN',detail:'Type your PIN on the screen to start a video.',badge:'Suggested'},
           {value:'no',label:'No, only from here',detail:'Start videos from this dashboard or your phone.'}]}/>,
-        next:{label:'Get pairing code',run:()=>pair(allowStart==='yes')},skip:true}
+        next:{label:'Continue',run:()=>pair(allowStart==='yes')},skip:true}
     }
-    case page==='screen-code':{
-      const name=screenName.trim()
-      return linked?{
-        art:<div className="ob-celebrate" aria-hidden="true"><span>✓</span></div>,
-        question:name?`${name} is linked`:'Your screen is linked',
-        lede:`It’s ready to play the videos you approved.`,
-        next:{label:'Finish',run:async()=>{await refresh();return 'done'}}}:{
-        question:classroom?'Type this code on the classroom screen':'Type this code on your TV',
+    case page==='screen-code':return linked?linkedPage():{
+      question:classroom?'Type this code on the classroom TV':'Type this code on your TV',
+      body:<>
+        <p className="pair-code" aria-label={'Pairing code '+code.split('').join(' ')}>{code}</p>
+        <ol className="setup-steps"><li>In FamilyTV on the TV, choose <strong>A child’s screen</strong>.</li><li>Pick this computer from the list.</li><li>Type this code. It works for 10 minutes.</li></ol>
+        <p className="ob-waiting" role="status"><span className="ob-dots" aria-hidden="true"><i/><i/><i/></span> Waiting for the TV</p>
+        <FirewallNotice firewall={admin?.computer?.firewall}/>
+      </>,
+      next:{label:'Finish',run:async()=>{await refresh();return 'done'}},
+      other:{label:'Get a new code',run:()=>pair(allowStart==='yes'&&Boolean(admin?.setup.pin),true)}}
+    case page==='screen-link':{
+      const link=watchLink(code)
+      return linked?linkedPage():{
+        question:classroom?'Open this link on the classroom screen':'Open this link on your child’s screen',
+        lede:'Use the screen your '+(classroom?'class':'child')+' will watch on, connected to the same Wi‑Fi as this computer.',
         body:<>
-          <p className="pair-code" aria-label={'Pairing code '+code.split('').join(' ')}>{code}</p>
-          <ol className="setup-steps"><li>Open FamilyTV on {classroom?'the classroom screen':'the TV or tablet'}.</li><li>Choose <strong>A child’s screen</strong>{classroom?'. That’s the choice for a screen students watch':''}.</li><li>Type this code. It works for 10 minutes.</li></ol>
+          <div className="watch-link">
+            <QrCode text={link} label={'QR code that opens '+link} size={168}/>
+            <div>
+              <p>On a tablet or phone, point the camera at this code and tap the link. On a laptop or a TV’s browser, type this address:</p>
+              <p className="watch-link-address"><code>{link}</code></p>
+              <button type="button" onClick={()=>{void navigator.clipboard?.writeText(link).then(()=>setCopied(true),()=>{/* Select it by hand. */})}}>{copied?'Copied':'Copy link'}</button>
+            </div>
+          </div>
+          <p className="hint">The link works once, for 10 minutes. After that the screen stays linked.</p>
+          {/^https?:\/\/(localhost|127\.)/.test(link)&&<p className="notice warn">This address only works on this computer. Connect this computer to your Wi‑Fi, then choose <strong>Get a new link</strong> for one other screens can open.</p>}
+          <div className="notice">
+            <p><strong>Watching on this computer?</strong> Open the link in a private window. If you open it in this browser, it signs you out of the dashboard here, so a child can’t reach the parent controls.</p>
+          </div>
           <p className="ob-waiting" role="status"><span className="ob-dots" aria-hidden="true"><i/><i/><i/></span> Waiting for the screen</p>
+          <FirewallNotice firewall={admin?.computer?.firewall}/>
         </>,
         next:{label:'Finish',run:async()=>{await refresh();return 'done'}},
-        other:{label:'Get a new code',run:()=>{setCode('');setDir('back');setHistory(h=>h.slice(0,-1))}}}
+        other:{label:'Get a new link',run:()=>pair(allowStart==='yes'&&Boolean(admin?.setup.pin),true)}}
     }
+    case page==='screen-name':return {
+      question:watchWith==='app'?(classroom?'What should we call the classroom TV?':'What should we call this TV?'):(classroom?'What should we call the classroom screen?':'What should we call this screen?'),
+      lede:'A name helps when you have more than one. You can leave it blank.',
+      body:<div className="ob-field"><label htmlFor="setup-screen-name">Screen name</label><input id="setup-screen-name" maxLength={60} placeholder={classroom?'Classroom TV':watchWith==='app'?'Living room TV':'Kitchen tablet'} value={screenName} onChange={e=>setScreenName(e.target.value)}/></div>,
+      next:{label:screenName.trim()?'Save name':'Continue',run:async()=>{
+        if(screenName.trim()){
+          const list=await request<{devices:Screen[]}>('devices')
+          const added=list.devices.find(d=>!knownScreens.includes(d.id))
+          if(added)await request('devices','PATCH',{device:added.id,name:screenName.trim()})
+        }
+        await refresh()
+        return 'done'
+      }},skip:true}
     case page==='saved':return {
       art:<div className="ob-celebrate" aria-hidden="true"><span>✓</span></div>,
       question:'Your choices are saved',
@@ -493,17 +528,31 @@ export default function Onboarding({mode:startMode,start,onSignedIn,onClose,onEx
     }
     }
   }
-  async function pair(start:boolean){
-    const result=await request<{code?:string}>('devices','POST',{name:screenName.trim(),allow_start:start})
+  // A pairing code for the TV app, or a one-time link for a browser.
+  async function pair(start:boolean,again=false){
+    const list=await request<{devices:Screen[]}>('devices')
+    setKnownScreens(list.devices.map(d=>d.id))
+    const result=await request<{code?:string}>('devices','POST',{name:'',allow_start:start})
     setScreensBefore(admin?.setup.screens||0)
-    setCode(result.code||'')
-    return 'screen-code'
+    setCode(result.code||'');setCopied(false);setScreenName('')
+    if(again)return
+    return watchWith==='app'?'screen-code':'screen-link'
   }
+  function linkedPage():Page{
+    return {
+      art:<div className="ob-celebrate" aria-hidden="true"><span>✓</span></div>,
+      question:watchWith==='app'?'Your TV is linked':'Your screen is linked',
+      lede:'It’s ready to play the videos you approved.',
+      next:{label:'Continue',run:()=>'screen-name'}}
+  }
+  // The address a screen on the Wi-Fi opens. The dashboard is often open at
+  // localhost here, which another device can't reach.
+  function watchLink(c:string){return (admin?.computer?.phone_address||location.origin)+'/watch#'+c}
 
   if(!page||(signedIn&&!admin))return <section className="setup ob" aria-busy="true"><p role="status">{error||'Loading…'}</p></section>
   const p=render()
   const skipTo=part>=3&&part<stepCount?entryFor(part+1,data()):''
-  return <section className="setup ob" data-dir={dir} aria-labelledby="setup-title">
+  return <section className={'setup ob'+(page==='folder'?' wide':'')} data-dir={dir} aria-labelledby="setup-title">
     {mode==='choices'?<p className="ob-eyebrow">Setup choices</p>:<Progress part={part} names={names}/>}
     <form onSubmit={e=>{e.preventDefault();if(!busy&&!p.next.disabled)void act(p.next.run)}}>
       <div className="ob-body" key={page}>
@@ -525,3 +574,4 @@ export default function Onboarding({mode:startMode,start,onSignedIn,onClose,onEx
     </form>
   </section>
 }
+

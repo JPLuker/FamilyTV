@@ -402,6 +402,7 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("POST /api/pairing/check", s.pairingCheck)
 	mux.HandleFunc("POST /api/computer/", s.computerControl)
 	mux.HandleFunc("GET /api/media/places", s.mediaPlaces)
+	mux.HandleFunc("GET /api/media/browse", s.browseMedia)
 	mux.HandleFunc("PUT /api/media/places", s.mediaPlaces)
 	mux.HandleFunc("GET /api/media/scan", s.scanMedia)
 	mux.HandleFunc("PUT /api/media/{id}/metadata", s.editMetadata)

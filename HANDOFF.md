@@ -2,19 +2,19 @@
 
 ## Start here
 
-**Status:** web, server and computer app 0.51.0, Android 0.40.0 (version code 40). Feature work for v1.0 is in, including the eight-step setup asked one question per screen (home or classroom, parent account, extras, folders, children or classes, approvals, PIN, screens), the double-click computer app for Windows, Mac and Linux, a .deb for Debian-family Linux, Classroom Mode, the fun-fact library, watch-together profiles and four parent-sent games. M8 automated validation is recorded in `docs/VALIDATION.md`. The user guides are in `docs/guide/`. What remains needs Joseph on real hardware or his decision. Do not tag a release candidate until Joseph signs off.
+**Status:** web, server and computer app 0.52.0, Android 0.40.0 (version code 40). Feature work for v1.0 is in, including the eight-step setup asked one question per screen (home or classroom, parent account, extras, folders, children or classes, approvals, PIN, screens), the double-click computer app for Windows, Mac and Linux, a .deb for Debian-family Linux, Classroom Mode, the fun-fact library, watch-together profiles and four parent-sent games. M8 automated validation is recorded in `docs/VALIDATION.md`. The user guides are in `docs/guide/`. What remains needs Joseph on real hardware or his decision. Do not tag a release candidate until Joseph signs off.
 
 **Verified here:** Go tests with PostgreSQL (`-race`), `go vet` for Linux, Windows and Mac, the web build, Playwright with axe (9 of 9), and `scripts/desktop-smoke.sh` on the Linux build. GitHub's machines also run the Windows and Mac desktop smoke tests and the Android build, tests and lint; this sandbox has no Android SDK, Windows or Mac. See `CHANGELOG.md` for each version.
 
 ### Joseph's test: computer app, phone and TV
 
-Downloads come from the latest green CI run on main (see the run listed in `docs/VALIDATION.md` for 0.51.0): **FamilyTV-Linux-deb**, **FamilyTV-Windows**, **FamilyTV-Mac-Apple**, **FamilyTV-Mac-Intel**, **FamilyTV-computer-app** (all five zips, Linux included) and **FamilyTV-Android-debug**.
+Downloads come from the latest green CI run on main (see the run listed in `docs/VALIDATION.md` for 0.52.0): **FamilyTV-Linux-deb**, **FamilyTV-Windows**, **FamilyTV-Mac-Apple**, **FamilyTV-Mac-Intel**, **FamilyTV-computer-app** (all five zips, Linux included) and **FamilyTV-Android-debug**.
 
-1. On a computer, unzip and open FamilyTV (on Linux, `sudo apt install ./familytv_0.51.0_amd64.deb`, then open FamilyTV from the app menu). Setup opens in the browser on a welcome screen, then asks one question per screen. Choose **Let's start**, **At home**, then create the parent account. Try it on a phone-sized window too, and once with only the keyboard (Tab, Space, Enter).
+1. On a computer, unzip and open FamilyTV (on Linux, `sudo apt install ./familytv_0.52.0_amd64.deb`, then open FamilyTV from the app menu; if ufw is on, `sudo ufw status` should list FamilyTV's rules). Setup opens in the browser on a welcome screen, then asks one question per screen. Choose **Let's start**, **At home**, then create the parent account. Try it on a phone-sized window too, and once with only the keyboard (Tab, Space, Enter).
 2. **Extras:** leave the suggested answers, or answer no to one and check it disappears from the dashboard afterwards.
-3. **Videos:** if asked, read the FFmpeg screen and choose **Download FFmpeg**. Pick where your videos are and a real video folder. New videos stay unapproved (#2).
-4. Add a child, approve a few videos, type a PIN twice, then name the TV and get a code.
-5. TV: install the APK, choose **A child's screen**, pick the computer from the list and type the code. Play an approved video; check the remote, captions, Back, and a timed stop (#1).
+3. **Videos:** if asked, read the FFmpeg screen and choose **Download FFmpeg**. In the folder picker, check each folder shows how many videos it holds and drives have readable names, then choose your video folder. New videos stay unapproved (#2).
+4. Add a child, approve a few videos and type a PIN twice. At **How will your family watch?**, try **In a web browser** first: open the link on a phone or another computer, or in a private window here, and check the page says the screen is linked, then name it.
+5. TV: on the same step, or later from **Screens**, choose the TV app, follow the page's steps, choose **A child's screen**, pick the computer from the list and type the code. Play an approved video; check the remote, captions, Back, and a timed stop (#1).
 6. Phone: open the address the dashboard shows under **Use FamilyTV on your phone**, sign in, open the child's **Session** and send a game. Play it on the TV with the remote only.
 7. Restart the computer. FamilyTV should start by itself, and the TV should reconnect without a new code. Find FamilyTV in the Start menu, Launchpad or app menu.
 8. Under **Setup choices**, choose **Change setup choices** and switch to **In a classroom**. Add a class and a two-step lesson, then present it on the TV.

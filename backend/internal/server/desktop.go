@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"crypto/subtle"
+	"fmt"
 	"io/fs"
 	"net"
 	"net/http"
@@ -39,6 +40,18 @@ type DesktopOptions struct {
 	// Packaged names the package manager that installed FamilyTV ("deb"),
 	// or is "" for the double-click app that installs itself.
 	Packaged string
+	// Firewall reports whether this computer's firewall may block phones and TVs.
+	Firewall func() Firewall
+}
+
+// Firewall is what the dashboard says about the computer's firewall.
+type Firewall struct {
+	// Name is "ufw" or "firewalld" when one is on, or "".
+	Name string `json:"name,omitempty"`
+	// Opened is true when FamilyTV's installer let the local network in.
+	Opened bool `json:"opened,omitempty"`
+	// Command lets phones and TVs in, typed in a terminal.
+	Command string `json:"command,omitempty"`
 }
 
 // EnableDesktop turns on the computer app's setup endpoints.
@@ -50,48 +63,137 @@ func (s *Server) SetWebFiles(files fs.FS) { s.webFiles = files }
 type place struct {
 	Name string `json:"name"`
 	Path string `json:"path"`
+	// Kind is "folder" for the user's own folders and "drive" for disks.
+	Kind string `json:"kind"`
+	// Size is the drive's size in bytes, or 0 when unknown.
+	Size uint64 `json:"size,omitempty"`
 }
 
 // Places where a family's videos usually are: the user's own folders and
-// any other drives or external disks.
+// any other drives or external disks, named the way the computer names them.
 func computerPlaces() []place {
 	var places []place
-	add := func(name, path string) {
+	add := func(name, path, kind string) {
 		if info, err := os.Stat(path); err == nil && info.IsDir() && !slices.ContainsFunc(places, func(p place) bool { return p.Path == path }) {
-			places = append(places, place{name, path})
+			p := place{Name: name, Path: path, Kind: kind}
+			if kind == "drive" {
+				p.Size = driveSize(path)
+			}
+			places = append(places, p)
 		}
 	}
 	if home, err := os.UserHomeDir(); err == nil {
-		add("Videos", filepath.Join(home, "Videos"))
-		add("Movies", filepath.Join(home, "Movies"))
-		add("Downloads", filepath.Join(home, "Downloads"))
-		add("Desktop", filepath.Join(home, "Desktop"))
-		add("Your user folder", home)
+		add("Videos", filepath.Join(home, "Videos"), "folder")
+		add("Movies", filepath.Join(home, "Movies"), "folder")
+		add("Downloads", filepath.Join(home, "Downloads"), "folder")
+		add("Desktop", filepath.Join(home, "Desktop"), "folder")
+		add("Your user folder", home, "folder")
 	}
 	switch runtime.GOOS {
 	case "windows":
 		for letter := 'C'; letter <= 'Z'; letter++ {
 			drive := string(letter) + `:\`
-			add("Drive "+string(letter)+":", drive)
+			add("Drive "+string(letter)+":", drive, "drive")
 		}
 	case "darwin":
 		volumes, _ := os.ReadDir("/Volumes")
 		for _, v := range volumes {
 			if !strings.HasPrefix(v.Name(), ".") {
-				add(v.Name(), filepath.Join("/Volumes", v.Name()))
+				add(v.Name(), filepath.Join("/Volumes", v.Name()), "drive")
 			}
 		}
 	default:
+		labels := linuxDriveLabels()
 		for _, parent := range []string{filepath.Join("/media", os.Getenv("USER")), "/media", "/mnt", "/run/media/" + os.Getenv("USER")} {
 			entries, _ := os.ReadDir(parent)
 			for _, e := range entries {
 				if e.IsDir() && !strings.HasPrefix(e.Name(), ".") {
-					add(e.Name(), filepath.Join(parent, e.Name()))
+					path := filepath.Join(parent, e.Name())
+					add(driveName(e.Name(), labels[path]), path, "drive")
 				}
 			}
 		}
 	}
 	return places
+}
+
+// driveName gives a drive a name a parent recognizes: its label when it has
+// one, else its folder name unless that is a machine id like wwn-0x5000….
+func driveName(folder, label string) string {
+	if label != "" {
+		return label
+	}
+	lower := strings.ToLower(folder)
+	for _, prefix := range []string{"wwn-", "usb-", "ata-", "nvme-", "scsi-", "disk-", "uuid-"} {
+		if strings.HasPrefix(lower, prefix) {
+			return "Drive without a name"
+		}
+	}
+	if len(folder) >= 8 && strings.Trim(lower, "0123456789abcdef-") == "" {
+		return "Drive without a name"
+	}
+	return folder
+}
+
+// linuxDriveLabels maps each mounted folder to its disk's label, from
+// /proc/self/mounts and /dev/disk/by-label. A missing file just means no labels.
+func linuxDriveLabels() map[string]string {
+	byDevice := map[string]string{}
+	entries, _ := os.ReadDir("/dev/disk/by-label")
+	for _, e := range entries {
+		device, err := filepath.EvalSymlinks(filepath.Join("/dev/disk/by-label", e.Name()))
+		if err == nil {
+			byDevice[device] = unescapeMount(e.Name())
+		}
+	}
+	labels := map[string]string{}
+	mounts, err := os.ReadFile("/proc/self/mounts")
+	if err != nil {
+		return labels
+	}
+	for _, line := range strings.Split(string(mounts), "\n") {
+		fields := strings.Fields(line)
+		if len(fields) < 2 || !strings.HasPrefix(fields[0], "/dev/") {
+			continue
+		}
+		device, err := filepath.EvalSymlinks(fields[0])
+		if err != nil {
+			device = fields[0]
+		}
+		if label := byDevice[device]; label != "" {
+			labels[unescapeMount(fields[1])] = label
+		}
+	}
+	return labels
+}
+
+// unescapeMount turns the \040 and \x20 escapes Linux uses in mount points
+// and labels back into the characters they stand for.
+func unescapeMount(s string) string {
+	if !strings.Contains(s, "\\") {
+		return s
+	}
+	var b strings.Builder
+	for i := 0; i < len(s); i++ {
+		if s[i] == '\\' && i+3 < len(s) && s[i+1] == 'x' {
+			var v byte
+			if _, err := fmt.Sscanf(s[i+2:i+4], "%02x", &v); err == nil {
+				b.WriteByte(v)
+				i += 3
+				continue
+			}
+		}
+		if s[i] == '\\' && i+3 < len(s) && s[i+1] >= '0' && s[i+1] <= '3' {
+			var v byte
+			if _, err := fmt.Sscanf(s[i+1:i+4], "%03o", &v); err == nil {
+				b.WriteByte(v)
+				i += 3
+				continue
+			}
+		}
+		b.WriteByte(s[i])
+	}
+	return b.String()
 }
 
 // GET lists places on this computer; PUT makes one the videos folder.
@@ -164,7 +266,12 @@ func (s *Server) desktopInfo(r *http.Request) map[string]any {
 	if s.desktop.Autostart != nil {
 		autostart = s.desktop.Autostart()
 	}
+	var firewall Firewall
+	if s.desktop.Firewall != nil {
+		firewall = s.desktop.Firewall()
+	}
 	return map[string]any{
+		"firewall":      firewall,
 		"media_dir":     os.Getenv("FAMILYTV_MEDIA_DIR"),
 		"phone_address": phone,
 		"video_tools":   !videoToolsMissing(),

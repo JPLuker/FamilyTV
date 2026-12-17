@@ -1,28 +1,28 @@
 import {useCallback,useEffect,useState} from 'react'
 import {ApiError,errorMessage,request} from './api'
+import FolderPicker,{folderLabel,videoCount,type Pick} from './FolderPicker'
 
 export type Folder={selected:string;path:string;folders:string[]}
-export type Place={name:string;path:string}
+export type Place={name:string;path:string;kind?:'folder'|'drive';size?:number}
 export type Offer={version:string;built_by:string;license:string;license_url:string;source_url:string;release_url:string;size_mb:number;rosetta:boolean}
 export type Places={places:Place[];current:string;video_tools:boolean;video_tools_status?:string;video_tools_error?:string;video_tools_dir?:string;video_tools_offer?:Offer|null;system:string}
 
-// On the computer app, a parent first picks where the videos are (a folder or a drive),
-// then which folder inside it. On a server install the videos folder is set at install.
+// The videos folder: what it is now, and a picker to change it. On the
+// computer app the picker shows this computer's folders and drives; on a
+// server install, the folders inside the server's media folder.
 export default function LibraryFolder({scanning,onScan,onReady}:{scanning:boolean;onScan:()=>void;onReady?:(ready:boolean)=>void}){
   const [folder,setFolder]=useState<Folder>()
   const [places,setPlaces]=useState<Places|null>()
-  const [choosingPlace,setChoosingPlace]=useState(false)
   const [open,setOpen]=useState(false)
+  const [pick,setPick]=useState<Pick>()
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
-  const top=places?.current?places.current:'Shared media'
-  const label=(path:string)=>path==='.'?top:top+' / '+path.split('/').join(' / ')
   const loadFolder=useCallback(async()=>{
     try{setFolder(await request<Folder>('media/library-folder'))}catch(e){setFolder(undefined);if(!(e instanceof ApiError&&e.status===503))setError(errorMessage(e))}
   },[])
   useEffect(()=>{
     let active=true
-    request<Places>('media/places').then(result=>{if(active){setPlaces(result);setChoosingPlace(!result.current)}})
+    request<Places>('media/places').then(result=>{if(active){setPlaces(result);if(!result.current)setOpen(true)}})
       .catch(e=>{if(active){setPlaces(null);if(!(e instanceof ApiError&&e.status===404))setError(errorMessage(e))}})
     void loadFolder()
     return ()=>{active=false}
@@ -41,48 +41,41 @@ export default function LibraryFolder({scanning,onScan,onReady}:{scanning:boolea
     }catch(e){setError(errorMessage(e))}finally{setBusy(false)}
   }
   // On the computer app, scanning makes sense only once a videos folder is chosen.
-  useEffect(()=>{if(places!==undefined)onReady?.(!open&&!choosingPlace&&(places===null||Boolean(places.current)))},[places,open,choosingPlace,onReady])
-  async function browse(path:string,save=false){
+  useEffect(()=>{if(places!==undefined)onReady?.(!open&&(places===null||Boolean(places.current)))},[places,open,onReady])
+  const onPick=useCallback((p:Pick|undefined)=>setPick(p),[])
+  async function choose(){
+    if(!pick)return
     setBusy(true);setError('')
     try{
-      const result=save?await request<Folder>('media/library-folder','PUT',{path}):
-        await request<Folder>('media/library-folder?path='+encodeURIComponent(path))
-      setFolder(result);setOpen(!save)
-      if(save)onScan()
-    }catch(e){setError(errorMessage(e))}finally{setBusy(false)}
-  }
-  async function choosePlace(place:Place){
-    setBusy(true);setError('')
-    try{
-      const result=await request<{current:string}>('media/places','PUT',{path:place.path})
-      setPlaces(p=>p&&{...p,current:result.current});setChoosingPlace(false)
-      const inside=await request<Folder>('media/library-folder?path=.')
-      setFolder(inside);setOpen(true)
+      if(places&&pick.place!==places.current){
+        const result=await request<{current:string}>('media/places','PUT',{path:pick.place})
+        setPlaces(p=>p&&{...p,current:result.current})
+      }
+      setFolder(await request<Folder>('media/library-folder','PUT',{path:pick.path}))
+      setOpen(false);onScan()
     }catch(e){setError(errorMessage(e))}finally{setBusy(false)}
   }
   if(places===undefined)return <p role="status">Loading…</p>
+  const current=places?.current??''
   return <div className="library-folder">
     {places&&!places.video_tools&&(places.video_tools_status==='downloading'?<div className="notice" role="status">
       <p><strong>FamilyTV is getting FFmpeg.</strong> This takes a minute or two, and you can choose your videos folder meanwhile.</p>
     </div>:<VideoToolsOffer places={places} busy={busy} onDownload={downloadVideoTools}/>)}
-    {places&&choosingPlace&&<fieldset><legend>Where are your videos?</legend>
-      <ul className="place-list">{places.places.map(p=><li key={p.path}><button disabled={busy} onClick={()=>choosePlace(p)}><strong>{p.name}</strong><span className="hint">{p.path}</span></button></li>)}</ul>
-      {!places.places.length&&<p>FamilyTV couldn't find any folders. Plug in the drive with your videos, then reload this page.</p>}
-      {places.current&&<button className="quiet" disabled={busy} onClick={()=>setChoosingPlace(false)}>Cancel</button>}
-    </fieldset>}
-    {!choosingPlace&&folder&&<p>Videos folder: <strong>{label(folder.selected)}</strong></p>}
-    {!choosingPlace&&!open&&<div className="folder-actions">
-      {folder&&<button disabled={busy} onClick={()=>browse('.')}>Choose folder</button>}
-      {places&&<button className={folder?'quiet':''} disabled={busy} onClick={()=>{setOpen(false);setChoosingPlace(true)}}>{places.current?'Choose a different place':'Choose where your videos are'}</button>}
+    {!open&&<div className="folder-now">
+      <span className="folder-now-icon" aria-hidden="true">📂</span>
+      <div>
+        <p className="folder-now-label">Videos folder</p>
+        <p className="folder-now-name" title={current||undefined}>{folder?folderLabel(places?.places,current,folder.selected):'Not chosen yet'}</p>
+      </div>
+      <button type="button" disabled={busy||scanning} onClick={()=>setOpen(true)}>Change folder</button>
     </div>}
-    {!choosingPlace&&open&&folder&&<fieldset><legend>Choose the folder with your videos</legend>
-      <p aria-live="polite">{label(folder.path)}</p>
-      {folder.path!=='.'&&<button disabled={busy} onClick={()=>browse(folder.path.split('/').slice(0,-1).join('/')||'.')}>Back up a folder</button>}
-      <ul>{folder.folders.map(name=><li key={name}><button disabled={busy} onClick={()=>browse(folder.path==='.'?name:folder.path+'/'+name)}>{name}</button></li>)}</ul>
-      {!folder.folders.length&&<p>No folders inside this one.</p>}
-      <button className="primary" disabled={busy||scanning} onClick={()=>browse(folder.path,true)}>Use this folder and find videos</button>
-      <button disabled={busy} onClick={()=>{setOpen(false);setError('')}}>Cancel</button>
-    </fieldset>}
+    {open&&<div className="folder-choose">
+      <FolderPicker places={places?.places??null} startPlace={current} startPath={folder?.selected??'.'} onPick={onPick}/>
+      <div className="folder-actions">
+        <button type="button" className="primary" disabled={busy||scanning||!pick} onClick={choose}>{pick?.videos?`Use this folder (${videoCount(pick.videos,pick.more)})`:'Use this folder'}</button>
+        {(current||folder)&&<button type="button" disabled={busy} onClick={()=>{setOpen(false);setError('')}}>Cancel</button>}
+      </div>
+    </div>}
     {error&&<p role="alert">{error}</p>}
   </div>
 }

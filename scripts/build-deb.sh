@@ -67,11 +67,48 @@ Description: Parent-approved videos for your TVs and phones
  menu to set it up. It keeps running in the background and starts when you
  log in.
 EOF
-  cat > "$root/DEBIAN/postinst" <<'EOF'
+  # Phones and TVs reach FamilyTV over the home or school network, so the
+  # installer lets them through the computer's firewall: only from private
+  # network addresses, only on the ports FamilyTV uses (the program only uses
+  # these when installed from this package), and the rules go on removal.
+  # /var/lib/familytv/firewall notes which firewall was opened, for the
+  # dashboard and for removal.
+  firewall_rules='nets="10.0.0.0/8 172.16.0.0/12 192.168.0.0/16"
+ufw_ports="18080:18083 18443:18445"
+firewalld_ports="18080-18083 18443-18445"
+note=/var/lib/familytv/firewall'
+  cat > "$root/DEBIAN/postinst" <<EOF
 #!/bin/sh
 set -e
+$firewall_rules
+EOF
+  cat >> "$root/DEBIAN/postinst" <<'EOF'
 if command -v update-desktop-database >/dev/null 2>&1; then update-desktop-database -q /usr/share/applications || true; fi
 if command -v gtk-update-icon-cache >/dev/null 2>&1; then gtk-update-icon-cache -q -t /usr/share/icons/hicolor || true; fi
+mkdir -p /var/lib/familytv
+: > "$note.new"
+# ufw keeps rules while it's off, so they work if it's turned on later.
+if command -v ufw >/dev/null 2>&1; then
+  added=yes
+  for net in $nets; do
+    for ports in $ufw_ports; do
+      ufw allow from "$net" to any port "$ports" proto tcp comment FamilyTV >/dev/null 2>&1 || added=no
+    done
+  done
+  # The note tells the dashboard the ports are open, so only write it if they are.
+  if [ "$added" = yes ]; then echo ufw >> "$note.new"; fi
+fi
+if command -v firewall-cmd >/dev/null 2>&1 && firewall-cmd --state >/dev/null 2>&1; then
+  added=yes
+  for net in $nets; do
+    for ports in $firewalld_ports; do
+      firewall-cmd --permanent --add-rich-rule="rule family=ipv4 source address=$net port port=$ports protocol=tcp accept" >/dev/null 2>&1 || added=no
+    done
+  done
+  firewall-cmd --reload >/dev/null 2>&1 || added=no
+  if [ "$added" = yes ]; then echo firewalld >> "$note.new"; fi
+fi
+mv "$note.new" "$note"
 exit 0
 EOF
   # On removal, stop FamilyTV for every user and take away the log-in entries
@@ -84,10 +121,32 @@ if [ "$1" = remove ]; then
 fi
 exit 0
 EOF
-  cat > "$root/DEBIAN/postrm" <<'EOF'
+  cat > "$root/DEBIAN/postrm" <<EOF
 #!/bin/sh
 set -e
+$firewall_rules
+EOF
+  cat >> "$root/DEBIAN/postrm" <<'EOF'
 if [ "$1" = remove ] || [ "$1" = purge ]; then
+  if [ -f "$note" ]; then
+    if grep -qx ufw "$note" && command -v ufw >/dev/null 2>&1; then
+      for net in $nets; do
+        for ports in $ufw_ports; do
+          ufw delete allow from "$net" to any port "$ports" proto tcp >/dev/null 2>&1 || true
+        done
+      done
+    fi
+    if grep -qx firewalld "$note" && command -v firewall-cmd >/dev/null 2>&1 && firewall-cmd --state >/dev/null 2>&1; then
+      for net in $nets; do
+        for ports in $firewalld_ports; do
+          firewall-cmd --permanent --remove-rich-rule="rule family=ipv4 source address=$net port port=$ports protocol=tcp accept" >/dev/null 2>&1 || true
+        done
+      done
+      firewall-cmd --reload >/dev/null 2>&1 || true
+    fi
+    rm -f "$note"
+    rmdir /var/lib/familytv 2>/dev/null || true
+  fi
   for entry in /home/*/.config/autostart/familytv.desktop /root/.config/autostart/familytv.desktop; do
     [ -f "$entry" ] || continue
     if grep -q '^Exec="/usr/lib/familytv/FamilyTV" --background$' "$entry"; then rm -f "$entry"; fi

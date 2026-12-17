@@ -130,7 +130,7 @@ Use the printed host address and port, not the internal container port. The `/ap
 
 ### Choosing a folder later
 
-In the parent dashboard, go to **Media library → Choose folder**. Choose a folder inside the collection you shared, then **Use this folder and scan**. On the computer app, the first-run folder picker uses **Use this folder and find videos**. On Docker, the host mount controls which files the app can reach.
+In the parent dashboard, go to **Videos** and choose **Change folder**. On the computer app, places on this computer are on the left and folders on the right; each folder shows how many videos it holds. Open folders until you find yours, then choose **Use this folder**. Nothing changes until you do. On Docker, the picker shows the collection you shared, and the host mount controls which files the app can reach.
 
 </section>
 
@@ -213,6 +213,8 @@ Next: [Use FamilyTV every day](../use/).
 - **I can’t find any videos.** Check you picked the right folder. If FamilyTV asks to download FFmpeg, let that finish and try again. Start with a short MP4 you know plays on your computer.
 - **A video isn’t showing up on the TV.** In the video’s **Review**, check **Approved for**. Make sure the TV is using that child’s profile and there’s enough time left to finish the video.
 - **My phone or TV can’t find the computer.** Keep the computer on and awake. Put both devices on your home Wi-Fi, not the guest Wi-Fi. If it’s still missing, open **Advanced network help** above.
+- **A phone or TV just keeps loading.** A firewall on the computer may be blocking it. The Linux .deb opens FamilyTV's ports to your home network by itself. If you used the ZIP, or turned a firewall on later, setup and the dashboard show the one command to run, with **Copy command**.
+- **I want to watch in a browser, not the TV app.** In setup, choose **In a web browser** at **How will your family watch?**, then open the link on the child's screen. To watch on the same computer, open it in a private window, because opening it in your own browser signs the dashboard out.
 - **My code expired.** Get a new one from **Screens → Link a screen**.
 - **My PIN stopped working.** After five wrong guesses, wait five minutes before trying again.
 - **I need to move or update FamilyTV.** [Make a backup first](../use/#backups-and-updates).

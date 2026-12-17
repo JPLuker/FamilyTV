@@ -1,15 +1,17 @@
 import {useEffect,useState} from 'react'
 import {request} from './api'
 import QrCode from './QrCode'
+import FirewallNotice,{type Firewall} from './Firewall'
 
-type Computer={phone_address:string}
+type Computer={phone_address:string;firewall?:Firewall}
 
 // On the computer app, shows the address to open FamilyTV on a phone on the same Wi-Fi.
 export default function PhoneLink(){
   const [address,setAddress]=useState('')
+  const [firewall,setFirewall]=useState<Computer['firewall']>()
   useEffect(()=>{
     let active=true
-    request<{computer?:Computer|null}>('admin').then(r=>{if(active)setAddress(r.computer?.phone_address||'')}).catch(()=>{/* Shown elsewhere. */})
+    request<{computer?:Computer|null}>('admin').then(r=>{if(active){setAddress(r.computer?.phone_address||'');setFirewall(r.computer?.firewall)}}).catch(()=>{/* Shown elsewhere. */})
     return ()=>{active=false}
   },[])
   if(!address)return null
@@ -22,6 +24,7 @@ export default function PhoneLink(){
         <p className="phone-address"><a href={address}>{address.replace(/^http:\/\//,'')}</a></p>
       </div>
     </div>
+    <FirewallNotice firewall={firewall}/>
     <p className="hint">Add it to your home screen or bookmarks so you can find it again. FamilyTV keeps running in the background, so this computer just needs to be on while your family watches.</p>
   </aside>
 }

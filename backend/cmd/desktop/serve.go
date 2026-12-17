@@ -40,11 +40,22 @@ func serve(foreground bool) error {
 		return nil // started twice, for example by start-up and a double-click
 	}
 
-	listener, port, err := listen(saved.Port, []int{8080, 8095, 18080, 18081, 18082, 18083})
+	ports, tlsPorts := []int{8080, 8095, 18080, 18081, 18082, 18083}, []int{8443, 8444, 18443, 18444, 18445}
+	if packaged != "" {
+		// Only the ports the installer opened in the firewall.
+		ports, tlsPorts = packagedPorts, packagedTLSPorts
+		if !contains(ports, saved.Port) {
+			saved.Port = 0
+		}
+		if !contains(tlsPorts, saved.TLSPort) {
+			saved.TLSPort = 0
+		}
+	}
+	listener, port, err := listen(saved.Port, ports)
 	if err != nil {
 		return err
 	}
-	tlsListener, tlsPort, err := listen(saved.TLSPort, []int{8443, 8444, 18443, 18444, 18445})
+	tlsListener, tlsPort, err := listen(saved.TLSPort, tlsPorts)
 	if err != nil {
 		return err
 	}
@@ -117,6 +128,7 @@ func serve(foreground bool) error {
 		Remove:       func(deleteData bool) error { return remove(p, deleteData) },
 		ControlToken: controlToken,
 		Packaged:     packaged,
+		Firewall:     firewallCheck(port, tlsPort),
 	})
 	if err := p.save(saved); err != nil {
 		return fmt.Errorf("FamilyTV couldn't save its settings: %w", err)

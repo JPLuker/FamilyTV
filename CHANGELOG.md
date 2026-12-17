@@ -2,6 +2,20 @@
 
 Versions follow `web/package.json`. History before 0.35.0 is in HANDOFF.md.
 
+## [0.52.0] — 2026-12-17
+Fixes from Joseph's test of the 0.51.0 .deb.
+### Changed
+- **A new folder picker.** Places on the computer are on the left (Videos, Downloads, the home folder and each drive), folders on the right, and every folder shows how many videos it holds, so the right one stands out. Drives show their label and size, and a drive with no label is called **Drive without a name** instead of a machine id like `wwn-0x5000…`. Looking around saves nothing until **Use this folder (N videos)**. Setup now has one folder page instead of two, and the dashboard shows the folder by name with **Change folder**. New `GET /api/media/browse`.
+- **The TV step in setup starts with how you'll watch:** **In a web browser** (easiest), **With the FamilyTV app on a TV**, or **Set this up later**. It no longer asks for a TV's name before there is one; the name is asked after the screen links.
+- **The app path explains how to get FamilyTV onto a TV:** it isn't in app stores yet, so the page walks through downloading the test app, copying it to the TV, installing it and choosing **A child's screen**, then shows the code.
+- **The browser path is back:** a link and QR code for the child's screen, with **Copy link**, and a note to open it in a private window when watching on the same computer, because opening it in the parent's browser signs the dashboard out (on purpose, so a child can't reach parent controls).
+- **The dashboard is redesigned:** separate panels for children or classes, videos, screens, fun facts, lessons and settings, a bar of buttons to jump between them, and every fold-out as a card row with an arrow. Settings are three rows with an icon and a short line: **Parent PIN** (was **Parent sign-in settings**), **Setup choices** and **FamilyTV on this computer**.
+### Added
+- **Firewall:** the .deb opens FamilyTV's ports (18080–18083 and 18443–18445) to private home and school networks only, in ufw when it's installed (even while it's off, so the rules work if it's turned on later) and in firewalld when it's running. Removing the package takes those rules away. The installer leaves a note in `/var/lib/familytv/firewall` only when the rules went in.
+- A packaged FamilyTV only uses those ports, so the rules always match. A saved port outside them is replaced.
+- When a firewall is on and the installer didn't open the ports (a ZIP copy, or a firewall turned on later), setup's screen pages and **Use FamilyTV on your phone** on the dashboard show the one command that lets local devices in, with **Copy command**.
+- `scripts/deb-smoke.sh` checks the package's port and, where ufw is installed, that the six rules go in and come out again.
+
 ## [0.51.0] — 2026-12-16
 ### Added
 - A .deb package for Ubuntu, elementary OS, Mint, Pop!_OS and Debian, for amd64 and arm64 (**FamilyTV-Linux-deb** in each CI run on main). It puts FamilyTV in `/usr/lib/familytv`, adds it to the app menu with its icon, and asks apt for the system's FFmpeg so setup usually doesn't download one. Opening it from the menu starts FamilyTV in the background for that user and sets it to start at log-in, as the double-click app does. Built by `scripts/build-deb.sh`.
