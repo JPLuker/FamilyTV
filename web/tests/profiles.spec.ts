@@ -485,7 +485,7 @@ test('a teacher builds a lesson and presents it one step at a time',async({page,
   await page.goto('/')
   await openProfileForm(page)
   await page.getByLabel('Class name').fill('Room 4')
-  await page.getByRole('combobox',{name:'Grade',exact:true}).selectOption('2')
+  await page.getByRole('combobox',{name:'Age or grade',exact:true}).selectOption('2')
   await page.getByLabel('Classroom subjects',{exact:false}).fill('Forests')
   await page.getByRole('button',{name:'Add class'}).click()
   await expect(page.getByRole('button',{name:'Edit Room 4'})).toBeVisible()
@@ -581,45 +581,60 @@ test('two children watch together on a screen a parent starts with the PIN',asyn
   for(const id of [group.id,ana,ben])expect((await page.request.delete('/api/profiles/'+id)).status()).toBe(200)
 })
 
-test('a parent adds a YouTube video and approves it for a child at the same time',async({page})=>{
+test('a parent adds YouTube videos, and every child can watch them straight away',async({page})=>{
   test.setTimeout(60000)
   expect((await page.request.post('/api/login',{data:{password:'temporary browser test password',pin:'082463'}})).status()).toBe(200)
   await household(page,'home')
   const wren=(await (await page.request.post('/api/profiles',{data:{name:'Wren'}})).json()).id as string
+  const pip=(await (await page.request.post('/api/profiles',{data:{name:'Pip',grade:'PK'}})).json()).id as string
   await page.goto('/')
   const panel=page.getByRole('region',{name:'Add from YouTube'})
-  await expect(panel.getByRole('checkbox',{name:'Wren'})).toBeChecked()
   await expect(panel.getByText(/right to keep/)).toBeVisible()
   await panel.getByLabel('YouTube links').fill('https://vimeo.com/123')
+  await panel.getByRole('button',{name:'Add',exact:true}).click()
+  // Nothing downloads until the parent ticks the rights box, once.
+  await expect(panel.getByRole('alert')).toHaveText(/Tick the box first/)
+  await panel.getByRole('checkbox',{name:/I have the right to keep these videos/}).check()
   await panel.getByRole('button',{name:'Add',exact:true}).click()
   await expect(panel.getByRole('alert')).toHaveText('Paste a YouTube link to one video or a playlist.')
   await panel.getByLabel('YouTube links').fill('https://youtu.be/aBcDeFgHiJk?si=share')
   await panel.getByRole('button',{name:'Add',exact:true}).click()
-  const list=panel.getByRole('list',{name:'YouTube downloads'})
-  await expect(list).toContainText('Backyard birds')
-  await expect(list).toContainText('Added')
-  await expect(list).toContainText('Approved for Wren')
-  await expect(list).not.toContainText('youtube.com/watch')
+  // One progress card for the whole list, not a row per video.
+  const progress=panel.locator('.download-progress')
+  await expect(progress).toContainText('Finished 1 link')
+  await expect(progress).toContainText('1 video added')
+  await expect(panel.getByRole('list',{name:'YouTube downloads'})).toHaveCount(0)
   const added=(await (await page.request.get('/api/media')).json()).media.find((m:{title:string})=>m.title==='Backyard birds')
   expect(added.path).toBe('@youtube/aBcDeFgHiJk.webm')
   expect(added.metadata.creator).toBe('Family Nature Club')
-  expect(added.review.profiles).toContain(wren)
+  expect(added.review.profiles.sort()).toEqual([wren,pip].sort())
   const {violations}=await new AxeBuilder({page}).include('.youtube-downloads').withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze()
   expect(violations.map(v=>v.id)).toEqual([])
   await page.getByText(/Browse imported videos/).click()
   page.once('dialog',d=>d.accept())
   await page.getByRole('button',{name:'Remove video Backyard birds'}).click()
   await expect(page.getByRole('button',{name:'Remove video Backyard birds'})).toHaveCount(0)
-  // A pasted list adds each YouTube link and says which lines it skipped.
+  // A pasted list adds each YouTube link and sums up the lines it skipped.
   await panel.getByLabel('YouTube links').fill('https://youtu.be/bBcDeFgHiJk\nhttps://vimeo.com/5\nhttps://www.youtube.com/watch?v=cBcDeFgHiJk')
   await panel.getByRole('button',{name:'Add',exact:true}).click()
-  await expect(panel.getByRole('status').filter({hasText:'Added 2 links'})).toContainText('Skipped 1')
-  await expect(panel.getByRole('status').filter({hasText:'Added 2 links'})).toContainText('https://vimeo.com/5')
-  // Both test links download the same tiny clip, so the library keeps one copy.
-  await expect.poll(async()=>(await (await page.request.get('/api/media/youtube')).json()).jobs.filter((j:{link:string;state:string})=>/[bc]BcDeFgHiJk/.test(j.link)&&j.state==='done').length).toBe(2)
-  for(const m of (await (await page.request.get('/api/media')).json()).media.filter((m:{path:string})=>/[bc]BcDeFgHiJk/.test(m.path)))
+  const note=panel.getByRole('status').filter({hasText:'Added 2 links'})
+  await expect(note).toContainText('Skipped 1 line.')
+  await note.getByText('Why').click()
+  await expect(note).toContainText('1 line: Paste a YouTube link')
+  await expect(progress).toContainText('Finished all 2 links')
+  // A .txt file adds every YouTube link in it, whatever else it holds.
+  await panel.getByLabel('Text file of links').setInputFiles({name:'links.txt',mimeType:'text/plain',
+    buffer:Buffer.from('My saved videos:\n- youtu.be/dBcDeFgHiJk (birds)\nsee https://www.youtube.com/watch?v=eBcDeFgHiJk, and https://example.com/x\n')})
+  await expect(panel.getByRole('status').filter({hasText:'Added 2 links'})).toBeVisible()
+  await expect.poll(async()=>(await (await page.request.get('/api/media/youtube')).json()).jobs.filter((j:{link:string;state:string})=>/[de]BcDeFgHiJk/.test(j.link)&&j.state==='done').length).toBe(2)
+  // Every test link downloads the same tiny clip, so the library keeps one copy.
+  for(const m of (await (await page.request.get('/api/media')).json()).media.filter((m:{path:string})=>/[b-e]BcDeFgHiJk/.test(m.path)))
     expect((await page.request.delete('/api/media/'+m.id)).status()).toBe(200)
-  expect((await page.request.delete('/api/profiles/'+wren)).status()).toBe(200)
+  // A Pre-K child is one of the choices, with every age down to toddlers.
+  await page.getByRole('button',{name:'Edit Pip'}).click()
+  await expect(page.getByRole('combobox',{name:'Age or grade',exact:true})).toHaveValue('PK')
+  await expect(page.getByRole('combobox',{name:'Age or grade',exact:true}).locator('option')).toContainText(['Any age or grade','Toddler (ages 1–2)','Preschool (age 3)','Pre-K (age 4)','Kindergarten','Grade 1'])
+  for(const id of [wren,pip])expect((await page.request.delete('/api/profiles/'+id)).status()).toBe(200)
 })
 
 test('a parent turns on games, sends one, and a child plays it with the remote',async({page,browser})=>{

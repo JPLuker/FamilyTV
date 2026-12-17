@@ -74,8 +74,14 @@ func (s *Server) createProfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p.ID = token()
+	before := s.data.Media
 	s.data.Profiles = append(s.data.Profiles, p)
+	if p.Kind != "together" {
+		// A new child can watch the videos already added from YouTube.
+		s.approveDownloadsFor([]string{p.ID})
+	}
 	if err := s.persist(); err != nil {
+		s.data.Media = before
 		s.data.Profiles = s.data.Profiles[:len(s.data.Profiles)-1]
 		write(w, 500, map[string]string{"error": "storage failure"})
 		return

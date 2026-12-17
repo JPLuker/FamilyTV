@@ -2,6 +2,23 @@
 
 Versions follow `web/package.json`. History before 0.35.0 is in HANDOFF.md.
 
+## [0.55.0] — 2026-12-17
+Fixes from Joseph's test of the 0.54.0 .deb, and his new asks.
+### Fixed
+- **Add did nothing in setup.** The YouTube box sat inside setup's own form, so pressing **Add** reloaded the page. It no longer does.
+- **The YouTube box in setup** runs full width under its label, with **Add** under it.
+### Changed
+- **No limit of 50 links.** Paste or load any number (up to 1,000 at a time); they all wait their turn and download one at a time.
+- **One progress bar** for everything added, like **Downloading 13 of 60**, with how many were added, how many are waiting, the video downloading now and its time left, in place of a row per video. Links that didn't work are listed under **Show the ones that didn't work**.
+- **Skipped lines are summed up** in one line (**Skipped 3 lines**), with the reasons grouped under **Why**, not one error per link.
+- **Every video added from YouTube is approved for every child** as soon as it downloads, since the parent picked the links. A child added later is approved for them too, and videos added from YouTube before 0.55.0 are approved for every child once, when Montessori starts. The **Who can watch these?** ticks are gone. A parent can still take a video away from a child in its review.
+- **Ages younger than Kindergarten:** a child can be **Toddler (ages 1–2)**, **Preschool (age 3)** or **Pre-K (age 4)**. They get the fun facts made for Kindergarten, the youngest the fact library goes. The field is now **Age or grade**, and setup asks each child's age.
+- **Better subject guesses.** Words with another meaning, like "shapes" in "How Sesame Street Shapes Generations", count only half, so one of them alone no longer picks a subject.
+### Added
+- **The YouTube rights notice is a tick box** a parent ticks once, before the first download: **I have the right to keep these videos.**
+- **Add from a .txt file.** Montessori takes every YouTube link in the file, whatever else it holds.
+- `GET /api/media/youtube` returns `batch` (total, finished, failed, added, skipped and up to 100 problems) and `rights_accepted`. `POST` takes `accept_rights`, and answers `needs_rights` until the box has been ticked once.
+
 ## [0.54.0] — 2026-12-17
 Joseph asked to rename everything to Montessori.
 ### Changed

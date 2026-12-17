@@ -109,10 +109,16 @@ func TestSubjectGuessFromTitle(t *testing.T) {
 		"All About Dinosaurs for Kids":                           "Dinosaurs",
 		"Learn Spanish Colors":                                   "Languages",
 		"Big Trucks at Work":                                     "Machines",
+		"Counting Shapes with Numberblocks":                      "Mathematics",
+		"Sesame Street: Learn Kindness":                          "Feelings",
 	} {
 		if got := suggestCategory(Metadata{Title: title, Category: "Education"}); got != want {
 			t.Errorf("%q: got %q, want %q", title, got, want)
 		}
+	}
+	// One word with another meaning isn't enough on its own.
+	if got := suggestCategory(Metadata{Title: "How Sesame Street Shapes Generations—Then, Now, and Always", Category: "Education"}); got != "Education" {
+		t.Errorf("a lone weak word shouldn't pick a subject, got %q", got)
 	}
 	if got := suggestCategory(Metadata{Title: "Holiday video", Category: "Education"}); got != "Education" {
 		t.Errorf("no match keeps the publisher's category, got %q", got)

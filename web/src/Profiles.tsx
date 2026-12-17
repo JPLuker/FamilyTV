@@ -3,7 +3,7 @@ import DiscoverySettings,{discoveryDefaults,type Discovery} from './DiscoverySet
 import SessionControls from './SessionControls'
 import {ApiError, errorMessage, request} from './api'
 
-import {grades} from './FactLibrary'
+import {childGrades,gradeName} from './FactLibrary'
 import ProfileTime,{type Policy} from './ProfileTime'
 import {avatars} from './avatars'
 import GameSettings,{type ArcadeSettings} from './GameSettings'
@@ -135,7 +135,7 @@ export default function Profiles({onExpired,onProfiles,onChanged,factRevision,pu
     {error && <p role="alert">{error} <button onClick={() => setReload(n => n+1)}>Reload profiles</button></p>}
     {!error && !loading && !profiles.length && <p>{classroom?'Add a class to choose what it can watch.':'Add a profile to choose a child’s viewing preferences.'}</p>}
     <ul aria-label={heading} className="profile-list">{profiles.map(p => <li key={p.id}>
-      <strong><span aria-hidden="true">{avatars[p.avatar||'']}</span> {p.name}</strong> · {[p.kind==='classroom'&&!classroom?'Class':'',p.kind==='together'?'Watch together: '+(p.members||[]).map(id=>profiles.find(c=>c.id===id)?.name).filter(Boolean).join(' and '):'',p.grade?(p.grade==='K'?'Kindergarten':'Grade '+p.grade):'',navigationModes[p.navigation],...toggles.filter(([key])=>p[key]).map(([,label])=>label),p.arcade?.enabled&&games?'Games':''].filter(Boolean).join(' · ')}
+      <strong><span aria-hidden="true">{avatars[p.avatar||'']}</span> {p.name}</strong> · {[p.kind==='classroom'&&!classroom?'Class':'',p.kind==='together'?'Watch together: '+(p.members||[]).map(id=>profiles.find(c=>c.id===id)?.name).filter(Boolean).join(' and '):'',p.grade?gradeName(p.grade):'',navigationModes[p.navigation],...toggles.filter(([key])=>p[key]).map(([,label])=>label),p.arcade?.enabled&&games?'Games':''].filter(Boolean).join(' · ')}
       <div className="actions">
         <button className="quiet" disabled={busy} aria-label={'Viewing session for '+p.name} onClick={()=>setSessionProfile(p)}>Session</button>
         <button className="quiet" disabled={busy} onClick={() => edit(p)} aria-label={'Edit '+p.name}>Edit</button>
@@ -159,8 +159,8 @@ export default function Profiles({onExpired,onProfiles,onChanged,factRevision,pu
         </select></label>
         <p>This profile uses each child's approvals. You don't approve videos for it directly.</p>
       </fieldset>}
-      <label>Grade<select value={settings.grade||''} onChange={e=>setSettings({...settings,grade:e.target.value})}>
-        <option value="">Any grade</option>{grades.map(g=><option key={g} value={g}>{g==='K'?'Kindergarten':'Grade '+g}</option>)}
+      <label>Age or grade<select value={settings.grade||''} onChange={e=>setSettings({...settings,grade:e.target.value})}>
+        <option value="">Any age or grade</option>{childGrades.map(g=><option key={g} value={g}>{gradeName(g)}</option>)}
       </select></label>
       {kind==='classroom'&&<label>Classroom subjects (one per line; leave empty for all)<textarea rows={3} maxLength={512} value={settings.subjects||''} onChange={e=>setSettings({...settings,subjects:e.target.value})}/></label>}
       <label>Profile avatar<select value={settings.avatar||''} onChange={e=>setSettings({...settings,avatar:e.target.value})}>

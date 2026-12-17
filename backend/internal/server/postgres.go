@@ -57,6 +57,9 @@ func postgresHandler(ctx context.Context, db *sql.DB, path string, secure bool, 
 	case version != 2:
 		return nil, errors.New("unsupported household schema version")
 	}
+	if err = approveOldDownloadsIn(ctx, tx); err != nil {
+		return nil, err
+	}
 	if err = tx.Commit(); err != nil {
 		return nil, err
 	}
@@ -173,4 +176,27 @@ func OpenPostgres(ctx context.Context, dsn, path string, secure bool) (http.Hand
 	}
 	go scanner.schedule()
 	return handler, func() error { cancel(); return db.Close() }, nil
+}
+
+// approveOldDownloadsIn approves, once, the YouTube videos added before
+// they were approved for every child automatically.
+func approveOldDownloadsIn(ctx context.Context, tx *sql.Tx) error {
+	var raw []byte
+	if err := tx.QueryRowContext(ctx, "SELECT document FROM familytv_household WHERE singleton AND version=2").Scan(&raw); err != nil {
+		return err
+	}
+	s := &Server{}
+	if err := json.Unmarshal(raw, &s.data); err != nil {
+		return err
+	}
+	if s.data.YouTubeAllApproved {
+		return nil
+	}
+	s.approveOldDownloads()
+	b, err := json.Marshal(s.data)
+	if err != nil {
+		return err
+	}
+	_, err = tx.ExecContext(ctx, "UPDATE familytv_household SET document=$1 WHERE singleton AND version=2", string(b))
+	return err
 }

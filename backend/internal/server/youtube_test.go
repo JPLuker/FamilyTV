@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -83,7 +84,7 @@ func waitForJobs(t *testing.T, d *Downloader) []downloadJob {
 	return nil
 }
 
-func TestParentAddsYouTubeVideosThatStillNeedApproval(t *testing.T) {
+func TestParentAddsYouTubeVideosApprovedForEveryChild(t *testing.T) {
 	if _, err := exec.LookPath("ffmpeg"); err != nil {
 		t.Skip("requires ffmpeg")
 	}
@@ -124,9 +125,27 @@ func TestParentAddsYouTubeVideosThatStillNeedApproval(t *testing.T) {
 		defer f.s.mu.Unlock()
 		return f.s.storeScanItem(m, existing)
 	})
+	// The parent ticks a box saying they have the right to keep the videos,
+	// once, before the first download.
+	var rights struct {
+		RightsAccepted bool `json:"rights_accepted"`
+		NeedsRights    bool `json:"needs_rights"`
+	}
+	f.ok(f.call("GET", "/api/media/youtube", nil, f.admin), 200, &rights)
+	if rights.RightsAccepted {
+		t.Fatal("rights shouldn't be accepted before the parent ticks the box")
+	}
+	f.ok(f.call("POST", "/api/media/youtube", map[string]string{"link": "https://youtu.be/dQw4w9WgXcQ"}, f.admin), 400, &rights)
+	if !rights.NeedsRights || len(f.s.downloads.list()) != 0 {
+		t.Fatal("a download started without the tick", rights)
+	}
 	f.ok(f.call("POST", "/api/media/youtube", map[string]string{"link": "https://example.com/watch?v=dQw4w9WgXcQ"}, f.admin), 400, nil)
 	f.ok(f.call("POST", "/api/media/youtube", map[string]string{"link": "https://youtu.be/dQw4w9WgXcQ"}, nil), 401, nil)
-	f.ok(f.call("POST", "/api/media/youtube", map[string]string{"link": "https://youtu.be/dQw4w9WgXcQ?si=x"}, f.admin), 202, nil)
+	f.ok(f.call("POST", "/api/media/youtube", map[string]any{"link": "https://youtu.be/dQw4w9WgXcQ?si=x", "accept_rights": true}, f.admin), 202, nil)
+	f.ok(f.call("GET", "/api/media/youtube", nil, f.admin), 200, &rights)
+	if !rights.RightsAccepted || f.s.data.YouTubeRightsAt == 0 {
+		t.Fatal("the tick wasn't kept")
+	}
 	jobs := waitForJobs(t, f.s.downloads)
 	if len(jobs) != 1 || jobs[0].State != "done" || jobs[0].Imported != 1 || jobs[0].Titles[0] != "Fake dQw4w9WgXcQ" || jobs[0].Title != "Fake title dQw4w9WgXcQ" || jobs[0].Percent != 100 {
 		t.Fatal(jobs)
@@ -143,7 +162,7 @@ func TestParentAddsYouTubeVideosThatStillNeedApproval(t *testing.T) {
 		}
 	}
 	if added.ID == "" || added.Metadata.Creator != "Fake Channel" || !added.Captions || len(added.Review.Profiles) != 0 || added.Reviewed {
-		t.Fatal("download should be in the library with captions and no approval", added)
+		t.Fatal("download should be in the library with captions; with no children yet, nobody to approve it for", added)
 	}
 	info, _ := os.ReadFile(filepath.Join(downloads, "dQw4w9WgXcQ.info.json"))
 	if strings.Contains(string(info), "example.invalid") {
@@ -154,6 +173,12 @@ func TestParentAddsYouTubeVideosThatStillNeedApproval(t *testing.T) {
 	// Choosing children when adding a link approves the videos for them.
 	var child struct{ ID string }
 	f.ok(f.call("POST", "/api/profiles", map[string]string{"name": "Robin"}, f.admin), 201, &child)
+	// A child added later can watch the YouTube videos already there.
+	for _, m := range f.s.data.Media {
+		if m.Path == downloadPrefix+"dQw4w9WgXcQ.mp4" && (!m.Reviewed || len(m.Review.Profiles) != 1 || m.Review.Profiles[0] != child.ID) {
+			t.Fatal("a new child should be approved for earlier YouTube videos", m.Review)
+		}
+	}
 	f.ok(f.call("POST", "/api/media/youtube", map[string]any{"link": "https://www.youtube.com/playlist?list=PLabcdefghij", "profiles": []string{"nobody"}}, f.admin), 400, nil)
 	f.ok(f.call("POST", "/api/media/youtube", map[string]any{"link": "https://www.youtube.com/playlist?list=PLabcdefghij", "profiles": []string{child.ID}}, f.admin), 202, nil)
 	waitForJobs(t, f.s.downloads)
@@ -184,6 +209,16 @@ func TestParentAddsYouTubeVideosThatStillNeedApproval(t *testing.T) {
 	if approvedNow != 2 || f.s.data.ApprovalLog[len(f.s.data.ApprovalLog)-1].Target != "Added from YouTube" {
 		t.Fatal("playlist videos should be approved for the child chosen when adding the link", approvedNow)
 	}
+	// Every child is approved, even with nobody chosen: the parent picked the links.
+	var sky struct{ ID string }
+	f.ok(f.call("POST", "/api/profiles", map[string]string{"name": "Sky"}, f.admin), 201, &sky)
+	f.ok(f.call("POST", "/api/media/youtube", map[string]string{"link": "https://youtu.be/ccccccccccc"}, f.admin), 202, nil)
+	waitForJobs(t, f.s.downloads)
+	for _, m := range f.s.data.Media {
+		if isDownload(m) && (!m.Reviewed || len(m.Review.Profiles) != 2) {
+			t.Fatal("every YouTube video should be approved for both children", m.Path, m.Review.Profiles)
+		}
+	}
 
 	// A pasted list adds each YouTube link once and says which lines it skipped.
 	var bulk struct {
@@ -199,7 +234,25 @@ func TestParentAddsYouTubeVideosThatStillNeedApproval(t *testing.T) {
 	waitForJobs(t, f.s.downloads)
 	f.ok(f.call("POST", "/api/media/youtube", map[string]any{"links": []string{"https://vimeo.com/1"}}, f.admin), 400, nil)
 	f.ok(f.call("POST", "/api/media/youtube", map[string]any{"link": "https://youtu.be/aaaaaaaaaaa", "links": []string{"https://youtu.be/aaaaaaaaaaa"}}, f.admin), 400, nil)
-	tooMany := make([]string, maxWaitingLinks+1)
+	// A long list all waits its turn: more than the old limit of 50.
+	busy := f.s.downloads
+	f.s.downloads = &Downloader{ctx: ctx, wake: make(chan struct{}, 1)} // nothing runs, so they all stay waiting
+	many := make([]string, 120)
+	for i := range many {
+		many[i] = fmt.Sprintf("https://youtu.be/v%010d", i)
+	}
+	var queued struct{ Jobs []downloadJob }
+	f.ok(f.call("POST", "/api/media/youtube", map[string]any{"links": many}, f.admin), 202, &queued)
+	if len(queued.Jobs) != 120 || len(f.s.downloads.list()) != 120 {
+		t.Fatal("every link should wait its turn", len(queued.Jobs))
+	}
+	var progress struct{ Batch downloadBatch }
+	f.ok(f.call("GET", "/api/media/youtube", nil, f.admin), 200, &progress)
+	if progress.Batch.Total != 120 || progress.Batch.Finished != 0 {
+		t.Fatal("one progress count for the whole list", progress.Batch)
+	}
+	f.s.downloads = busy
+	tooMany := make([]string, maxPastedLinks+1)
 	for i := range tooMany {
 		tooMany[i] = "https://youtu.be/aaaaaaaaaaa"
 	}
@@ -223,4 +276,48 @@ func mustRead(t *testing.T, path string) []byte {
 		t.Fatal(err)
 	}
 	return b
+}
+
+// Households that added YouTube videos before 0.55.0 have them approved for
+// every child once, when Montessori starts.
+func TestOldYouTubeVideosAreApprovedOnce(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "montessori.json")
+	old := `{"profiles":[{"id":"a","name":"A"},{"id":"b","name":"B"},{"id":"ab","name":"Both","kind":"together","members":["a","b"]}],
+"media":[{"id":"1","title":"From YouTube","path":"` + downloadPrefix + `x.mp4"},{"id":"2","title":"From a folder","path":"cartoons/y.mp4"}]}`
+	if err := os.WriteFile(path, []byte(old), 0600); err != nil {
+		t.Fatal(err)
+	}
+	s, err := New(path, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := s.data.Media[0].Review.Profiles; len(got) != 2 || got[0] != "a" || got[1] != "b" || !s.data.Media[0].Reviewed {
+		t.Fatal("the YouTube video should be approved for both children", got)
+	}
+	if len(s.data.Media[1].Review.Profiles) != 0 || !s.data.YouTubeAllApproved {
+		t.Fatal("a folder video still waits for the parent", s.data.Media[1].Review)
+	}
+	// A parent who later takes a child off a video keeps that choice.
+	s.data.Media[0].Review.Profiles = []string{"a"}
+	if err := s.persist(); err != nil {
+		t.Fatal(err)
+	}
+	again, err := New(path, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := again.data.Media[0].Review.Profiles; len(got) != 1 {
+		t.Fatal("the one-time approval ran again", got)
+	}
+}
+
+func TestYoungerChildrenGetKindergartenFacts(t *testing.T) {
+	for _, g := range []string{"T", "PS", "PK", "K"} {
+		if n, ok := gradeNumber(g); !ok || n != 0 {
+			t.Error(g, n, ok)
+		}
+	}
+	if _, ok := gradeNumber("P"); ok {
+		t.Error("an unknown grade should be refused")
+	}
 }

@@ -5,6 +5,11 @@ import {ApiError,errorMessage,request} from './api'
 export type Quiz={question?:string;answer?:string;wrong?:string[];false?:string}
 export type Fact={id:string;text:string;subject:string;grade_min:number;grade_max:number;source:string;url?:string;custom?:boolean;hidden?:boolean;quiz?:Quiz;picture?:PictureInfo}
 export const grades=['K','1','2','3','4','5','6','7','8','9','10','11','12']
+// A child's grade can also be younger than Kindergarten. The fact library
+// starts at Kindergarten, so younger children get those facts.
+export const childGrades=['T','PS','PK',...grades]
+const youngGrades:Record<string,string>={T:'Toddler (ages 1–2)',PS:'Preschool (age 3)',PK:'Pre-K (age 4)',K:'Kindergarten'}
+export const gradeName=(g:string)=>youngGrades[g]||'Grade '+g
 export const gradeLabel=(min:number,max:number)=>min===0&&max===12?'All grades':`Grades ${grades[min]}–${grades[max]}`
 const blank={text:'',subject:'',grade_min:0,grade_max:12,source:'',url:'',question:'',answer:'',wrong:'',false:''}
 const pageSize=25

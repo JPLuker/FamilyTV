@@ -29,9 +29,9 @@ const downloadPrefix = "@youtube/"
 const (
 	maxPlaylistVideos = 25
 	maxDownloadJobs   = 20
-	// maxWaitingLinks is how many links may wait at once, so a parent can
-	// paste a whole list in one go.
-	maxWaitingLinks = 50
+	// maxPastedLinks is only a guard against a runaway paste. Every link in
+	// a list waits its turn; one video downloads at a time.
+	maxPastedLinks  = 1000
 	downloadTimeout = 3 * time.Hour
 )
 
@@ -70,11 +70,33 @@ type Downloader struct {
 	insert func(context.Context, Media, bool) (int, error)
 	mu     sync.Mutex
 	jobs   []*downloadJob
-	queue  chan *downloadJob
+	// Links wait here in the order they were added. wake says one was added.
+	waiting []*downloadJob
+	wake    chan struct{}
+	// The links added since the queue was last empty, counted for one
+	// progress bar.
+	batch downloadBatch
 }
 
+type downloadBatch struct {
+	Total    int `json:"total"`
+	Finished int `json:"finished"`
+	Failed   int `json:"failed"`
+	// Videos added to the library, and ones that were already there.
+	Added    int               `json:"added"`
+	Skipped  int               `json:"skipped"`
+	Problems []downloadProblem `json:"problems,omitempty"`
+}
+
+type downloadProblem struct {
+	Link   string `json:"link"`
+	Reason string `json:"reason"`
+}
+
+const maxBatchProblems = 100
+
 func newDownloader(ctx context.Context, insert func(context.Context, Media, bool) (int, error)) *Downloader {
-	d := &Downloader{ctx: ctx, insert: insert, queue: make(chan *downloadJob, maxWaitingLinks)}
+	d := &Downloader{ctx: ctx, insert: insert, wake: make(chan struct{}, 1)}
 	go d.work()
 	return d
 }
@@ -150,15 +172,10 @@ func (d *Downloader) add(link, kind string, profiles []string) (downloadJob, err
 			return downloadJob{}, errors.New("That link is already downloading.")
 		}
 	}
-	waiting := 0
-	for _, j := range d.jobs {
-		if j.State == "waiting" {
-			waiting++
-		}
+	if !slices.ContainsFunc(d.jobs, func(j *downloadJob) bool { return j.State == "waiting" || j.State == "downloading" }) {
+		d.batch = downloadBatch{}
 	}
-	if waiting >= maxWaitingLinks {
-		return downloadJob{}, fmt.Errorf("%d links are already waiting. Add more when some finish.", maxWaitingLinks)
-	}
+	d.batch.Total++
 	job := &downloadJob{ID: token()[:12], Link: link, Kind: kind, State: "waiting", Percent: -1, Profiles: profiles, source: link}
 	d.jobs = append([]*downloadJob{job}, d.jobs...)
 	if len(d.jobs) > maxDownloadJobs {
@@ -170,8 +187,20 @@ func (d *Downloader) add(link, kind string, profiles []string) (downloadJob, err
 		}
 		d.jobs = kept
 	}
-	d.queue <- job
+	d.waiting = append(d.waiting, job)
+	select {
+	case d.wake <- struct{}{}:
+	default:
+	}
 	return *job, nil
+}
+
+func (d *Downloader) progress() downloadBatch {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	b := d.batch
+	b.Problems = slices.Clone(d.batch.Problems)
+	return b
 }
 
 func (d *Downloader) list() []downloadJob {
@@ -189,11 +218,20 @@ func (d *Downloader) list() []downloadJob {
 
 func (d *Downloader) work() {
 	for {
+		d.mu.Lock()
+		var job *downloadJob
+		if len(d.waiting) > 0 {
+			job, d.waiting = d.waiting[0], d.waiting[1:]
+		}
+		d.mu.Unlock()
+		if job != nil {
+			d.run(job)
+			continue
+		}
 		select {
 		case <-d.ctx.Done():
 			return
-		case job := <-d.queue:
-			d.run(job)
+		case <-d.wake:
 		}
 	}
 }
@@ -219,6 +257,15 @@ func (d *Downloader) run(job *downloadJob) {
 			j.State = "failed"
 			if j.Error == "" {
 				j.Error = "YouTube sent no video for that link."
+			}
+		}
+		d.batch.Finished++
+		d.batch.Added += j.Imported
+		d.batch.Skipped += j.Skipped
+		if j.State == "failed" {
+			d.batch.Failed++
+			if len(d.batch.Problems) < maxBatchProblems {
+				d.batch.Problems = append(d.batch.Problems, downloadProblem{j.Link, j.Error})
 			}
 		}
 	})
@@ -505,11 +552,17 @@ func (s *Server) youtubeDownloads(w http.ResponseWriter, r *http.Request) {
 			Link     string   `json:"link"`
 			Links    []string `json:"links"`
 			Profiles []string `json:"profiles"`
+			// The parent ticked the box saying they have the right to keep these videos.
+			AcceptRights bool `json:"accept_rights"`
 		}
-		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 65536))
+		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20))
 		dec.DisallowUnknownFields()
 		if dec.Decode(&input) != nil || (input.Link == "") == (len(input.Links) == 0) {
 			write(w, 400, map[string]string{"error": "Paste a YouTube link to one video or a playlist."})
+			return
+		}
+		if msg := s.youtubeRights(input.AcceptRights); msg != "" {
+			write(w, 400, map[string]any{"error": msg, "needs_rights": true})
 			return
 		}
 		profiles, bad := s.approvableProfiles(input.Profiles)
@@ -533,8 +586,8 @@ func (s *Server) youtubeDownloads(w http.ResponseWriter, r *http.Request) {
 		}
 		// A pasted list: add every YouTube link in it, once each, and say
 		// which lines were skipped and why.
-		if len(input.Links) > maxWaitingLinks {
-			write(w, 400, map[string]string{"error": fmt.Sprintf("Paste up to %d links at a time.", maxWaitingLinks)})
+		if len(input.Links) > maxPastedLinks {
+			write(w, 400, map[string]string{"error": fmt.Sprintf("That's more than %d links. Paste them in a few goes.", maxPastedLinks)})
 			return
 		}
 		type skip struct {
@@ -567,18 +620,49 @@ func (s *Server) youtubeDownloads(w http.ResponseWriter, r *http.Request) {
 			}
 			added = append(added, job)
 		}
-		status := 202
 		if len(added) == 0 {
-			status = 400
+			// Nothing to add: say why in one line, not once per link.
+			msg := "None of those lines were YouTube links that could be added."
+			if len(skipped) == 0 {
+				msg = "Paste at least one YouTube link first."
+			} else if !slices.ContainsFunc(skipped, func(k skip) bool { return k.Reason != skipped[0].Reason }) {
+				msg = skipped[0].Reason
+			}
+			write(w, 400, map[string]any{"error": msg, "jobs": added, "skipped": skipped})
+			return
 		}
-		write(w, status, map[string]any{"jobs": added, "skipped": skipped, "playlist_limit": maxPlaylistVideos})
+		write(w, 202, map[string]any{"jobs": added, "skipped": skipped, "playlist_limit": maxPlaylistVideos})
 		return
 	}
 	jobs := []downloadJob{}
+	var batch downloadBatch
 	if d != nil {
 		jobs = d.list()
+		batch = d.progress()
 	}
-	write(w, 200, map[string]any{"available": off == "", "reason": off, "jobs": jobs, "playlist_limit": maxPlaylistVideos})
+	s.mu.Lock()
+	rights := s.data.YouTubeRightsAt != 0
+	s.mu.Unlock()
+	write(w, 200, map[string]any{"available": off == "", "reason": off, "jobs": jobs, "playlist_limit": maxPlaylistVideos, "rights_accepted": rights, "batch": batch})
+}
+
+// youtubeRights records the parent's tick the first time, and says what to
+// do when it's needed and missing. It returns "" when downloads may go ahead.
+func (s *Server) youtubeRights(accept bool) string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.data.YouTubeRightsAt != 0 {
+		return ""
+	}
+	if !accept {
+		return "Tick the box to say you have the right to keep these videos."
+	}
+	s.data.YouTubeRightsAt = time.Now().UnixMilli()
+	if err := s.persist(); err != nil {
+		s.data.YouTubeRightsAt = 0
+		return "Montessori couldn't save that. Try again."
+	}
+	return ""
 }
 
 // The children a parent may approve videos for: real children, not a

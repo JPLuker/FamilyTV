@@ -1,10 +1,11 @@
 import {useEffect,useRef,useState} from 'react'
-import {errorMessage,request} from './api'
+import {ApiError,errorMessage,request} from './api'
 
 type Job={id:string;link:string;kind:'video'|'playlist';state:'waiting'|'downloading'|'done'|'failed';imported:number;skipped:number;failed:number;titles?:string[];error?:string
-  title?:string;percent:number;eta?:number;index?:number;count?:number;saving?:boolean;profiles?:string[]}
-type Status={available:boolean;reason?:string;jobs:Job[];playlist_limit:number}
-type Child={id:string;name:string;kind?:string}
+  title?:string;percent:number;eta?:number;index?:number;count?:number;saving?:boolean}
+type Batch={total:number;finished:number;failed:number;added:number;skipped:number;problems?:{link:string;reason:string}[]}
+type Status={available:boolean;reason?:string;jobs:Job[];playlist_limit:number;rights_accepted?:boolean;batch?:Batch}
+type Skip={link:string;reason:string}
 
 function timeLeft(seconds?:number){
   if(!seconds)return ''
@@ -12,68 +13,55 @@ function timeLeft(seconds?:number){
   const minutes=Math.round(seconds/60)
   return 'about '+minutes+(minutes===1?' minute':' minutes')+' left'
 }
+const plural=(n:number,one:string,many:string)=>n+' '+(n===1?one:many)
 
-// What the parent sees for one link: its name once YouTube tells us, where it
-// is in line, how far along it is, and how it ended.
-function JobRow({job,place,children}:{job:Job;place:number;children:Child[]}){
-  const name=job.title||(job.titles?.length===1?job.titles[0]:'')||(job.kind==='playlist'?'A YouTube playlist':'A YouTube video')
-  const who=(job.profiles||[]).map(id=>children.find(c=>c.id===id)?.name).filter(Boolean)
-  const percent=Math.max(0,Math.min(100,Math.round(job.percent)))
-  const known=job.percent>=0
-  let state:string,detail=''
-  switch(job.state){
-  case 'waiting':state='Waiting';detail=place>1?place+' in line':'Next in line';break
-  case 'downloading':
-    state=job.saving?'Adding to your library':'Downloading'
-    detail=[job.kind==='playlist'&&job.index?'Video '+job.index+(job.count?' of '+job.count:''):'',job.saving?'':known?percent+'%':'',job.saving?'':timeLeft(job.eta)].filter(Boolean).join(' · ')
-    break
-  case 'failed':state='Didn’t work';detail=job.error||'';break
-  default:{
-    state='Added'
-    const parts=[job.imported+(job.imported===1?' video':' videos')]
-    if(job.skipped)parts.push(job.skipped+' already in your library')
-    if(job.failed)parts.push(job.failed+' couldn’t be added')
-    detail=parts.join(' · ')+(job.error?'. '+job.error:'')
-  }
-  }
-  const approved=job.state!=='failed'&&who.length?'Approved for '+who.join(', '):job.state==='done'&&job.imported?'Waiting for you to approve':''
-  return <li className={'download-row download-'+job.state}>
-    <div className="download-top">
-      <strong className="download-title">{name}</strong>
-      <span className={'download-state state-'+job.state}>{state}</span>
-    </div>
-    {job.state==='downloading'&&<progress max={100} value={job.saving||!known?undefined:percent} aria-label={'Download progress for '+name}/>}
-    {detail&&<span className="download-detail" role={job.state==='downloading'?'status':undefined}>{detail}</span>}
-    {job.state==='done'&&job.titles&&job.titles.length>1&&<small className="download-detail">{job.titles.slice(0,3).join(' · ')}{job.titles.length>3?' and '+(job.titles.length-3)+' more':''}</small>}
-    {approved&&<small className="download-detail">{approved}</small>}
-  </li>
+// Pulls every YouTube link out of any text, like a .txt file of saved links.
+export function youtubeLinks(text:string){
+  const found=text.match(/(?:https?:\/\/)?(?:[a-z0-9-]+\.)*(?:youtube\.com|youtu\.be)\/[^\s"'<>(){}[\],]+/gi)||[]
+  return [...new Set(found.map(l=>/^https?:\/\//i.test(l)?l:'https://'+l))]
 }
 
-// A parent pastes a YouTube link; the server downloads it into the library.
-// Choosing children here approves the videos for them, so they skip the queue.
-const maxLinks=50
+// One bar for everything added since the list was last empty, not a row per
+// video: how many are done, the one downloading now, and what didn't work.
+function Progress({batch,jobs}:{batch:Batch;jobs:Job[]}){
+  const current=jobs.find(j=>j.state==='downloading')
+  const active=!!current||jobs.some(j=>j.state==='waiting')
+  const waiting=batch.total-batch.finished-(current?1:0)
+  const part=current&&current.percent>=0&&!current.saving?Math.min(100,current.percent)/100:0
+  const overall=Math.round((batch.finished+part)/Math.max(1,batch.total)*100)
+  const name=current?.title||'a YouTube video'
+  const now=current?['Now: '+name,current.kind==='playlist'&&current.index?'video '+current.index+(current.count?' of '+current.count:'')+' in a playlist':'',
+    current.saving?'adding to your library':current.percent>=0?Math.round(current.percent)+'%':'',current.saving?'':timeLeft(current.eta)].filter(Boolean).join(' · '):''
+  const counts=[plural(batch.added,'video added','videos added'),waiting>0?waiting+' waiting':'',batch.skipped?plural(batch.skipped,'was already in your library','were already in your library'):'',batch.failed?batch.failed+' didn’t work':''].filter(Boolean).join(' · ')
+  const problems=batch.problems||[]
+  return <div className={'download-progress'+(active?'':' finished')}>
+    <div className="download-top">
+      <strong>{active?`Downloading ${Math.min(batch.finished+1,batch.total)} of ${batch.total}`:batch.total===1?'Finished 1 link':`Finished all ${batch.total} links`}</strong>
+      <span className="download-state">{overall}%</span>
+    </div>
+    <progress max={100} value={overall} aria-label="YouTube download progress"/>
+    <span className="download-detail" role="status">{counts}</span>
+    {now&&<span className="download-detail">{now}</span>}
+    {problems.length>0&&<details className="download-problems"><summary>{batch.failed===1?'Show the one that didn’t work':`Show the ${batch.failed} that didn’t work`}</summary>
+      <ul>{problems.map((p,i)=><li key={i}><span className="download-title">{p.link}</span>: {p.reason}</li>)}</ul>
+      {batch.failed>problems.length&&<p className="hint">And {batch.failed-problems.length} more.</p>}
+    </details>}
+  </div>
+}
 
+// A parent pastes YouTube links, or picks a .txt file of them; the server
+// downloads them one at a time into the library. The parent picked every link,
+// so each video is approved for every child as soon as it downloads.
 export default function YouTubeDownloads({refresh,compact=false}:{refresh:()=>void;compact?:boolean}){
   const [status,setStatus]=useState<Status>()
   const [link,setLink]=useState('')
   const [error,setError]=useState('')
-  const [result,setResult]=useState<{added:number;skipped:{link:string;reason:string}[]}>()
+  const [result,setResult]=useState<{added:number;skipped:Skip[]}>()
   const [busy,setBusy]=useState(false)
   const [revision,setRevision]=useState(0)
-  const [children,setChildren]=useState<Child[]>([])
-  const [who,setWho]=useState<string[]>()
+  const [rights,setRights]=useState(false)
   const seen=useRef('')
-  useEffect(()=>{
-    if(compact)return
-    let live=true
-    request<{profiles:Child[]|null}>('profiles').then(r=>{
-      if(!live)return
-      const list=(r.profiles||[]).filter(p=>p.kind!=='together')
-      setChildren(list)
-      setWho(old=>old??list.map(c=>c.id))
-    }).catch(()=>{/* Without the list, new videos wait for approval. */})
-    return ()=>{live=false}
-  },[compact,revision])
+  const file=useRef<HTMLInputElement>(null)
   useEffect(()=>{
     let live=true
     let timer:ReturnType<typeof setTimeout>
@@ -83,7 +71,7 @@ export default function YouTubeDownloads({refresh,compact=false}:{refresh:()=>vo
         const next=await request<Status>('media/youtube')
         if(!live)return
         setStatus(next)
-        const added=next.jobs.map(j=>j.id+':'+j.imported).join()
+        const added=String(next.batch?.added??0)+':'+String(next.batch?.total??0)
         if(seen.current&&added!==seen.current)refresh()
         seen.current=added
         if(next.jobs.some(j=>j.state==='waiting'||j.state==='downloading'))delay=1500
@@ -93,48 +81,74 @@ export default function YouTubeDownloads({refresh,compact=false}:{refresh:()=>vo
     void poll()
     return()=>{live=false;clearTimeout(timer)}
   },[refresh,revision])
-  async function add(e:React.FormEvent){
-    e.preventDefault()
-    // Any mix of spaces, commas and new lines separates links, so a pasted list works.
-    const links=[...new Set(link.split(/[\s,]+/).filter(Boolean))]
-    if(!links.length)return
+  async function add(fromFile?:string[]){
+    // Any mix of spaces, commas and new lines separates pasted links.
+    const links=fromFile??[...new Set(link.split(/[\s,]+/).filter(Boolean))]
+    if(!links.length){setError(fromFile?'That file has no YouTube links in it.':'Paste at least one YouTube link first.');return}
+    const needRights=!status?.rights_accepted
+    if(needRights&&!rights){
+      if(fromFile)setLink(links.join('\n'))
+      setError('Tick the box first to say you have the right to keep these videos.');return
+    }
     setBusy(true);setError('');setResult(undefined)
-    const profiles=compact?[]:who||[]
+    const accept=needRights?{accept_rights:true}:{}
+    let added=0,problem=''
+    const skipped:Skip[]=[]
     try{
-      if(links.length===1){await request('media/youtube','POST',{link:links[0],profiles});setResult({added:1,skipped:[]})}
-      else{
-        const r=await request<{jobs:unknown[];skipped:{link:string;reason:string}[]}>('media/youtube','POST',{links,profiles})
-        setResult({added:r.jobs.length,skipped:r.skipped||[]})
+      // A big file goes in a few requests, so no list is too long.
+      for(let i=0;i<links.length;i+=500){
+        const part=links.slice(i,i+500)
+        try{
+          const r=await request<{jobs:unknown[];skipped:Skip[]}>('media/youtube','POST',{links:part,...(needRights&&!added?accept:{})})
+          added+=r.jobs.length;skipped.push(...(r.skipped||[]))
+        }catch(err){
+          // A part with nothing to add says why; the rest still goes in.
+          if(!(err instanceof ApiError)||err.status!==400||(needRights&&!added&&/Tick the box/.test(err.message)))throw err
+          problem=err.message
+          if(links.length>500)skipped.push(...part.map(l=>({link:l,reason:err.message})))
+        }
       }
+      if(!added){setError(problem||'Paste at least one YouTube link first.');return}
+      if(needRights)setStatus(old=>old&&{...old,rights_accepted:true})
+      setResult({added,skipped})
       setLink('');setRevision(n=>n+1)
     }
     catch(err){setError(errorMessage(err))}finally{setBusy(false)}
   }
-  const jobs=status?.jobs||[]
-  const waiting=jobs.filter(j=>j.state==='waiting').reverse()
-  const shown=compact?jobs.slice(0,4):jobs
+  async function pickFile(f?:File){
+    if(!f)return
+    if(f.size>5_000_000){setError('That file is too big. Pick a text file under 5 MB.');return}
+    const text=await f.text()
+    if(file.current)file.current.value=''
+    void add(youtubeLinks(text))
+  }
+  // Skipped lines are grouped by reason, so a long list stays one line.
+  const reasons=new Map<string,number>()
+  for(const s of result?.skipped||[])reasons.set(s.reason,(reasons.get(s.reason)||0)+1)
+  const batch=status?.batch
   return <section className={'youtube-downloads'+(compact?' compact':'')} aria-labelledby="youtube-title">
     <h3 id="youtube-title" className={compact?'visually-hidden':undefined}>Add from YouTube</h3>
     {status&&!status.available?<p>{status.reason}</p>:<>
-      {!compact&&<p>Paste a link to a video or a playlist, or a whole list of links, one per line. Montessori saves it on this computer, with English captions when the video has them. A playlist adds its first {status?.playlist_limit??25} videos.</p>}
-      <p className="hint">Only add videos you have the right to keep, like your own, ones with a Creative Commons license, or ones the owner said you can save. YouTube's terms don't allow downloading other videos.</p>
-      <form onSubmit={add} className="youtube-form">
-        <label>YouTube links<textarea required rows={link.includes('\n')?6:2} inputMode="url" spellCheck={false} autoCapitalize="off" placeholder={'https://www.youtube.com/watch?v=…\nOne link per line. Up to '+maxLinks+'.'} value={link} onChange={e=>setLink(e.target.value)}/></label>
-        {!compact&&children.length>0&&<fieldset className="who-watches">
-          <legend>Who can watch these?</legend>
-          {children.map(c=><label key={c.id} className="chip-toggle"><input type="checkbox" checked={who?.includes(c.id)||false} onChange={e=>setWho(e.target.checked?[...(who||[]),c.id]:(who||[]).filter(id=>id!==c.id))}/><span>{c.name}</span></label>)}
-          <p className="hint">{who?.length?'They’re approved as soon as they download. You can change this for any video later.':'Nobody ticked: the videos wait for you to approve them.'}</p>
-        </fieldset>}
-        <button disabled={busy||!status}>{busy?'Adding…':'Add'}</button>
-      </form>
+      {!compact&&<p>Paste links to videos or playlists, one per line, or pick a .txt file and Montessori takes every YouTube link in it. They download one at a time, with English captions when a video has them. A playlist adds its first {status?.playlist_limit??25} videos. Every child can watch them as soon as they download, and you can change that for any video later.</p>}
+      {status?.rights_accepted
+        ?<p className="hint">Only add videos you have the right to keep, like your own, ones with a Creative Commons license, or ones the owner said you can save. YouTube's terms don't allow downloading other videos.</p>
+        :<label className="rights-check"><input type="checkbox" checked={rights} onChange={e=>setRights(e.target.checked)}/><span><strong>I have the right to keep these videos.</strong> They're my own, have a Creative Commons license, or the owner said I can save them. YouTube's terms don't allow downloading other videos.</span></label>}
+      {/* Not a <form>: in setup this sits inside the page's own form, and a form
+          inside a form made Add reload the page. */}
+      <div className="youtube-form">
+        <label>YouTube links<textarea rows={link.includes('\n')?6:2} inputMode="url" spellCheck={false} autoCapitalize="off" placeholder={'https://www.youtube.com/watch?v=…\nOne link per line, as many as you like.'} value={link} onChange={e=>setLink(e.target.value)}/></label>
+        <div className="youtube-actions">
+          <button type="button" onClick={()=>void add()} disabled={busy||!status}>{busy?'Adding…':'Add'}</button>
+          <button type="button" className="secondary" onClick={()=>file.current?.click()} disabled={busy||!status}>Add from a .txt file</button>
+          <input ref={file} type="file" accept=".txt,text/plain" hidden aria-label="Text file of links" onChange={e=>void pickFile(e.target.files?.[0])}/>
+        </div>
+      </div>
     </>}
     {error&&<p role="alert">{error}</p>}
     {result&&<div role="status" className={'notice'+(result.skipped.length?' warn':'')}>
-      <p>{result.added===1?'Added 1 link.':`Added ${result.added} links.`}{result.skipped.length?` Skipped ${result.skipped.length}:`:''}</p>
-      {result.skipped.length>0&&<ul>{result.skipped.map((s,i)=><li key={i}><span className="download-title">{s.link}</span>: {s.reason}</li>)}</ul>}
+      <p>{result.added===1?'Added 1 link.':`Added ${result.added} links.`}{result.skipped.length?` Skipped ${plural(result.skipped.length,'line','lines')}.`:''}</p>
+      {reasons.size>0&&<details><summary>Why</summary><ul>{[...reasons].map(([reason,n])=><li key={reason}>{plural(n,'line','lines')}: {reason}</li>)}</ul></details>}
     </div>}
-    {shown.length>0&&<ul className="download-list" aria-label="YouTube downloads">
-      {shown.map(job=><JobRow key={job.id} job={job} children={children} place={waiting.indexOf(job)+1}/>)}
-    </ul>}
+    {batch&&batch.total>0&&<Progress batch={batch} jobs={status?.jobs||[]}/>}
   </section>
 }

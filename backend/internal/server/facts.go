@@ -113,11 +113,13 @@ func (s *Server) factSubjects() []string {
 }
 
 // gradeNumber maps "K" to 0 and "1".."12" to their numbers. No grade is -1.
+// Toddlers ("T"), preschool ("PS") and Pre-K ("PK") get the facts made for
+// Kindergarten, the youngest the fact library goes.
 func gradeNumber(grade string) (int, bool) {
-	if grade == "" {
+	switch grade {
+	case "":
 		return -1, true
-	}
-	if grade == "K" {
+	case "K", "PK", "PS", "T":
 		return 0, true
 	}
 	n, err := strconv.Atoi(grade)

@@ -53,6 +53,12 @@ type state struct {
 	FactPictures     map[string]FactPicture         `json:"fact_pictures,omitempty"`
 	HiddenFacts      []string                       `json:"hidden_facts,omitempty"`
 	Lessons          []Lesson                       `json:"lessons,omitempty"`
+	// When a parent ticked the box saying they have the right to keep the
+	// YouTube videos they add. Asked once, before the first download.
+	YouTubeRightsAt int64 `json:"youtube_rights_at,omitempty"`
+	// Videos added from YouTube are approved for every child. This says the
+	// ones added before that rule have been approved too.
+	YouTubeAllApproved bool `json:"youtube_all_approved,omitempty"`
 }
 type Server struct {
 	scanner       *LibraryScanner
@@ -83,6 +89,12 @@ func New(path string, secure bool) (*Server, error) {
 	}
 	if s.data.Sessions == nil {
 		s.data.Sessions = map[string]int64{}
+	}
+	if e == nil && !s.data.YouTubeAllApproved {
+		s.approveOldDownloads()
+		if e = s.persist(); e != nil {
+			return nil, e
+		}
 	}
 	return s, nil
 }

@@ -3,7 +3,7 @@ import {ApiError,errorMessage,request} from './api'
 import ArtPlaceholder from './ArtPlaceholder'
 import {avatars} from './avatars'
 import {scanSummary} from './CatalogTools'
-import {grades} from './FactLibrary'
+import {childGrades,gradeName} from './FactLibrary'
 import {allFeatures,suggestedFeatures,type Features} from './Features'
 import {VideoToolsDetails,type Places} from './LibraryFolder'
 import YouTubeDownloads from './YouTubeDownloads'
@@ -343,8 +343,8 @@ export default function Onboarding({mode:startMode,start,onSignedIn,onClose,onEx
     }
     case page==='youtube':return {
       question:'Add videos from YouTube',
-      lede:'Paste a link to a video or a playlist. It keeps downloading while you carry on, and you choose who can watch it in a moment.',
-      body:<YouTubeDownloads compact refresh={()=>{/* Approval comes later in setup. */}}/>,
+      lede:'Paste links, or pick a .txt file of them. They keep downloading while you carry on, and every child can watch them as soon as they’re done.',
+      body:<YouTubeDownloads compact refresh={()=>{/* YouTube videos are approved for every child. */}}/>,
       next:{label:'Continue',run:()=>entryFor(4,data())},skip:true}
     case page==='child-name':return {
       question:mine.length?'What’s the next child’s name?':'What’s your child’s name?',
@@ -357,13 +357,19 @@ export default function Onboarding({mode:startMode,start,onSignedIn,onClose,onEx
       body:<fieldset className="tile-choice big"><legend className="visually-hidden">Picture</legend>
         {Object.entries(avatars).map(([key,symbol])=><label key={key}><input type="radio" name="avatar" checked={avatar===key} onChange={()=>setAvatar(key)}/><span aria-hidden="true">{symbol}</span><span className="visually-hidden">{key}</span></label>)}
       </fieldset>,
+      next:{label:'Continue',run:()=>'child-age'},skip:true}
+    case page==='child-age':return {
+      question:`How old is ${childName.trim()}?`,
+      lede:'Montessori picks fun facts and games that fit. You can change it later.',
+      body:<BigChoice grid legend="Age or grade" name="grade" value={grade} onChange={setGrade}
+        options={[{value:'',label:'Skip for now'},...childGrades.map(g=>({value:g,label:gradeName(g)}))]}/>,
       next:{label:'Continue',run:()=>'child-menus'},skip:true}
     case page==='child-menus':return {
       question:`How should menus look for ${childName.trim()}?`,
       body:<BigChoice legend="Menus show" name="navigation" value={navigation} onChange={setNavigation} options={navigationModes}/>,
       next:{label:`Add ${childName.trim()}`,run:async()=>{
-        await request('profiles','POST',{name:childName.trim(),avatar,navigation})
-        setChildName('');setAvatar('star');setNavigation('visual');setAnother('no')
+        await request('profiles','POST',{name:childName.trim(),avatar,navigation,grade})
+        setChildName('');setAvatar('star');setNavigation('visual');setGrade('');setAnother('no')
         await refresh()
         return 'child-more'
       }},skip:true}
@@ -376,7 +382,7 @@ export default function Onboarding({mode:startMode,start,onSignedIn,onClose,onEx
       question:`What grade is ${childName.trim()}?`,
       lede:'Montessori picks fun facts and games that fit.',
       body:<BigChoice grid legend="Grade" name="grade" value={grade} onChange={setGrade}
-        options={[{value:'',label:'Mixed grades'},...grades.map(g=>({value:g,label:g==='K'?'Kindergarten':'Grade '+g}))]}/>,
+        options={[{value:'',label:'Mixed grades'},...childGrades.map(g=>({value:g,label:gradeName(g)}))]}/>,
       next:{label:`Add ${childName.trim()}`,run:async()=>{
         await request('profiles','POST',{name:childName.trim(),kind:'classroom',grade,navigation:'visual-text'})
         setChildName('');setGrade('');setAnother('no')

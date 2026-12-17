@@ -22,23 +22,56 @@ func suggestCategory(m Metadata) string {
 		return m.Category
 	}
 	words := " " + strings.Join(strings.FieldsFunc(strings.ToLower(m.Title+" "+m.Series+" "+m.Creator+" "+m.Playlist), func(r rune) bool { return !(r >= 'a' && r <= 'z') }), " ") + " "
+	// Each subject scores its matching words. A word with more than one
+	// meaning, like "shapes" in "How Sesame Street Shapes Generations", counts
+	// half, so it needs a second word to win. Ties go to the earlier subject.
+	best, bestScore := "", 0.0
 	for _, rule := range subjectGuesses {
+		score := 0.0
 		for _, word := range rule.keywords {
 			if strings.Contains(words, " "+word+" ") {
-				return rule.label
+				if weakSubjectWords[word] {
+					score += 0.5
+				} else {
+					score++
+				}
 			}
 		}
+		if score >= 1 && score > bestScore {
+			best, bestScore = rule.label, score
+		}
+	}
+	if best != "" {
+		return best
 	}
 	return m.Category
 }
 
+// Words that often mean something else in a title.
+var weakSubjectWords = map[string]bool{
+	"shapes": true, "blocks": true, "building": true, "stars": true, "letters": true,
+	"story": true, "cook": true, "cooks": true, "bake": true, "bakes": true, "food": true,
+	"draw": true, "paint": true, "art": true, "colors": true, "colours": true,
+	"map": true, "sing": true, "moon": true, "rain": true, "snow": true, "farm": true,
+	"cars": true, "train": true, "trains": true, "planes": true, "counting": true,
+	"numbers": true, "reading": true, "friends": true, "sharing": true, "calm": true,
+	"stem": true, "sports": true, "stretch": true,
+}
+
 func (s *Server) storeScanItem(item Media, existing bool) (int, error) {
 	if !existing {
+		// The parent picked every YouTube link by hand, so a video they add
+		// from YouTube is approved for every child straight away.
+		if isDownload(item) {
+			item.Review.Profiles = append(slices.Clone(item.Review.Profiles), s.childIDs()...)
+		}
 		// A parent who chose children when adding a link has approved the video.
 		item.Review.Profiles = slices.DeleteFunc(slices.Clone(item.Review.Profiles), func(id string) bool {
 			p, ok := s.profile(id)
 			return !ok || p.Kind == "together"
 		})
+		slices.Sort(item.Review.Profiles)
+		item.Review.Profiles = slices.Compact(item.Review.Profiles)
 		if len(item.Review.Profiles) == 0 {
 			item.Review.Profiles = nil
 			return s.insertMedia(item)
@@ -104,4 +137,59 @@ var subjectGuesses = []struct {
 	{"Music", []string{"song", "songs", "music", "musical", "symphony", "orchestra", "sing", "singing", "piano", "nursery rhymes", "lullaby", "lullabies"}},
 	{"Movement", []string{"yoga", "exercise", "dance", "dancing", "workout", "stretch", "cosmic kids", "gonoodle", "sports"}},
 	{"Feelings", []string{"feelings", "emotions", "kindness", "friendship", "friends", "sharing", "mindfulness", "calm", "neighborhood", "neighbourhood", "manners"}},
+}
+
+func isDownload(m Media) bool { return strings.HasPrefix(m.Path, downloadPrefix) }
+
+// childIDs lists the household's children who have approvals of their own:
+// everyone but a watch-together profile.
+func (s *Server) childIDs() []string {
+	ids := []string{}
+	for _, p := range s.data.Profiles {
+		if p.Kind != "together" {
+			ids = append(ids, p.ID)
+		}
+	}
+	return ids
+}
+
+// approveDownloadsFor approves every video added from YouTube for these
+// children. It changes s.data.Media in place on a copy and says whether
+// anything changed.
+func (s *Server) approveDownloadsFor(ids []string) bool {
+	changed := false
+	media := slices.Clone(s.data.Media)
+	for i, m := range media {
+		if !isDownload(m) {
+			continue
+		}
+		next := slices.Clone(m.Review.Profiles)
+		for _, id := range ids {
+			if !slices.Contains(next, id) {
+				next = append(next, id)
+			}
+		}
+		if len(next) == len(m.Review.Profiles) {
+			continue
+		}
+		slices.Sort(next)
+		media[i].Review.Profiles = next
+		media[i].Reviewed = true
+		media[i].ReviewVersion++
+		changed = true
+	}
+	if changed {
+		s.data.Media = media
+	}
+	return changed
+}
+
+// approveOldDownloads runs once, for households that added YouTube videos
+// before they were approved automatically.
+func (s *Server) approveOldDownloads() {
+	if s.data.YouTubeAllApproved {
+		return
+	}
+	s.approveDownloadsFor(s.childIDs())
+	s.data.YouTubeAllApproved = true
 }
