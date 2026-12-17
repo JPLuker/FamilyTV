@@ -20,7 +20,7 @@ Montessori is in development. These steps describe the current build. Test with 
 <a href="#games">Games</a>
 <a href="#accessibility">Accessibility</a>
 <a href="#backups-and-updates">Backups and updates</a>
-<a href="#using-ai-to-help-manage-your-library">Using AI</a>
+<a href="#use-ai-try-this">Use AI? Try this</a>
 </nav>
 
 ## Profiles
@@ -179,12 +179,40 @@ If you use the Snap override, keep the same Compose files you used to start the 
 
 </details>
 
-## Using AI to Help Manage Your Library
+<span id="using-ai-to-help-manage-your-library"></span>
 
-You don't need AI to use Montessori, and Montessori never sends anything to an AI service. These prompts are for a chat assistant you already use. Copy one, fill in the parts in brackets, and paste it in. Check every suggestion yourself: AI can be wrong about videos and facts. Don't paste private family details, account credentials, pairing codes, or unredacted logs into a chat service.
+## Use AI? Try this
+
+AI isn’t needed to set up Montessori. If you already use a chat assistant, copy a prompt below and replace the words in brackets. These prompts won’t connect to Montessori, change your settings, or approve videos.
+
+Keep children’s names, passwords, PINs, pairing links and codes, local addresses, and logs out of the chat. Check the answer against the [setup guide](../setup/).
+
+### Set up my first screen
+
+```text
+Help me set up Montessori. I have [Windows, Mac, or Linux] on the computer that holds my videos. I want to watch in a browser on [device]. Use the official setup guide: https://jpluker.github.io/Montessori/setup/. Ask me where I am in setup, then give me one step at a time. If you can't open the guide, ask me to paste the relevant public steps. Don't guess button names, ask for my pairing code, or suggest an Android app.
+```
+
+### Choose a time limit
+
+```text
+Help me choose a Montessori viewing session. I want watching to end [after one video, in a set number of minutes, or at a certain time]. Use https://jpluker.github.io/Montessori/use/#sessions. Tell me which option matches and what happens if a video won't fit in the time left. Keep it to three short steps.
+```
+
+### Decide what to review first
+
+```text
+Help me review these videos for children aged [age range]: [public video titles and creators]. Make a list of what to check for each one, such as scary scenes, ads in the video, or language that might not fit. Don't say a video is safe based on its title, thumbnail, or uploader. If you can't verify something, say I need to watch it. I decide what to approve.
+```
+
+### Work out why setup is stuck
+
+```text
+I'm setting up Montessori on [computer type] and trying to watch on [device and browser]. The last step that worked was [step], and the screen now says [error with personal details removed]. Use https://jpluker.github.io/Montessori/setup/. Start with one simple check I can undo. Don't ask me to share a password, PIN, pairing code, local web address, or log. Don't suggest turning off security or opening my home network to the internet.
+```
 
 <details class="extra-detail" markdown="1">
-<summary>Optional prompts</summary>
+<summary>More prompts for your library and classroom</summary>
 
 **Screen a show for a young child**
 
@@ -231,15 +259,5 @@ I'm adding pictures to fun facts for my child's video app. For each fact below, 
 ```
 
 Open each page yourself and check its license before you download the picture. Then use **Add picture** on the fact and copy the credit and license.
-
-**Troubleshoot setup**
-
-```text
-I'm running Montessori, a self-hosted Docker Compose app with a Go API and PostgreSQL, on [Ubuntu version]. [Describe what happened.] Here is the output of `docker compose ps` and `docker compose logs --tail=50 api db`:
-[paste output, with any passwords removed]
-What is the most likely cause, and what single step should I try first?
-```
-
-Remove passwords, PINs and pairing codes before you paste anything into an AI assistant.
 
 </details>

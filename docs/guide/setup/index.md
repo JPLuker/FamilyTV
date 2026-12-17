@@ -24,6 +24,7 @@ Install Montessori on the computer that has your videos. Use the web app on any 
 <a href="#approve-a-video">Add your first video</a>
 <a href="#test-a-session">Try watching</a>
 <a href="#if-setup-gets-stuck">Get help</a>
+<a href="../use/#use-ai-try-this">Use AI? Try this</a>
 </nav>
 
 <section class="method-guide" id="setup-windows" aria-labelledby="setup-windows-title">
