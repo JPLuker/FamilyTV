@@ -1,0 +1,1 @@
+Platform artwork from [Devicon v2.17.0](https://github.com/devicons/devicon/tree/v2.17.0/icons): Windows 11, Apple, and Linux. Logos identify their respective platforms; their owners’ trademarks remain their own.

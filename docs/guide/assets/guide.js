@@ -71,8 +71,8 @@ if (methodGuides.length && typeof HTMLDialogElement !== 'undefined' &&
       show(document.getElementById('setup-browser'))
       return
     }
-    if (id === 'add-an-android-phone-tablet-or-tv' || id === 'android-setup-and-playback') {
-      show(document.getElementById('connect-your-phone-and-tv'))
+    if (id === 'add-an-android-phone-tablet-or-tv' || id === 'android-setup-and-playback' || id === 'connect-your-phone-and-tv') {
+      show(document.getElementById('setup-browser'))
       return
     }
     const target = document.getElementById(id)
@@ -119,7 +119,7 @@ function findDownloads() {
           if (file.expired || !Number.isSafeInteger(file.id) || packages.has(file.name)) continue
           packages.set(file.name, {run:run.id, id:file.id})
         }
-        if (['Montessori-Windows','Montessori-Mac-Apple','Montessori-Mac-Intel','Montessori-Android-debug']
+        if (['Montessori-Windows','Montessori-Mac-Apple','Montessori-Mac-Intel']
               .every(name => packages.has(name))) break
       }
       return packages
@@ -141,7 +141,7 @@ for (const link of document.querySelectorAll('a[data-package]')) {
     try {
       const packages = await findDownloads()
       const found = packages.get(link.dataset.package) ||
-        (link.dataset.package !== 'Montessori-Android-debug' && packages.get('Montessori-computer-app'))
+        packages.get('Montessori-computer-app')
       if (found) {
         location.assign('https://github.com/JPLuker/Montessori/actions/runs/' + found.run + '/artifacts/' + found.id)
       } else {

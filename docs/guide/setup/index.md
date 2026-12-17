@@ -5,20 +5,19 @@ title: Set up Montessori
 
 # Set up Montessori
 
-Start on the computer that has your videos. Once Montessori is open there, you can connect another screen to watch.
+Install Montessori on the computer that has your videos. Use the web app on any other supported screen.
 
 > **Early test version.** Try it yourself with sample videos before letting children use it. Keep it on your home Wi-Fi. Don’t make it available over the internet.
 
-## Choose your device
+## Install or open the web app
 
 <div id="on-a-windows-or-mac-computer"></div>
 <div class="paths method-picker">
-<a href="#setup-windows" data-method="setup-windows"><strong>Windows</strong><small>Set up the PC that has your videos.</small></a>
-<a href="#setup-mac" data-method="setup-mac"><strong>Mac</strong><small>Set up the Mac that has your videos.</small></a>
-<a href="#setup-linux" data-method="setup-linux"><strong>Linux desktop</strong><small>Ubuntu, elementary OS, Mint, Pop!_OS or Debian.</small></a>
-<a href="#connect-your-phone-and-tv" data-method="connect-your-phone-and-tv"><strong>Android phones, tablets and TVs</strong><small>Connect another screen after setting up your computer.</small></a>
-<a href="#setup-browser" data-method="setup-browser"><strong>Web browser</strong><small>Watch without installing another app.</small></a>
-<a href="#install-on-your-server" data-method="install-on-your-server"><strong>Linux server</strong><small>Advanced setup for people who already use Docker.</small></a>
+<a href="#setup-windows" data-method="setup-windows"><img class="platform-mark" src="../assets/platforms/windows.svg" width="28" height="28" alt="" decoding="async"><strong>Windows</strong><small>Set up the PC that has your videos.</small></a>
+<a href="#setup-mac" data-method="setup-mac"><img class="platform-mark" src="../assets/platforms/apple.svg" width="28" height="28" alt="" decoding="async"><strong>Mac</strong><small>Set up the Mac that has your videos.</small></a>
+<a href="#setup-linux" data-method="setup-linux"><img class="platform-mark" src="../assets/platforms/linux.svg" width="28" height="28" alt="" decoding="async"><strong>Linux desktop</strong><small>Ubuntu, elementary OS, Mint, Pop!_OS or Debian.</small></a>
+<a href="#setup-browser" data-method="setup-browser"><svg class="platform-mark" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><strong>Web app</strong><small>Connect a phone, tablet, or computer. No download.</small></a>
+<a href="#install-on-your-server" data-method="install-on-your-server"><img class="platform-mark" src="../assets/platforms/linux.svg" width="28" height="28" alt="" decoding="async"><strong>Linux server</strong><small>Advanced setup for people who already use Docker.</small></a>
 </div>
 
 <nav class="jump" aria-label="More setup help">
@@ -150,13 +149,12 @@ On the computer running Montessori, setup starts with a welcome screen, then ask
 5. **Children** or **Classes:** type a child's name, pick their picture, choose how menus look, then **Add** them. For a class, type its name, like Room 12, pick its grade, then **Add** it. Then say whether to add another.
 6. **What they watch:** tick the videos each child or class may watch, then **Approve**. Scanning does **not** approve videos.
 7. **Parent PIN:** type 6–12 digits, then type them again to check. You use it on a screen to start a video.
-8. **TV** or **Classroom screen:** choose **In a web browser** (easiest) or the TV app, and say whether a grown-up can start watching right on that screen with your PIN (or your parent password if you have no PIN). Open the link, or type the code on the TV. Setup tells you when it's linked. You can rename a screen later under **Screens**.
+8. **TV** or **Classroom screen:** choose **In a web browser** and say whether a grown-up can start watching right on that screen with your PIN (or your parent password if you have no PIN). Open the viewer link on the screen you’ll use. Setup tells you when it's linked. You can rename a screen later under **Screens**.
 
 When you finish, setup shows what's done and how to open Montessori on your phone.
 
 <figure>
 <img src="../img/setup-approval.webp" width="1280" height="720" loading="lazy" alt="The Montessori setup question What can Robin watch?, with two videos ticked and an Approve 2 for Robin button">
-<figcaption>Only approve the videos you want each child to see.</figcaption>
 </figure>
 
 **Back** returns to the question before. **Skip this step** moves on to the next step. **Finish later** opens the dashboard, and the **Setup → Continue setup** card takes you back to unfinished steps. To change where you use Montessori or its extras, open **Setup choices** on the dashboard and choose **Change setup choices**. It asks the same questions again, one per screen. Nothing you made is deleted when you turn something off.
@@ -164,38 +162,26 @@ When you finish, setup shows what's done and how to open Montessori on your phon
 To review an individual video later, open **Media library**, choose **Preview**, then **Review**. Select **Approved for**, check any accessibility requirements and **Save review**. For reviewed batches, use **Approval queue and library coverage**.
 
 <section class="method-guide" id="setup-browser" aria-labelledby="setup-browser-title">
-<h2 id="setup-browser-title">Watch in a web browser</h2>
-<p>No extra download. Keep the computer running Montessori awake, and use a device on the same home Wi-Fi.</p>
-<ol>
-<li>In the parent controls, open <strong>Screens → Link a screen → Get pairing code</strong>.</li>
-<li>Open the <strong>One-time viewer link</strong> on the device you’ll watch on. If you’re trying this on the same computer, use a private browser window so you stay signed in as a parent in your regular window.</li>
-<li>Go back to the parent controls and <a href="#test-a-session">start watching</a>.</li>
-</ol>
-</section>
-
-<section class="method-guide" id="connect-your-phone-and-tv" aria-labelledby="connect-your-phone-and-tv-title">
-<h2 id="connect-your-phone-and-tv-title">Connect an Android phone, tablet or TV</h2>
-<p>Use the same test app for Android phones, tablets and Android TV (Android 8 or later). On an iPhone or iPad, <a href="#setup-browser">use a web browser</a> instead.</p>
-<p><a class="download" href="https://github.com/JPLuker/Montessori/actions/runs/49867200592/artifacts/17031184236" data-package="Montessori-Android-debug" data-platform="Android">Download for Android / Android TV</a></p>
-<p class="download-note">Sign in to GitHub to download. Unzip the file and open <strong>app-debug.apk</strong> on your Android device to install. It isn’t in an app store. If Android asks you to allow installs from that app, only proceed if you trust where you got the download. Physical TV setup is still being tested.</p>
-<ol>
-<li>Put your computer and the new screen on the same home Wi-Fi. Open Montessori on the new screen and choose <strong>A child’s screen</strong>.</li>
-<li>Pick your computer from the list. On that computer, open <strong>Screens → Link a screen → Get pairing code</strong>.</li>
-<li>Enter the six-character code on the new screen. It’s good for ten minutes. On a TV you can also choose <strong>Pair using a phone</strong> and follow the prompts after scanning the QR code.</li>
-<li>Under <strong>Screens</strong> on your computer, pick the child’s <strong>Viewing profile</strong>. Then <a href="#test-a-session">start watching</a>. The screen stays connected for next time.</li>
-</ol>
-<p>Want the parent controls on an Android phone or tablet? Choose <strong>A parent’s device → Parent mode</strong>.</p>
-</section>
-
+<span id="connect-your-phone-and-tv"></span>
 <span id="add-an-android-phone-tablet-or-tv"></span>
 <span id="try-a-browser-first"></span>
+<span id="android-setup-and-playback"></span>
+<h2 id="setup-browser-title">Open the web app</h2>
+<p>Keep the computer running Montessori awake. Connect the viewing device to the same home network. No viewer download is needed.</p>
+<ol>
+<li>In the parent controls, open <strong>Screens → Link a screen → Get pairing code</strong>.</li>
+<li>Open the <strong>One-time viewer link</strong> in a browser on the screen you’ll use. If you’re testing on your own computer, open it in a private window so your parent dashboard stays signed in.</li>
+<li>Go back to the parent controls and <a href="#test-a-session">start a session</a>.</li>
+</ol>
+<h3>Keep it on your home screen</h3>
+<p>After linking, open <strong>Keep Montessori on this screen</strong> and follow the prompts. A plain local address adds a shortcut; installing as a web app requires an HTTPS address your device trusts and a browser that supports installation. You can always keep using it in the browser.</p>
+</section>
 
 <details class="extra-detail" markdown="1">
 <summary>Advanced network help</summary>
 
 
-- **Computer app:** compatible TV builds can discover the computer on Wi-Fi and trust its local HTTPS certificate after pairing. If the computer's address changes, you may need to pair again. The phone QR opens the host's local address, so use trusted Wi-Fi.
-- **Docker server:** follow the [household HTTPS guide](https://github.com/JPLuker/Montessori/blob/main/SECURITY.md#https-on-the-household-network). A normal TV build requires HTTPS with a certificate the device trusts. For a reverse proxy on the same host, keep the upstream bind local, preserve the Host header, set `MONTESSORI_SECURE_COOKIES=true` in `.env` and recreate the API with `docker compose up -d api`. A proxy in a separate container can't use the host's loopback address unless it uses host networking. Don't forward the service or database to the internet.
+- **Docker server:** follow the [household HTTPS guide](https://github.com/JPLuker/Montessori/blob/main/SECURITY.md#https-on-the-household-network). For web app installation, use HTTPS with a certificate the viewing device trusts. For a reverse proxy on the same host, keep the upstream bind local, preserve the Host header, set `MONTESSORI_SECURE_COOKIES=true` in `.env` and recreate the API with `docker compose up -d api`. A proxy in a separate container can't use the host's loopback address unless it uses host networking. Don't forward the service or database to the internet.
 - A laptop or phone on a guest network may be isolated from the server. Test a correct address from the same trusted network first.
 
 </details>
@@ -214,7 +200,6 @@ Next: [Use Montessori every day](../use/).
 - **A video isn’t showing up on the TV.** In the video’s **Review**, check **Approved for**. Make sure the TV is using that child’s profile and there’s enough time left to finish the video.
 - **My phone or TV can’t find the computer.** Keep the computer on and awake. Put both devices on your home Wi-Fi, not the guest Wi-Fi. If it’s still missing, open **Advanced network help** above.
 - **A phone or TV just keeps loading.** A firewall on the computer may be blocking it. The Linux .deb opens Montessori's ports to your home network by itself. If you used the ZIP, or turned a firewall on later, setup and the dashboard show the one command to run, with **Copy command**.
-- **I want to watch in a browser, not the TV app.** In setup, choose **In a web browser** at **How will your family watch?**, then open the link on the child's screen. To watch on the same computer, open it in a private window, because opening it in your own browser signs the dashboard out.
 - **My code expired.** Get a new one from **Screens → Link a screen**.
 - **My PIN stopped working.** After five wrong guesses, wait five minutes before trying again.
 - **I need to move or update Montessori.** [Make a backup first](../use/#backups-and-updates).
@@ -225,6 +210,3 @@ These screenshots show the web app from Montessori 0.47.0 using a fictional prof
 
 Download the [desktop viewer PNG](../downloads/viewer-preview.png), [phone viewer PNG](../downloads/phone-preview.png), or [ZIP of both](../downloads/montessori-screenshots.zip).
 
-### Android setup and playback
-
-See [Add an Android phone, tablet or TV](#connect-your-phone-and-tv) for setup steps and [Screens](../use/#screens) for Parent mode, PIN starts and unpairing.
