@@ -3,9 +3,9 @@ layout: guide
 title: Using Montessori
 ---
 
-# Use Montessori every day
+# How to use Montessori
 
-**Choose what they can watch, set a finish time, and hand over the remote.** You keep your parent controls on your own device. If you haven't connected a screen yet, start with [Set up Montessori](../setup/).
+Choose what they can watch and when watching ends. To connect a screen, see [Setup](../setup/).
 
 Montessori is in development. These steps describe the current build. Test with a sample library and test profiles on your home network; see [what's been checked](https://github.com/JPLuker/Montessori/blob/main/docs/VALIDATION.md) for what still needs testing.
 
@@ -64,7 +64,7 @@ Only add videos you have the right to keep. YouTube's terms allow downloads only
 <details class="extra-detail" markdown="1">
 <summary>Advanced YouTube download help</summary>
 
-Downloads use yt-dlp, included in the Montessori Docker image. A standalone host needs yt-dlp installed, and downloads are disabled in Android Parent mode when connected to a computer with a pinned certificate. Downloads can fail when YouTube changes its service; rebuilding the server can pick up a newer yt-dlp, but won't necessarily fix the problem. Private, members-only and live videos aren't supported.
+Downloads use yt-dlp, included in the Montessori Docker image. A standalone host needs yt-dlp installed. Downloads can fail when YouTube changes its service; rebuilding the server can pick up a newer yt-dlp, but won't necessarily fix the problem. Private, members-only and live videos aren't supported.
 
 </details>
 
@@ -72,7 +72,6 @@ Downloads use yt-dlp, included in the Montessori Docker image. A standalone host
 
 <figure>
 <img src="../img/parent-dashboard.webp" width="1280" height="720" loading="lazy" alt="Montessori parent dashboard with viewing session settings visible for the demo profile">
-<figcaption>Open Session beside a profile to choose when viewing ends.</figcaption>
 </figure>
 
 
@@ -89,15 +88,13 @@ When the session ends, the screen shows a short fun fact, or a message if you se
 
 ## Screens
 
-Under **Screens → Link a screen**, enter a name such as “Den TV” and choose **Get pairing code**. Enter the six-character code on the viewer within ten minutes, or use the one-time viewer link in a separate browser. See [the setup guide](../setup/#connect-your-phone-and-tv) for Android and QR pairing.
+Under **Screens → Link a screen**, enter a name such as “Den TV” and choose **Get pairing code**. Enter the six-character code within ten minutes on a browser that offers code entry, or open the one-time viewer link. See [web app setup](../setup/#setup-browser).
 
 Each screen shows one profile at a time; pick it with **Viewing profile**. If you allow starts on a screen, it shows **Ready when you are** while no session is running. Pick who's watching (any child or watch-together group), choose one video, 30 minutes or an hour, type your parent PIN (or parent password when no PIN is set) and choose **Start watching**. Right after a session ends, the screen keeps showing the ending for an hour instead of offering a new start.
 
-The child's player only pauses. There's no skipping, rewinding or speed change, on the web or in the TV app.
+The child's player only pauses. There's no skipping, rewinding or speed change.
 
 To keep the child's screen as an app on a phone or tablet, open **Keep Montessori on this screen** on it and follow the steps. On your home network's plain address, browsers add it as a home-screen shortcut; a full install needs an HTTPS address the device trusts. Five wrong PINs pause starts on every screen for five minutes.
-
-On an Android phone or tablet you use as a parent, choose **A parent's device** and **Parent mode**. The whole dashboard opens inside the app. Leaving parent mode signs you out.
 
 **Disconnect all devices** signs out every paired screen at once.
 
