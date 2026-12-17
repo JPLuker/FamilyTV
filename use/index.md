@@ -7,7 +7,7 @@ title: Using Montessori
 
 **Choose what they can watch, set a finish time, and hand over the remote.** You keep your parent controls on your own device. If you haven't connected a screen yet, start with [Set up Montessori](../setup/).
 
-Montessori is in development. These steps describe the current build. Test with a sample library and test profiles on your home network; see [what's been checked](https://github.com/JPLuker/FamilyTV/blob/main/docs/VALIDATION.md) for what still needs testing.
+Montessori is in development. These steps describe the current build. Test with a sample library and test profiles on your home network; see [what's been checked](https://github.com/JPLuker/Montessori/blob/main/docs/VALIDATION.md) for what still needs testing.
 
 <nav class="jump" aria-label="Guide sections">
 <a href="#profiles">Profiles</a>
@@ -137,7 +137,7 @@ Games are off until you turn them on. They need fun facts and learning games tur
 
 The child never picks a game; you send one. While a session is running, open that child's **Session** on the dashboard and press **Send Quiz**, **Send True or false**, **Send Picture Detective** or **Send Memory Match**. The game opens on the child's screen within a couple of seconds, or after the current video if one is playing. **Take back** cancels it before it's finished. A game fills the screen with big answer buttons for a remote or a finger, and a row of five stars at the top fills in gold for each right answer. A round is five questions with no timer. After each answer the host says whether it was right, the screen shows the right answer, a **Did you know?** line with the fact and its source, and the child chooses **Next question**. At the end it celebrates with confetti, up to three stars and a title such as **Rising Star!**, then offers only **Back to videos**; the game is then cleared and never starts again by itself. Reduced motion turns the confetti and pop-in off. When viewing time ends, the game closes with the session.
 
-Some spots still show labeled art placeholders. They aren't a gallery of included illustrations. See [the art checklist](https://github.com/JPLuker/FamilyTV/blob/main/docs/ART-NEEDED.md).
+Some spots still show labeled art placeholders. They aren't a gallery of included illustrations. See [the art checklist](https://github.com/JPLuker/Montessori/blob/main/docs/ART-NEEDED.md).
 
 Questions come only from the fact library, for the profile's grade and, in a classroom, its subjects. The 40 starter facts have prepared questions and false versions; the library facts don't yet. A fact without a prepared question becomes "Which topic is this fact about?", which needs facts from at least two subjects for an easier quiz and three for the normal one. True or false uses only false versions someone wrote; Montessori never changes a fact to make it false. If there isn't enough for a round, that game's button doesn't show.
 
@@ -168,7 +168,7 @@ Each profile can turn on captions, audio description, reduced motion, larger tex
 <details class="extra-detail" markdown="1">
 <summary>Back up or update a Linux server</summary>
 
-**Docker:** PostgreSQL stores the household data. Back up the database, the source media and the downloads volume or folder (including fact pictures) separately. Follow the [backup and recovery guide](https://github.com/JPLuker/FamilyTV/blob/main/docs/BACKUPS.md) to verify a restore before updating. Then, in the Montessori folder:
+**Docker:** PostgreSQL stores the household data. Back up the database, the source media and the downloads volume or folder (including fact pictures) separately. Follow the [backup and recovery guide](https://github.com/JPLuker/Montessori/blob/main/docs/BACKUPS.md) to verify a restore before updating. Then, in the Montessori folder:
 
 ```sh
 git pull
@@ -178,7 +178,7 @@ git pull
 docker compose up -d --build
 ```
 
-If you use the Snap override, keep the same Compose files you used to start the app. See the [changelog](https://github.com/JPLuker/FamilyTV/blob/main/CHANGELOG.md) for changes. If upgrading from a build with live TV, back up first. Channels, guides and live tuning were removed; Montessori now focuses on on-demand videos.
+If you use the Snap override, keep the same Compose files you used to start the app. See the [changelog](https://github.com/JPLuker/Montessori/blob/main/CHANGELOG.md) for changes. If upgrading from a build with live TV, back up first. Channels, guides and live tuning were removed; Montessori now focuses on on-demand videos.
 
 </details>
 

@@ -1,8 +1,8 @@
 const olderSetupSections = [
   'install-on-your-server', 'share-a-plex-folder', 'if-another-app-uses-port-8080',
-  'start-familytv', 'approve-a-video', 'connect-your-phone-and-tv', 'test-a-session',
-  'if-setup-gets-stuck', 'set-up-familytv', 'set-it-up-by-hand', 'choosing-a-folder-later',
-  'on-a-windows-or-mac-computer', 'if-windows-or-your-mac-warns-you', 'stop-or-remove-familytv',
+  'start-montessori', 'approve-a-video', 'connect-your-phone-and-tv', 'test-a-session',
+  'if-setup-gets-stuck', 'set-up-montessori', 'set-it-up-by-hand', 'choosing-a-folder-later',
+  'on-a-windows-or-mac-computer', 'if-windows-or-your-mac-warns-you', 'stop-or-remove-montessori',
   'about-the-ffmpeg-download',
 ]
 if (document.body.classList.contains('home') && olderSetupSections.includes(location.hash.slice(1))) {
@@ -103,7 +103,7 @@ if (methodGuides.length && typeof HTMLDialogElement !== 'undefined' &&
 let downloadLookup
 function findDownloads() {
   if (downloadLookup) return downloadLookup
-  const api = 'https://api.github.com/repos/JPLuker/FamilyTV/actions'
+  const api = 'https://api.github.com/repos/JPLuker/Montessori/actions'
   const options = {credentials:'omit', signal:AbortSignal.timeout(4500)}
   const get = url => fetch(url, options).then(r => {
     if (!r.ok) throw new Error('Build unavailable')
@@ -143,7 +143,7 @@ for (const link of document.querySelectorAll('a[data-package]')) {
       const found = packages.get(link.dataset.package) ||
         (link.dataset.package !== 'Montessori-Android-debug' && packages.get('Montessori-computer-app'))
       if (found) {
-        location.assign('https://github.com/JPLuker/FamilyTV/actions/runs/' + found.run + '/artifacts/' + found.id)
+        location.assign('https://github.com/JPLuker/Montessori/actions/runs/' + found.run + '/artifacts/' + found.id)
       } else {
         location.assign(link.href)
       }
