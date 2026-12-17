@@ -1,13 +1,13 @@
 ---
 layout: guide
-title: Using FamilyTV
+title: Using Montessori
 ---
 
-# Use FamilyTV every day
+# Use Montessori every day
 
-**Choose what they can watch, set a finish time, and hand over the remote.** You keep your parent controls on your own device. If you haven't connected a screen yet, start with [Set up FamilyTV](../setup/).
+**Choose what they can watch, set a finish time, and hand over the remote.** You keep your parent controls on your own device. If you haven't connected a screen yet, start with [Set up Montessori](../setup/).
 
-FamilyTV is in development. These steps describe the current build. Test with a sample library and test profiles on your home network; see [what's been checked](https://github.com/JPLuker/FamilyTV/blob/main/docs/VALIDATION.md) for what still needs testing.
+Montessori is in development. These steps describe the current build. Test with a sample library and test profiles on your home network; see [what's been checked](https://github.com/JPLuker/FamilyTV/blob/main/docs/VALIDATION.md) for what still needs testing.
 
 <nav class="jump" aria-label="Guide sections">
 <a href="#profiles">Profiles</a>
@@ -46,9 +46,10 @@ Choose **Export profile settings** to save a copy of your profiles.
 
 Imported videos stay unapproved until you choose who can watch them. Approval doesn't override profile restrictions or a session deadline.
 
-1. Under **Media library**, choose **Scan now**. FamilyTV imports new videos from your media folder and its subfolders, skips duplicates and checks again every hour. It accepts MP4, MKV and WebM. A WebVTT caption file with the same name, such as `Forest.vtt` beside `Forest.mp4`, is picked up as captions.
-2. For one video, choose **Preview**, then **Review**. Tick each child under **Approved for**, set the **Subject**, and choose **Save review**. If a profile needs captions or audio description, mark them as verified here.
-3. For many videos, open **Approval queue and library coverage**, choose a child, select videos and choose **Approve**. **Revoke** takes approval away again. The coverage panel shows how many approved videos the child can actually play, and why the rest are hidden.
+1. Under **Media library**, choose **Scan now**. Montessori imports new videos from your media folder and its subfolders, skips duplicates and checks again every hour. It accepts MP4, MKV and WebM. A WebVTT caption file with the same name, such as `Forest.vtt` beside `Forest.mp4`, is picked up as captions.
+2. When videos are waiting, a card at the top of **Videos** lists them. Pick who can watch and choose **Approve all**, or **Approve** one at a time. The list below has **All**, **Waiting** and **Approved** filters.
+3. For one video, choose **Review**. Tick each child under **Who can watch this?**, check the **Subject** (Montessori guesses it from the title), and choose **Save and approve**. With nobody ticked the button says **Save without approving**. If a profile needs captions or audio description, mark them as verified here.
+4. For many videos, open **Approval queue and library coverage**, choose a child, select videos and choose **Approve**. **Revoke** takes approval away again. The coverage panel shows how many approved videos the child can actually play, and why the rest are hidden.
 
 You approve videos for children, not for watch-together groups. A group uses its members' approvals.
 
@@ -56,26 +57,26 @@ The subject you enter in Review decides where a video sits on the child's board 
 
 ## Add videos from YouTube
 
-**Add from YouTube** shows when you answered yes to **Add videos from YouTube links?** in setup. To change it, open **Setup choices** on the dashboard and choose **Change setup choices**. Under **Media library → Add from YouTube**, paste a link to one video or a playlist and choose **Add to library**. FamilyTV downloads it on your server, up to 1080p, with English captions when the uploader added them. A playlist adds its first 25 videos. The list under the box shows each link's progress. New videos land in the approval queue, so nothing plays until you approve it. Removing a downloaded video also deletes its file.
+**Add from YouTube** shows when you answered yes to **Add videos from YouTube links?** in setup. To change it, open **Setup choices** on the dashboard and choose **Change setup choices**. Under **Media library → Add from YouTube**, paste a link to a video or a playlist, or a whole list of links, one per line (up to 50). Tick who can watch them and choose **Add**. Lines that aren't YouTube links are listed as skipped. Montessori downloads it on your server, up to 1080p, with English captions when the uploader added them. A playlist adds its first 25 videos. The list under the box shows each video's title, a progress bar and whether it was added. Videos are approved for the children you ticked as soon as they download. With nobody ticked, they wait for you to approve them. Removing a downloaded video also deletes its file.
 
 Only add videos you have the right to keep. YouTube's terms allow downloads only through its own download button or with the owner's permission, so this fits your own videos, videos with a Creative Commons license, and videos the owner said you can save. Copyright still applies to anything you download.
 
 <details class="extra-detail" markdown="1">
 <summary>Advanced YouTube download help</summary>
 
-Downloads use yt-dlp, included in the FamilyTV Docker image. A standalone host needs yt-dlp installed, and downloads are disabled in Android Parent mode when connected to a computer with a pinned certificate. Downloads can fail when YouTube changes its service; rebuilding the server can pick up a newer yt-dlp, but won't necessarily fix the problem. Private, members-only and live videos aren't supported.
+Downloads use yt-dlp, included in the Montessori Docker image. A standalone host needs yt-dlp installed, and downloads are disabled in Android Parent mode when connected to a computer with a pinned certificate. Downloads can fail when YouTube changes its service; rebuilding the server can pick up a newer yt-dlp, but won't necessarily fix the problem. Private, members-only and live videos aren't supported.
 
 </details>
 
 ## Sessions
 
 <figure>
-<img src="../img/parent-dashboard.webp" width="1280" height="720" loading="lazy" alt="FamilyTV parent dashboard with viewing session settings visible for the demo profile">
+<img src="../img/parent-dashboard.webp" width="1280" height="720" loading="lazy" alt="Montessori parent dashboard with viewing session settings visible for the demo profile">
 <figcaption>Open Session beside a profile to choose when viewing ends.</figcaption>
 </figure>
 
 
-A child’s screen waits until you start watching time, called a **session** in FamilyTV. Start one from **Session** on a child's profile and choose when it ends:
+A child’s screen waits until you start watching time, called a **session** in Montessori. Start one from **Session** on a child's profile and choose when it ends:
 
 - **When I stop it**
 - **After one video**
@@ -90,7 +91,11 @@ When the session ends, the screen shows a short fun fact, or a message if you se
 
 Under **Screens → Link a screen**, enter a name such as “Den TV” and choose **Get pairing code**. Enter the six-character code on the viewer within ten minutes, or use the one-time viewer link in a separate browser. See [the setup guide](../setup/#connect-your-phone-and-tv) for Android and QR pairing.
 
-Each screen shows one profile at a time; pick it with **Viewing profile**. If you allow starts on a screen, then when a session ends the screen asks **Who is watching** and for your parent PIN. You can choose any child or watch-together group. The screen then shows that choice and starts one video. Five wrong PINs pause starts on every screen for five minutes.
+Each screen shows one profile at a time; pick it with **Viewing profile**. If you allow starts on a screen, it shows **Ready when you are** while no session is running. Pick who's watching (any child or watch-together group), choose one video, 30 minutes or an hour, type your parent PIN (or parent password when no PIN is set) and choose **Start watching**. Right after a session ends, the screen keeps showing the ending for an hour instead of offering a new start.
+
+The child's player only pauses. There's no skipping, rewinding or speed change, on the web or in the TV app.
+
+To keep the child's screen as an app on a phone or tablet, open **Keep Montessori on this screen** on it and follow the steps. On your home network's plain address, browsers add it as a home-screen shortcut; a full install needs an HTTPS address the device trusts. Five wrong PINs pause starts on every screen for five minutes.
 
 On an Android phone or tablet you use as a parent, choose **A parent's device** and **Parent mode**. The whole dashboard opens inside the app. Leaving parent mode signs you out.
 
@@ -98,14 +103,14 @@ On an Android phone or tablet you use as a parent, choose **A parent's device** 
 
 ## Fun facts
 
-Open **Fun facts** in the dashboard. FamilyTV comes with about 1,500 facts across 21 subjects: 40 starter facts and the checked part of the FamilyTV fun-fact library. You can hide any of them, but only edit or delete facts you added. Every fact needs a subject, a grade range and a source. When a child has no ending topic, FamilyTV takes turns between subjects so one big subject doesn't fill every ending.
+Open **Fun facts** in the dashboard. Montessori comes with about 1,500 facts across 21 subjects: 40 starter facts and the checked part of the Montessori fun-fact library. You can hide any of them, but only edit or delete facts you added. Every fact needs a subject, a grade range and a source. When a child has no ending topic, Montessori takes turns between subjects so one big subject doesn't fill every ending.
 
 - **Browse, add and import facts:** filter by subject, search, hide a fact you don't want, or add your own.
 - Hidden facts never appear on a child's screen.
 - **Import or export facts** takes a JSON file of up to 8 MB. It can be a list of facts, or an object with a `facts` list. Each fact needs `text` (up to 280 characters), `subject` (up to 40 characters, no commas; `topic` also works) and `source` (up to 120 characters). `grade_min` and `grade_max` are 0 to 12, where 0 is kindergarten; leave them out for all grades. `url` or `source_url` is optional. `quiz` is optional too; see [Games](#games). Other fields are ignored. Facts you already have are skipped, and the import tells you which rows had problems.
 - **Game questions (optional)** on a fact you add: a quiz question with its right answer and up to three wrong answers, and a false version of the fact for True or false. Check each answer against the fact's source.
 - **Export the facts you added** saves your own facts in the same format, so you can edit them and import them again.
-- **Add picture** on any fact adds a real photo or drawing: a JPEG or PNG of up to 3 MB, what it shows (like **Saturn**), who took or made it, and its license (your own picture, public domain, CC0, CC BY, CC BY-SA, the Unsplash License or used with permission), with an optional link to where it came from. Use only pictures you're allowed to use, like your own, public domain pictures from NASA or the Library of Congress, or free photos from Unsplash, and no AI-made pictures. On Unsplash, skip photos marked Unsplash+, which use a paid license, and download each photo rather than linking to it. FamilyTV comes with no pictures. A fact's picture shows on the ending **Did you know?** screen and on classroom fact cards, always with its credit. **Change picture** replaces it or edits its details, and **Remove picture** deletes the file. **Only facts with pictures** narrows the list.
+- **Add picture** on any fact adds a real photo or drawing: a JPEG or PNG of up to 3 MB, what it shows (like **Saturn**), who took or made it, and its license (your own picture, public domain, CC0, CC BY, CC BY-SA, the Unsplash License or used with permission), with an optional link to where it came from. Use only pictures you're allowed to use, like your own, public domain pictures from NASA or the Library of Congress, or free photos from Unsplash, and no AI-made pictures. On Unsplash, skip photos marked Unsplash+, which use a paid license, and download each photo rather than linking to it. Montessori comes with no pictures. A fact's picture shows on the ending **Did you know?** screen and on classroom fact cards, always with its credit. **Change picture** replaces it or edits its details, and **Remove picture** deletes the file. **Only facts with pictures** narrows the list.
 
 ```json
 [
@@ -134,7 +139,7 @@ The child never picks a game; you send one. While a session is running, open tha
 
 Some spots still show labeled art placeholders. They aren't a gallery of included illustrations. See [the art checklist](https://github.com/JPLuker/FamilyTV/blob/main/docs/ART-NEEDED.md).
 
-Questions come only from the fact library, for the profile's grade and, in a classroom, its subjects. The 40 starter facts have prepared questions and false versions; the library facts don't yet. A fact without a prepared question becomes "Which topic is this fact about?", which needs facts from at least two subjects for an easier quiz and three for the normal one. True or false uses only false versions someone wrote; FamilyTV never changes a fact to make it false. If there isn't enough for a round, that game's button doesn't show.
+Questions come only from the fact library, for the profile's grade and, in a classroom, its subjects. The 40 starter facts have prepared questions and false versions; the library facts don't yet. A fact without a prepared question becomes "Which topic is this fact about?", which needs facts from at least two subjects for an easier quiz and three for the normal one. True or false uses only false versions someone wrote; Montessori never changes a fact to make it false. If there isn't enough for a round, that game's button doesn't show.
 
 Picture Detective and Memory Match use only the pictures you added to facts, so their buttons show once facts the profile can see have pictures of at least three different things. Picture Detective asks "What is in this picture?" with the other pictures' names as the wrong answers, three questions per round when you have three pictures and up to five with more. Memory Match deals face-down cards: each picture has a card with its name. The child turns two over; a match stays face up, and two that don't match stay up until the next press, so there's no timer and nothing to remember against the clock. Every picture shows its credit and license.
 
@@ -158,12 +163,12 @@ Each profile can turn on captions, audio description, reduced motion, larger tex
 
 ## Backups and updates
 
-**Windows or Mac:** Stop FamilyTV before making a backup. Open **READ-ME-FIRST.txt** in your download folder to find the FamilyTV settings folder, then copy it somewhere safe. Back up your videos separately. To update, get a newer download from [the setup guide](../setup/#choose-your-device). Updating doesn’t replace your videos.
+**Windows or Mac:** Stop Montessori before making a backup. Open **READ-ME-FIRST.txt** in your download folder to find the Montessori settings folder, then copy it somewhere safe. Back up your videos separately. To update, get a newer download from [the setup guide](../setup/#choose-your-device). Updating doesn’t replace your videos.
 
 <details class="extra-detail" markdown="1">
 <summary>Back up or update a Linux server</summary>
 
-**Docker:** PostgreSQL stores the household data. Back up the database, the source media and the downloads volume or folder (including fact pictures) separately. Follow the [backup and recovery guide](https://github.com/JPLuker/FamilyTV/blob/main/docs/BACKUPS.md) to verify a restore before updating. Then, in the FamilyTV folder:
+**Docker:** PostgreSQL stores the household data. Back up the database, the source media and the downloads volume or folder (including fact pictures) separately. Follow the [backup and recovery guide](https://github.com/JPLuker/FamilyTV/blob/main/docs/BACKUPS.md) to verify a restore before updating. Then, in the Montessori folder:
 
 ```sh
 git pull
@@ -173,13 +178,13 @@ git pull
 docker compose up -d --build
 ```
 
-If you use the Snap override, keep the same Compose files you used to start the app. See the [changelog](https://github.com/JPLuker/FamilyTV/blob/main/CHANGELOG.md) for changes. If upgrading from a build with live TV, back up first. Channels, guides and live tuning were removed; FamilyTV now focuses on on-demand videos.
+If you use the Snap override, keep the same Compose files you used to start the app. See the [changelog](https://github.com/JPLuker/FamilyTV/blob/main/CHANGELOG.md) for changes. If upgrading from a build with live TV, back up first. Channels, guides and live tuning were removed; Montessori now focuses on on-demand videos.
 
 </details>
 
 ## Using AI to Help Manage Your Library
 
-You don't need AI to use FamilyTV, and FamilyTV never sends anything to an AI service. These prompts are for a chat assistant you already use. Copy one, fill in the parts in brackets, and paste it in. Check every suggestion yourself: AI can be wrong about videos and facts. Don't paste private family details, account credentials, pairing codes, or unredacted logs into a chat service.
+You don't need AI to use Montessori, and Montessori never sends anything to an AI service. These prompts are for a chat assistant you already use. Copy one, fill in the parts in brackets, and paste it in. Check every suggestion yourself: AI can be wrong about videos and facts. Don't paste private family details, account credentials, pairing codes, or unredacted logs into a chat service.
 
 <details class="extra-detail" markdown="1">
 <summary>Optional prompts</summary>
@@ -233,7 +238,7 @@ Open each page yourself and check its license before you download the picture. T
 **Troubleshoot setup**
 
 ```text
-I'm running FamilyTV, a self-hosted Docker Compose app with a Go API and PostgreSQL, on [Ubuntu version]. [Describe what happened.] Here is the output of `docker compose ps` and `docker compose logs --tail=50 api db`:
+I'm running Montessori, a self-hosted Docker Compose app with a Go API and PostgreSQL, on [Ubuntu version]. [Describe what happened.] Here is the output of `docker compose ps` and `docker compose logs --tail=50 api db`:
 [paste output, with any passwords removed]
 What is the most likely cause, and what single step should I try first?
 ```
