@@ -2,6 +2,14 @@
 
 Versions follow `web/package.json`. History before 0.35.0 is in HANDOFF.md.
 
+## [0.54.0] — 2026-12-17
+Joseph asked to rename everything to Montessori.
+### Changed
+- **The rest of the rename.** The GitHub repository is now `JPLuker/Montessori`, the Go module `github.com/JPLuker/Montessori/backend`, the Android app id `com.jpluker.montessori`, the Linux package `montessori` (program in `/usr/lib/montessori`, command `montessori`), the computer app's program `Montessori`, its data folder `Montessori`, its files `montessori.json`, `montessori.log` and `montessori-cert.pem`, settings `MONTESSORI_*`, the health check's service name, the control header, the Wi-Fi service type `_montessori._tcp`, cookies and the guide's address (jpluker.github.io/Montessori).
+- **Upgrading from FamilyTV.** Installing the `montessori` package removes `familytv`. The computer app stops a running FamilyTV copy, moves its folder and files to the new names (profiles, settings and certificate are kept), keeps downloaded FFmpeg, and removes the old program, app menu, autostart, Start menu, Run and launch agent entries. `FAMILYTV_*` settings in `.env` files and services still work.
+- **TVs need the new Android app** and pairing again: the new app id installs beside the old one, which can be uninstalled.
+- **Kept on purpose:** the Docker Compose project name (now pinned as `familytv`), database, user and volumes, and the `familytv_household` table, so LukerPlus keeps its data; the outside fact library's `familytv-fun-facts` format.
+
 ## [0.53.0] — 2026-12-17
 Fixes from Joseph's test of the 0.52.0 .deb, and his new asks.
 ### Changed

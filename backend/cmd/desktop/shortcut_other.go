@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 )
 
-// On Linux, FamilyTV shows in the app menu through a desktop entry in the
+// On Linux, Montessori shows in the app menu through a desktop entry in the
 // user's own applications folder, which GNOME, KDE, Xfce and others read.
 func shortcutPath() string {
 	base := os.Getenv("XDG_DATA_HOME")
@@ -15,7 +15,7 @@ func shortcutPath() string {
 		home, _ := os.UserHomeDir()
 		base = filepath.Join(home, ".local", "share")
 	}
-	return filepath.Join(base, "applications", "familytv.desktop")
+	return filepath.Join(base, "applications", "montessori.desktop")
 }
 
 func menuEntry(program string) string {

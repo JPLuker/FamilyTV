@@ -20,7 +20,7 @@ func TestReviewPermissionsAndEligibility(t *testing.T) {
 	review := func(auth bool, body string) int {
 		r := httptest.NewRequest("PUT", "/api/media/one/review", strings.NewReader(body))
 		if auth {
-			r.AddCookie(&http.Cookie{Name: "familytv_admin", Value: "parent"})
+			r.AddCookie(&http.Cookie{Name: "montessori_admin", Value: "parent"})
 		}
 		w := httptest.NewRecorder()
 		s.Routes().ServeHTTP(w, r)

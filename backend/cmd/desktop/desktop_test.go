@@ -14,13 +14,13 @@ func TestStartsWithTheComputerAndStops(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, "config"))
 	program := filepath.Join(home, "My Apps", `Family"TV`)
 	if autostartOn(program) {
-		t.Fatal("start-up was on before FamilyTV turned it on")
+		t.Fatal("start-up was on before Montessori turned it on")
 	}
 	if err := setAutostart(program, true); err != nil {
 		t.Fatal(err)
 	}
 	if !autostartOn(program) || autostartOn(program+"-other") {
-		t.Fatal("start-up doesn't point at the installed FamilyTV")
+		t.Fatal("start-up doesn't point at the installed Montessori")
 	}
 	if err := setAutostart(program, false); err != nil || autostartOn(program) {
 		t.Fatal("start-up wasn't turned off", err)
@@ -36,10 +36,10 @@ func TestAppMenuEntryComesAndGoes(t *testing.T) {
 	t.Setenv("XDG_DATA_HOME", filepath.Join(home, "share"))
 	program := filepath.Join(home, "My Apps", `Family'"TV`)
 	if shortcutOn(program) {
-		t.Fatal("the app menu entry was there before FamilyTV added it")
+		t.Fatal("the app menu entry was there before Montessori added it")
 	}
 	if err := setShortcut(program, true); err != nil || !shortcutOn(program) || shortcutOn(program+"-other") {
-		t.Fatal("the app menu entry doesn't open the installed FamilyTV", err)
+		t.Fatal("the app menu entry doesn't open the installed Montessori", err)
 	}
 	if err := setShortcut(program, false); err != nil || shortcutOn(program) {
 		t.Fatal("the app menu entry wasn't removed", err)
@@ -51,7 +51,7 @@ func TestAppMenuEntryComesAndGoes(t *testing.T) {
 
 func TestInstallReplacesTheProgram(t *testing.T) {
 	dir := t.TempDir()
-	from, to := filepath.Join(dir, "download"), filepath.Join(dir, "app", "FamilyTV")
+	from, to := filepath.Join(dir, "download"), filepath.Join(dir, "app", "Montessori")
 	os.WriteFile(from, []byte("new"), 0o755)
 	if sameContents(from, to) {
 		t.Fatal("a missing program matched")

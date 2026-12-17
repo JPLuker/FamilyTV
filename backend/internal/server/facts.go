@@ -13,7 +13,7 @@ import (
 	"strings"
 )
 
-// Fact is one short, sourced statement. Starter facts ship with FamilyTV;
+// Fact is one short, sourced statement. Starter facts ship with Montessori;
 // parents add their own or import a library file. Children never edit facts.
 type Fact struct {
 	ID       string       `json:"id"`
@@ -65,7 +65,7 @@ var starterFactsJSON []byte
 var starterQuizJSON []byte
 
 // library_facts.json is the checked part of the fun-fact library, written by
-// scripts/import-fact-library.py. It ships with FamilyTV like the starter facts:
+// scripts/import-fact-library.py. It ships with Montessori like the starter facts:
 // parents can hide these facts but not edit or delete them.
 //
 //go:embed library_facts.json
@@ -496,7 +496,7 @@ func (s *Server) exportFacts(w http.ResponseWriter, r *http.Request) {
 		f.ID, f.Custom = "", false
 		facts = append(facts, f)
 	}
-	w.Header().Set("Content-Disposition", `attachment; filename="familytv-facts.json"`)
+	w.Header().Set("Content-Disposition", `attachment; filename="montessori-facts.json"`)
 	write(w, 200, map[string]any{"version": 1, "facts": facts})
 }
 

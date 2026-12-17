@@ -1,10 +1,10 @@
 # Montessori
 
-Montessori was called FamilyTV until 2026-12-17. The repository, package and program files still use the old name.
+Montessori was called Montessori until 2026-12-17. The repository, package and program files still use the old name.
 
 Self-hosted parent-controlled children's video platform. **Pre-release development scaffold. Not ready for use by children or public internet exposure.**
 
-[Montessori](https://jpluker.github.io/FamilyTV/) · [Setup guide](https://jpluker.github.io/FamilyTV/setup/) · [Read the guide on GitHub](docs/guide/setup/index.md)
+[Montessori](https://jpluker.github.io/Montessori/) · [Setup guide](https://jpluker.github.io/Montessori/setup/) · [Read the guide on GitHub](docs/guide/setup/index.md)
 
 ## Run
 
@@ -18,7 +18,7 @@ The script asks for your videos folder (it lists the folders Plex, Jellyfin or E
 
 ### Address and port by hand
 
-Instead of the script, copy `.env.example` to `.env` next to `compose.yaml` and set `FAMILYTV_BIND_ADDRESS` and `FAMILYTV_PORT`. The defaults keep the dashboard on `127.0.0.1:8080`. For phones and TVs on your Wi-Fi, use the server's LAN address, for example `FAMILYTV_BIND_ADDRESS=192.168.86.163` and `FAMILYTV_PORT=8095`. Then run `docker compose up -d`. Check the result with `docker compose port api 8080`. If an older `compose.override.yaml` sets `ports`, remove that block so `.env` takes effect. For development, run `cd backend && go run ./cmd/server` and `cd web && npm install && npm run dev`.
+Instead of the script, copy `.env.example` to `.env` next to `compose.yaml` and set `MONTESSORI_BIND_ADDRESS` and `MONTESSORI_PORT`. The defaults keep the dashboard on `127.0.0.1:8080`. For phones and TVs on your Wi-Fi, use the server's LAN address, for example `MONTESSORI_BIND_ADDRESS=192.168.86.163` and `MONTESSORI_PORT=8095`. Then run `docker compose up -d`. Check the result with `docker compose port api 8080`. If an older `compose.override.yaml` sets `ports`, remove that block so `.env` takes effect. For development, run `cd backend && go run ./cmd/server` and `cd web && npm install && npm run dev`.
 
 ### Docker installed as a Snap
 
@@ -41,7 +41,7 @@ No runtime analytics, tracking, advertising or external fonts. See ROADMAP.md an
 
 ## Local media
 
-Put an MP4, MKV or WebM file in the project's media directory, or set FAMILYTV_MEDIA_ROOT to an existing directory before starting Compose. The host directory is mounted read-only. In the parent dashboard, open **Media library → Choose folder**, browse the shared folders, then select **Use this folder and scan**. Future hourly scans use the same selection. Previously imported videos keep their reviews. Montessori reads the video duration with FFprobe. A WebVTT file with the same base name supplies captions, for example Nature/Forest.vtt alongside Nature/Forest.mp4. Preview uses the browser's supported codecs. Back up the source media separately from the household database.
+Put an MP4, MKV or WebM file in the project's media directory, or set MONTESSORI_MEDIA_ROOT to an existing directory before starting Compose. The host directory is mounted read-only. In the parent dashboard, open **Media library → Choose folder**, browse the shared folders, then select **Use this folder and scan**. Future hourly scans use the same selection. Previously imported videos keep their reviews. Montessori reads the video duration with FFprobe. A WebVTT file with the same base name supplies captions, for example Nature/Forest.vtt alongside Nature/Forest.mp4. Preview uses the browser's supported codecs. Back up the source media separately from the household database.
 
 ## Viewing sessions
 
@@ -80,7 +80,7 @@ Back up the household before updating. The server archives existing lineups in t
 
 ### Android setup and playback
 
-The app searches for Montessori at setup. The debug build checks the configured LukerPlus address automatically. Other installations can advertise their HTTPS origin using DNS-SD: on the LAN host with Avahi running, copy `deploy/familytv.service` to `/etc/avahi/services/` after editing the port and origin to match the address trusted by your devices. Manual entry is under **Advanced server address**.
+The app searches for Montessori at setup. The debug build checks the configured LukerPlus address automatically. Other installations can advertise their HTTPS origin using DNS-SD: on the LAN host with Avahi running, copy `deploy/montessori.service` to `/etc/avahi/services/` after editing the port and origin to match the address trusted by your devices. Manual entry is under **Advanced server address**.
 
 Choose **Parent mode** to open the authenticated dashboard in the device browser. Set the parent PIN under **Parent sign-in settings**. Before generating a device code or authorizing a TV, optionally allow that screen to start a one-video session. Assign a viewing profile after linking. Each viewer-initiated start requires the parent PIN and respects the assigned profile's viewing windows and allowances. In parent mode the dashboard can start sessions for other profiles and their assigned devices.
 

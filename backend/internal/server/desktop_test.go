@@ -34,9 +34,9 @@ func TestComputerAppSetupStaysOnTheComputer(t *testing.T) {
 }
 
 func TestComputerAppChoosesTheVideosFolder(t *testing.T) {
-	t.Setenv("FAMILYTV_MEDIA_DIR", "")
+	t.Setenv("MONTESSORI_MEDIA_DIR", "")
 	f := newFactHarness(t)
-	os.Setenv("FAMILYTV_MEDIA_DIR", "")
+	os.Setenv("MONTESSORI_MEDIA_DIR", "")
 	f.ok(f.call("GET", "/api/media/places", nil, f.admin), 404, nil)
 
 	var saved string
@@ -61,8 +61,8 @@ func TestComputerAppChoosesTheVideosFolder(t *testing.T) {
 	os.Mkdir(filepath.Join(videos, "Cartoons"), 0o700)
 	f.s.data.LibraryFolder = "old"
 	f.ok(f.call("PUT", "/api/media/places", map[string]string{"path": videos}, f.admin), 200, nil)
-	if saved != videos || os.Getenv("FAMILYTV_MEDIA_DIR") != videos || f.s.data.LibraryFolder != "" {
-		t.Fatal(saved, os.Getenv("FAMILYTV_MEDIA_DIR"), f.s.data.LibraryFolder)
+	if saved != videos || os.Getenv("MONTESSORI_MEDIA_DIR") != videos || f.s.data.LibraryFolder != "" {
+		t.Fatal(saved, os.Getenv("MONTESSORI_MEDIA_DIR"), f.s.data.LibraryFolder)
 	}
 	var folder struct{ Folders []string }
 	f.ok(f.call("GET", "/api/media/library-folder", nil, f.admin), 200, &folder)
@@ -83,13 +83,13 @@ func TestComputerAppChoosesTheVideosFolder(t *testing.T) {
 }
 
 func TestComputerAppServesItsOwnPages(t *testing.T) {
-	t.Setenv("FAMILYTV_WEB_DIR", "")
+	t.Setenv("MONTESSORI_WEB_DIR", "")
 	s, err := New(filepath.Join(t.TempDir(), "state.json"), false)
 	if err != nil {
 		t.Fatal(err)
 	}
 	s.SetWebFiles(fstest.MapFS{
-		"index.html":       {Data: []byte("<title>FamilyTV</title>")},
+		"index.html":       {Data: []byte("<title>Montessori</title>")},
 		"assets/app.js":    {Data: []byte("console.log(1)")},
 		"assets/style.css": {Data: []byte("body{}")},
 	})
@@ -100,7 +100,7 @@ func TestComputerAppServesItsOwnPages(t *testing.T) {
 		return w
 	}
 	for _, path := range []string{"/", "/watch/abc", "/index.html"} {
-		if w := get(path); w.Code != 200 || !strings.Contains(w.Body.String(), "FamilyTV") {
+		if w := get(path); w.Code != 200 || !strings.Contains(w.Body.String(), "Montessori") {
 			t.Fatal(path, w.Code, w.Body.String())
 		}
 	}
@@ -121,14 +121,14 @@ func TestVideoToolsCanSitInTheirOwnFolder(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, name), []byte("#!/bin/sh\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("FAMILYTV_FFMPEG_DIR", dir)
+	t.Setenv("MONTESSORI_FFMPEG_DIR", dir)
 	if got := toolPath("ffprobe"); got != filepath.Join(dir, name) {
 		t.Fatal(got)
 	}
 }
 
 func TestScanAsksForTheFolderFirst(t *testing.T) {
-	t.Setenv("FAMILYTV_MEDIA_DIR", "")
+	t.Setenv("MONTESSORI_MEDIA_DIR", "")
 	s, err := New(filepath.Join(t.TempDir(), "state.json"), false)
 	if err != nil {
 		t.Fatal(err)
@@ -156,7 +156,7 @@ func TestScanAsksForTheFolderFirst(t *testing.T) {
 }
 
 func TestAutomaticScanWaitsForAFolder(t *testing.T) {
-	t.Setenv("FAMILYTV_MEDIA_DIR", "")
+	t.Setenv("MONTESSORI_MEDIA_DIR", "")
 	s, err := New(filepath.Join(t.TempDir(), "state.json"), false)
 	if err != nil {
 		t.Fatal(err)

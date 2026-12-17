@@ -17,10 +17,10 @@ import (
 func TestPairingProofMatchesTheTVApp(t *testing.T) {
 	nonce := bytes.Repeat([]byte{7}, 32)
 	got := hex.EncodeToString(PairingProof(secretHash("ABCDEF"), nonce, "00ff", "tv"))
-	if got != "2956e70cebf3669966a1e4a3312d3f6bb7f56d1718cae69b6d369cf51694554c" {
+	if got != "3aa88e65631cd429076da237cd02131cc1ae45a9ca03e66649cddcbf12ad51cd" {
 		t.Fatal(got)
 	}
-	if server := hex.EncodeToString(PairingProof(secretHash("ABCDEF"), nonce, "00ff", "server")); server != "725e11bf48349515071efdcb2b63887942fb26e3ab25b9fe2c19a712253dbfbf" {
+	if server := hex.EncodeToString(PairingProof(secretHash("ABCDEF"), nonce, "00ff", "server")); server != "c447bbbda5e30fc8e287ea39a200903e21a522d72f0c5006cd82b4058629ca15" {
 		t.Fatal(server)
 	}
 }

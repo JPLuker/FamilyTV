@@ -255,7 +255,7 @@ func (s *Server) deviceStatus(w http.ResponseWriter, r *http.Request) {
 	defer s.mu.Unlock()
 	var screen pairedScreen
 	var paired bool
-	if c, err := r.Cookie("familytv_viewer"); err == nil {
+	if c, err := r.Cookie("montessori_viewer"); err == nil {
 		screen, paired = s.findScreen(secretHash(c.Value))
 	}
 	canStart := paired && screen.AllowStart && len(s.data.Profiles) > 0 && s.data.Account != nil
@@ -291,7 +291,7 @@ func (s *Server) deviceStart(w http.ResponseWriter, r *http.Request) {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	cookie, err := r.Cookie("familytv_viewer")
+	cookie, err := r.Cookie("montessori_viewer")
 	if err != nil {
 		write(w, 403, map[string]string{"error": "Pair this screen first."})
 		return

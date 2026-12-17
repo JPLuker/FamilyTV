@@ -1,4 +1,4 @@
-package com.jpluker.familytv;
+package com.jpluker.montessori;
 
 import android.content.Context;
 import android.net.nsd.NsdManager;
@@ -42,7 +42,7 @@ final class ServerDiscovery implements NsdManager.DiscoveryListener {
         local=localOrigin;
         if(!local.isEmpty()) verify(local);
         try {
-            manager.discoverServices("_familytv._tcp.",NsdManager.PROTOCOL_DNS_SD,this);
+            manager.discoverServices("_montessori._tcp.",NsdManager.PROTOCOL_DNS_SD,this);
             browsing=true;
         } catch(RuntimeException ignored) { /* Manual entry remains available. */ }
     }
@@ -99,7 +99,7 @@ final class ServerDiscovery implements NsdManager.DiscoveryListener {
                     byte[] buffer=new byte[256];int count;
                     while((count=in.read(buffer))!=-1){if(body.size()+count>1024)return;body.write(buffer,0,count);}
                     // The health check above only answers through the pinned certificate, so the fingerprint is proven.
-                    if("FamilyTV".equals(new JSONObject(body.toString("UTF-8")).optString("service")))
+                    if("Montessori".equals(new JSONObject(body.toString("UTF-8")).optString("service")))
                         main.post(()->{if(closed)return;if(computer)fingerprints.put(origin,fingerprint);found.accept(origin);});
                 }
             }catch(Exception ignored){ /* Stale advertisements and offline hosts are omitted. */ }

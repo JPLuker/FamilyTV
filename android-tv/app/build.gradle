@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace 'com.jpluker.familytv'
+    namespace 'com.jpluker.montessori'
     compileSdk 35
     buildFeatures.buildConfig = true
     testOptions.unitTests {
@@ -13,11 +13,11 @@ android {
         }
     }
     defaultConfig {
-        applicationId 'com.jpluker.familytv'
+        applicationId 'com.jpluker.montessori'
         minSdk 26
         targetSdk 35
-        versionCode 40
-        versionName '0.40.0'
+        versionCode 54
+        versionName '0.54.0'
     }
 }
 

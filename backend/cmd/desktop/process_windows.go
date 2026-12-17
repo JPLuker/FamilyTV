@@ -14,7 +14,7 @@ const (
 	createNoWindow        = 0x08000000
 )
 
-// startDetached starts FamilyTV with no window, on its own.
+// startDetached starts Montessori with no window, on its own.
 func startDetached(program string, args ...string) error {
 	cmd := exec.Command(program, args...)
 	cmd.SysProcAttr = &syscall.SysProcAttr{CreationFlags: detachedProcess | createNewProcessGroup, HideWindow: true}
@@ -25,7 +25,7 @@ func startDetached(program string, args ...string) error {
 }
 
 // deleteAfterExit asks Windows to delete the folders a few seconds after
-// FamilyTV stops, since a running program's file can't be deleted.
+// Montessori stops, since a running program's file can't be deleted.
 func deleteAfterExit(folders []string) error {
 	var quoted []string
 	for _, folder := range folders {
@@ -53,11 +53,11 @@ func deleteAfterExit(folders []string) error {
 
 var messageBox = syscall.NewLazyDLL("user32.dll").NewProc("MessageBoxW")
 
-// showError shows the message in a window, since FamilyTV has no console on
+// showError shows the message in a window, since Montessori has no console on
 // Windows.
 func showError(message string) {
 	println("Montessori couldn't start:", message)
-	if os.Getenv("FAMILYTV_NO_DIALOG") != "" {
+	if os.Getenv("MONTESSORI_NO_DIALOG") != "" {
 		return
 	}
 	text, _ := syscall.UTF16PtrFromString("Montessori couldn't start.\n\n" + message)

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# FamilyTV setup: answers a few questions, writes .env, starts FamilyTV and
+# Montessori setup: answers a few questions, writes .env, starts Montessori and
 # prints the address to open on your phone. Safe to run again; it keeps your
 # answers and only changes what you change.
 #
@@ -61,12 +61,12 @@ say "Docker is ready."
 snap=false
 if command -v snap >/dev/null && snap list docker >/dev/null 2>&1; then
   snap=true
-  say "Docker is installed as a Snap, so FamilyTV adds the Snap settings from compose.snap.yaml."
+  say "Docker is installed as a Snap, so Montessori adds the Snap settings from compose.snap.yaml."
 fi
 
 step "Your videos"
 if [[ -z $media ]]; then
-  media=$(current FAMILYTV_MEDIA_ROOT)
+  media=$(current MONTESSORI_MEDIA_ROOT)
 fi
 if [[ -z $media ]]; then
   # Offer the folders a Plex, Jellyfin or Emby container already uses.
@@ -91,30 +91,30 @@ if [[ ! -d $media ]]; then
   [[ $media = "$PWD/media" ]] && mkdir -p "$media" || fail "The folder $media doesn't exist. Check the path and run ./setup.sh again."
 fi
 count=$(find "$media" -maxdepth 4 -type f \( -iname '*.mp4' -o -iname '*.m4v' -o -iname '*.mkv' -o -iname '*.webm' \) 2>/dev/null | head -n 1000 | wc -l || true)
-say "Using $media ($count videos found near the top). FamilyTV only reads this folder."
+say "Using $media ($count videos found near the top). Montessori only reads this folder."
 
-step "Who can reach FamilyTV"
+step "Who can reach Montessori"
 lan=$(lan_address)
 if [[ -z $reach ]]; then
-  case $(current FAMILYTV_BIND_ADDRESS) in
+  case $(current MONTESSORI_BIND_ADDRESS) in
     127.0.0.1) reach=local ;;
     "") reach=$([[ -n $lan ]] && echo lan || echo local) ;;
     *) reach=lan ;;
   esac
   if [[ -n $lan ]]; then
-    answer=$(ask "Let phones and TVs on your Wi-Fi open FamilyTV? (y/n)" "$([[ $reach = lan ]] && echo y || echo n)")
+    answer=$(ask "Let phones and TVs on your Wi-Fi open Montessori? (y/n)" "$([[ $reach = lan ]] && echo y || echo n)")
     [[ $answer =~ ^[Yy] ]] && reach=lan || reach=local
   fi
 fi
 if [[ $reach = lan && -z $lan ]]; then
-  say "Couldn't find this server's network address, so FamilyTV stays on this computer for now."
+  say "Couldn't find this server's network address, so Montessori stays on this computer for now."
   reach=local
 fi
 bind=127.0.0.1
 [[ $reach = lan ]] && bind=$lan
 
 if [[ -z $port ]]; then
-  port=$(current FAMILYTV_PORT)
+  port=$(current MONTESSORI_PORT)
   running=$(docker compose ps -q api 2>/dev/null || true)
   if [[ -z $port ]] || { [[ -z $running ]] && ! port_free "$port"; }; then
     for candidate in 8080 8095 18080 18081 18082 18083; do
@@ -125,21 +125,21 @@ if [[ -z $port ]]; then
 fi
 [[ $port =~ ^[0-9]+$ ]] && ((port > 0 && port < 65536)) || fail "The port must be a number from 1 to 65535."
 
-set_env FAMILYTV_MEDIA_ROOT "$media"
-set_env FAMILYTV_BIND_ADDRESS "$bind"
-set_env FAMILYTV_PORT "$port"
-[[ -n $(current FAMILYTV_SECURE_COOKIES) ]] || set_env FAMILYTV_SECURE_COOKIES false
+set_env MONTESSORI_MEDIA_ROOT "$media"
+set_env MONTESSORI_BIND_ADDRESS "$bind"
+set_env MONTESSORI_PORT "$port"
+[[ -n $(current MONTESSORI_SECURE_COOKIES) ]] || set_env MONTESSORI_SECURE_COOKIES false
 if $snap; then set_env COMPOSE_FILE "compose.yaml:compose.snap.yaml"; fi
 say "Saved your answers in $env_file."
 
 address="http://$bind:$port"
 if ! $start; then
-  say "Not starting FamilyTV (--no-start). When you're ready: docker compose up -d --build"
+  say "Not starting Montessori (--no-start). When you're ready: docker compose up -d --build"
   say "Address: $address"
   exit 0
 fi
 
-step "Starting FamilyTV (the first start builds it and takes a few minutes)"
+step "Starting Montessori (the first start builds it and takes a few minutes)"
 docker compose --env-file "$env_file" up -d --build
 for _ in $(seq 1 90); do
   if curl -fsS "http://127.0.0.1:$port/api/health" >/dev/null 2>&1 || curl -fsS "$address/api/health" >/dev/null 2>&1; then
@@ -148,16 +148,16 @@ for _ in $(seq 1 90); do
   fi
   sleep 2
 done
-[[ ${ready:-false} = true ]] || fail "FamilyTV didn't answer. See what went wrong with: docker compose logs --tail=50 api db"
+[[ ${ready:-false} = true ]] || fail "Montessori didn't answer. See what went wrong with: docker compose logs --tail=50 api db"
 
-step "FamilyTV is running"
+step "Montessori is running"
 if [[ $reach = lan ]]; then
   say "On your phone, connected to the same Wi-Fi, open:"
   say ""
   say "    $address"
   say ""
   if command -v qrencode >/dev/null; then qrencode -t ansiutf8 "$address"; fi
-  say "Create your parent account there, and FamilyTV walks you through the rest."
+  say "Create your parent account there, and Montessori walks you through the rest."
   say "TVs need an HTTPS address. The setup guide's \"Connect your phone and TV\" section covers that."
 else
   say "Open $address in a browser on this computer to create your parent account."

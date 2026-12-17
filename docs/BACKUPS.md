@@ -4,10 +4,10 @@ Run from the directory containing compose.yaml. The database contains parent cre
 
 ## Downloads and fact pictures
 
-The database doesn't hold files. Videos added from YouTube and the pictures you add to facts live in the downloads volume (`familytv_downloads`, or the folder set by `FAMILYTV_DOWNLOAD_ROOT`). Back that up with your media. To copy the named volume into this folder:
+The database doesn't hold files. Videos added from YouTube and the pictures you add to facts live in the downloads volume (`familytv_downloads`, or the folder set by `MONTESSORI_DOWNLOAD_ROOT`). Back that up with your media. To copy the named volume into this folder:
 
 ```sh
-docker run --rm -v familytv_familytv_downloads:/downloads:ro -v "$PWD":/backup alpine tar -czf /backup/familytv-downloads.tar.gz -C /downloads .
+docker run --rm -v familytv_familytv_downloads:/downloads:ro -v "$PWD":/backup alpine tar -czf /backup/montessori-downloads.tar.gz -C /downloads .
 ```
 
 The volume's full name starts with your Compose project name; `docker volume ls` shows it.
@@ -19,7 +19,7 @@ Use a new private directory for each backup. PostgreSQL takes a consistent snaps
 ```sh
 set -eu
 umask 077
-backup_dir=$(mktemp -d ./familytv-backup-XXXXXXXX)
+backup_dir=$(mktemp -d ./montessori-backup-XXXXXXXX)
 docker compose exec -T -u postgres db pg_dump -Fc -d familytv > "$backup_dir/household.dump"
 docker compose exec -T -u postgres db pg_restore --list < "$backup_dir/household.dump" > "$backup_dir/contents.txt"
 ```
@@ -28,9 +28,9 @@ Verify recovery by restoring the archive into a fresh database. The following co
 
 ```sh
 set -eu
-docker compose exec -T -u postgres db createdb --owner=familytv familytv_verify
-docker compose exec -T -u postgres db pg_restore --exit-on-error --single-transaction -d familytv_verify < "$backup_dir/household.dump"
-docker compose exec -T -u postgres db psql -d familytv_verify -c "SELECT version, coalesce(jsonb_array_length(document->'profiles'),0) AS profiles FROM familytv_household"
+docker compose exec -T -u postgres db createdb --owner=familytv montessori_verify
+docker compose exec -T -u postgres db pg_restore --exit-on-error --single-transaction -d montessori_verify < "$backup_dir/household.dump"
+docker compose exec -T -u postgres db psql -d montessori_verify -c "SELECT version, coalesce(jsonb_array_length(document->'profiles'),0) AS profiles FROM familytv_household"
 ```
 
 ## Recover on a fresh installation

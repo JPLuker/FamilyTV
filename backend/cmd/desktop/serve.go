@@ -16,12 +16,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JPLuker/FamilyTV/backend/internal/mdns"
-	"github.com/JPLuker/FamilyTV/backend/internal/server"
-	"github.com/JPLuker/FamilyTV/backend/internal/webui"
+	"github.com/JPLuker/Montessori/backend/internal/mdns"
+	"github.com/JPLuker/Montessori/backend/internal/server"
+	"github.com/JPLuker/Montessori/backend/internal/webui"
 )
 
-// serve runs FamilyTV itself: the dashboard and phone pages over plain HTTP,
+// serve runs Montessori itself: the dashboard and phone pages over plain HTTP,
 // and the same pages over HTTPS for TVs, which check the certificate with the
 // pairing code. It also tells TVs on the Wi-Fi where to find it.
 func serve(foreground bool) error {
@@ -33,7 +33,7 @@ func serve(foreground bool) error {
 		logToFile(p.log)
 	}
 	saved := p.load()
-	if saved.Port != 0 && isFamilyTV(saved.Port) {
+	if saved.Port != 0 && isMontessori(saved.Port) {
 		if foreground {
 			return fmt.Errorf("Montessori is already running at http://localhost:%d", saved.Port)
 		}
@@ -64,18 +64,18 @@ func serve(foreground bool) error {
 	}
 	saved.Version = version
 
-	os.Setenv("FAMILYTV_STATE_PATH", filepath.Join(p.data, "familytv.json"))
-	if os.Getenv("FAMILYTV_DOWNLOAD_DIR") == "" {
-		os.Setenv("FAMILYTV_DOWNLOAD_DIR", filepath.Join(p.data, "downloads"))
+	os.Setenv("MONTESSORI_STATE_PATH", filepath.Join(p.data, "montessori.json"))
+	if os.Getenv("MONTESSORI_DOWNLOAD_DIR") == "" {
+		os.Setenv("MONTESSORI_DOWNLOAD_DIR", filepath.Join(p.data, "downloads"))
 	}
-	if saved.MediaDir != "" && os.Getenv("FAMILYTV_MEDIA_DIR") == "" {
-		os.Setenv("FAMILYTV_MEDIA_DIR", saved.MediaDir)
+	if saved.MediaDir != "" && os.Getenv("MONTESSORI_MEDIA_DIR") == "" {
+		os.Setenv("MONTESSORI_MEDIA_DIR", saved.MediaDir)
 	}
 	videoTools := filepath.Join(p.app, "ffmpeg")
-	if os.Getenv("FAMILYTV_FFMPEG_DIR") == "" {
-		os.Setenv("FAMILYTV_FFMPEG_DIR", videoTools)
+	if os.Getenv("MONTESSORI_FFMPEG_DIR") == "" {
+		os.Setenv("MONTESSORI_FFMPEG_DIR", videoTools)
 	}
-	_ = os.MkdirAll(os.Getenv("FAMILYTV_DOWNLOAD_DIR"), 0o700)
+	_ = os.MkdirAll(os.Getenv("MONTESSORI_DOWNLOAD_DIR"), 0o700)
 
 	cert, fingerprint, err := server.LoadOrCreateCertificate(p.data)
 	if err != nil {
@@ -90,13 +90,13 @@ func serve(foreground bool) error {
 		return err
 	}
 
-	s, err := server.New(os.Getenv("FAMILYTV_STATE_PATH"), false)
+	s, err := server.New(os.Getenv("MONTESSORI_STATE_PATH"), false)
 	if err != nil {
 		return fmt.Errorf("Montessori couldn't read its saved data: %w", err)
 	}
 	if files := webui.Files(); files != nil {
 		s.SetWebFiles(files)
-	} else if os.Getenv("FAMILYTV_WEB_DIR") == "" {
+	} else if os.Getenv("MONTESSORI_WEB_DIR") == "" {
 		return errors.New("this copy of Montessori is missing its pages. Download it again.")
 	}
 
@@ -110,7 +110,7 @@ func serve(foreground bool) error {
 		}
 		return ""
 	}
-	tools := &server.VideoTools{Dir: os.Getenv("FAMILYTV_FFMPEG_DIR"), Done: s.ScanSoon}
+	tools := &server.VideoTools{Dir: os.Getenv("MONTESSORI_FFMPEG_DIR"), Done: s.ScanSoon}
 	s.EnableDesktop(server.DesktopOptions{
 		SaveMediaDir:    func(path string) error { saved.MediaDir = path; return p.save(saved) },
 		PhoneAddress:    phone,
@@ -146,8 +146,8 @@ func serve(foreground bool) error {
 	go func() {
 		err := mdns.Serve(ctx, mdns.Service{
 			Instance: "Montessori on " + host,
-			Type:     "_familytv._tcp",
-			Host:     "familytv-" + fingerprint[:6],
+			Type:     "_montessori._tcp",
+			Host:     "montessori-" + fingerprint[:6],
 			Port:     tlsPort,
 			IP:       ip,
 			TXT: func() []string {
@@ -200,7 +200,7 @@ func serve(foreground bool) error {
 	return nil
 }
 
-// listen keeps the port FamilyTV used last time so phones' bookmarks and TVs
+// listen keeps the port Montessori used last time so phones' bookmarks and TVs
 // keep working, or takes the first free one from a short list.
 func listen(previous int, candidates []int) (net.Listener, int, error) {
 	if previous != 0 {
@@ -215,7 +215,7 @@ func listen(previous int, candidates []int) (net.Listener, int, error) {
 	return nil, 0, errors.New("every port Montessori tries is in use. Close other server programs and try again.")
 }
 
-// logToFile sends everything FamilyTV prints to its log file, starting a
+// logToFile sends everything Montessori prints to its log file, starting a
 // fresh one when the old one gets big.
 func logToFile(path string) {
 	if info, err := os.Stat(path); err == nil && info.Size() > 2<<20 {
@@ -229,7 +229,7 @@ func logToFile(path string) {
 	os.Stdout, os.Stderr = f, f
 }
 
-// remove takes FamilyTV off this computer: no more starting with it, and the
+// remove takes Montessori off this computer: no more starting with it, and the
 // program and FFmpeg deleted. The family's data stays unless they ask.
 func remove(p places, deleteData bool) error {
 	if err := setAutostart(p.program, false); err != nil {

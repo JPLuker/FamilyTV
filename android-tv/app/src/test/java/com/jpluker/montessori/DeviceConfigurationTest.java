@@ -1,4 +1,4 @@
-package com.jpluker.familytv;
+package com.jpluker.montessori;
 
 import android.content.Intent;
 import android.content.res.Resources;

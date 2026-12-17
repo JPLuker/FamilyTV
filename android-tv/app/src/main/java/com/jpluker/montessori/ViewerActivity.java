@@ -1,4 +1,4 @@
-package com.jpluker.familytv;
+package com.jpluker.montessori;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -301,7 +301,7 @@ public final class ViewerActivity extends Activity {
         viewer = new WebView(this);
         viewer.getSettings().setJavaScriptEnabled(true);
         viewer.getSettings().setUserAgentString(viewer.getSettings().getUserAgentString() +
-                (getResources().getBoolean(R.bool.television) ? " FamilyTV-AndroidTV" : " FamilyTV-AndroidTV FamilyTV-Handheld"));
+                (getResources().getBoolean(R.bool.television) ? " Montessori-AndroidTV" : " Montessori-AndroidTV Montessori-Handheld"));
         viewer.getSettings().setAllowFileAccess(false);
         viewer.getSettings().setAllowContentAccess(false);
         CookieManager.getInstance().setAcceptThirdPartyCookies(viewer, false);
@@ -380,7 +380,7 @@ public final class ViewerActivity extends Activity {
         String saved = cookies.getCookie(server + "/api/watch");
         if (saved != null) for (String part : saved.split(";")) {
             String cookie = part.trim();
-            if (cookie.startsWith("familytv_viewer="))
+            if (cookie.startsWith("montessori_viewer="))
                 cookies.setCookie(candidate + "/api/watch", cookie + "; Path=/api/watch; Max-Age=31536000; Secure; HttpOnly; SameSite=Strict");
         }
         cookies.flush();
@@ -399,11 +399,11 @@ public final class ViewerActivity extends Activity {
     @Override protected void onActivityResult(int request,int result,Intent data) {
         super.onActivityResult(request,result,data);
         if(request==1 && result==RESULT_OK && viewer!=null)
-            viewer.evaluateJavascript("window.dispatchEvent(new Event('familytv-player-back'))",null);
+            viewer.evaluateJavascript("window.dispatchEvent(new Event('montessori-player-back'))",null);
     }
     @Override public void onBackPressed() {
         if (viewer == null) { super.onBackPressed(); return; }
-        viewer.evaluateJavascript("window.dispatchEvent(new Event('familytv-back',{cancelable:true}))", result -> {
+        viewer.evaluateJavascript("window.dispatchEvent(new Event('montessori-back',{cancelable:true}))", result -> {
             if ("true".equals(result)) showPairing();
         });
     }

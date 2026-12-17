@@ -22,7 +22,7 @@ import (
 )
 
 // Videos a parent adds from YouTube live in their own writable folder.
-// Library paths that start with this prefix are read from FAMILYTV_DOWNLOAD_DIR
+// Library paths that start with this prefix are read from MONTESSORI_DOWNLOAD_DIR
 // instead of the read-only media folder.
 const downloadPrefix = "@youtube/"
 
@@ -79,10 +79,10 @@ func newDownloader(ctx context.Context, insert func(context.Context, Media, bool
 	return d
 }
 
-func downloadDir() string { return os.Getenv("FAMILYTV_DOWNLOAD_DIR") }
+func downloadDir() string { return os.Getenv("MONTESSORI_DOWNLOAD_DIR") }
 
 func ytdlpPath() string {
-	if p := os.Getenv("FAMILYTV_YTDLP"); p != "" {
+	if p := os.Getenv("MONTESSORI_YTDLP"); p != "" {
 		return p
 	}
 	return "yt-dlp"
@@ -92,10 +92,10 @@ func ytdlpPath() string {
 func downloadsOff() string {
 	dir := downloadDir()
 	if dir == "" {
-		return "YouTube downloads are off on this server. Set FAMILYTV_DOWNLOAD_DIR to a writable folder."
+		return "YouTube downloads are off on this server. Set MONTESSORI_DOWNLOAD_DIR to a writable folder."
 	}
 	if info, err := os.Stat(dir); err != nil || !info.IsDir() {
-		return "The downloads folder is missing. Check FAMILYTV_DOWNLOAD_DIR."
+		return "The downloads folder is missing. Check MONTESSORI_DOWNLOAD_DIR."
 	}
 	if _, err := exec.LookPath(ytdlpPath()); err != nil {
 		return "Adding videos from YouTube needs a free tool called yt-dlp, and it isn’t on this computer yet. You can turn YouTube off under Setup choices."
@@ -315,12 +315,12 @@ func (d *Downloader) download(job *downloadJob) error {
 }
 
 const (
-	progressMark     = "FAMILYTV-PROGRESS "
-	titleMark        = "FAMILYTV-TITLE "
+	progressMark     = "MONTESSORI-PROGRESS "
+	titleMark        = "MONTESSORI-TITLE "
 	progressTemplate = progressMark + "%(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s %(progress.eta)s"
 )
 
-// Reads one of the lines FamilyTV asked yt-dlp to print. It reports whether
+// Reads one of the lines Montessori asked yt-dlp to print. It reports whether
 // the line was one of them, so other lines can still explain a failure.
 func (d *Downloader) progressLine(job *downloadJob, line string) bool {
 	line = strings.TrimSpace(line)
@@ -405,7 +405,7 @@ func (l *limitedWriter) Write(b []byte) (int, error) {
 	return n, nil
 }
 
-// Keep only what FamilyTV reads, so the sidecar stays small and carries no links.
+// Keep only what Montessori reads, so the sidecar stays small and carries no links.
 func slimInfo(path string) {
 	b, err := os.ReadFile(path)
 	if err != nil {

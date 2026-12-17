@@ -6,13 +6,13 @@ import (
 	"strings"
 )
 
-// On a Mac, FamilyTV shows in Launchpad, Spotlight and the Applications
+// On a Mac, Montessori shows in Launchpad, Spotlight and the Applications
 // folder through a small app in the user's own Applications folder. It only
-// opens the installed FamilyTV. It's made on this Mac, so macOS doesn't
+// opens the installed Montessori. It's made on this Mac, so macOS doesn't
 // treat it as a download.
 func shortcutPath() string {
 	home, _ := os.UserHomeDir()
-	return filepath.Join(home, "Applications", "FamilyTV.app")
+	return filepath.Join(home, "Applications", "Montessori.app")
 }
 
 const shortcutInfo = `<?xml version="1.0" encoding="UTF-8"?>
@@ -20,9 +20,9 @@ const shortcutInfo = `<?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0">
 <dict>
 	<key>CFBundleExecutable</key>
-	<string>FamilyTV</string>
+	<string>Montessori</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.familytv.open</string>
+	<string>com.montessori.open</string>
 	<key>CFBundleName</key>
 	<string>Montessori</string>
 	<key>CFBundlePackageType</key>
@@ -51,10 +51,10 @@ func setShortcut(program string, on bool) error {
 	if err := os.WriteFile(filepath.Join(app, "Contents", "Info.plist"), []byte(shortcutInfo), 0o644); err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(macos, "FamilyTV"), []byte(shortcutScript(program)), 0o755)
+	return os.WriteFile(filepath.Join(macos, "Montessori"), []byte(shortcutScript(program)), 0o755)
 }
 
 func shortcutOn(program string) bool {
-	b, err := os.ReadFile(filepath.Join(shortcutPath(), "Contents", "MacOS", "FamilyTV"))
+	b, err := os.ReadFile(filepath.Join(shortcutPath(), "Contents", "MacOS", "Montessori"))
 	return err == nil && string(b) == shortcutScript(program)
 }

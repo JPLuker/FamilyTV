@@ -3,11 +3,11 @@ set -eu
 cd "$(dirname "$0")/.."
 state=$(mktemp -d)
 trap 'rm -rf "$state"' EXIT
-if [[ -n ${FAMILYTV_TEST_IMAGE:-} ]]; then
+if [[ -n ${MONTESSORI_TEST_IMAGE:-} ]]; then
   # Run fixture generation as the workspace owner so cleanup works on the host.
   ffmpeg() {
     docker run --rm --network none --user "$(id -u):$(id -g)" \
-      --volume "$state:$state" --entrypoint ffmpeg "$FAMILYTV_TEST_IMAGE" "$@"
+      --volume "$state:$state" --entrypoint ffmpeg "$MONTESSORI_TEST_IMAGE" "$@"
   }
 else
   (cd backend && go build -o "$state/server" ./cmd/server)
@@ -27,7 +27,7 @@ mkdir -p "$state/fixtures" "$state/downloads"
 chmod 777 "$state/downloads"
 ffmpeg -v error -f lavfi -i color=c=green:s=64x64:d=3 -c:v libvpx -threads 1 "$state/fixtures/birds.webm"
 fixtures="$state/fixtures"
-[[ -n ${FAMILYTV_TEST_IMAGE:-} ]] && fixtures=/fixtures
+[[ -n ${MONTESSORI_TEST_IMAGE:-} ]] && fixtures=/fixtures
 cat > "$state/fixtures/yt-dlp" <<FAKE
 #!/bin/sh
 dir=""; link=""; next=""; after=""
@@ -38,8 +38,8 @@ for a in "\$@"; do
   next=""; [ "\$a" = "-P" ] && next=P
 done
 id="\${link##*v=}"
-echo "FAMILYTV-TITLE \$id NA NA Backyard birds"
-echo "FAMILYTV-PROGRESS 5 10 NA 1" >&2
+echo "MONTESSORI-TITLE \$id NA NA Backyard birds"
+echo "MONTESSORI-PROGRESS 5 10 NA 1" >&2
 cp "$fixtures/birds.webm" "\$dir/\$id.webm"
 printf '{"id":"%s","title":"Backyard birds","channel":"Family Nature Club"}' "\$id" > "\$dir/\$id.info.json"
 echo "\$id"
@@ -47,14 +47,14 @@ FAKE
 chmod 755 "$state/fixtures/yt-dlp"
 # Only the test server sees this unavailable upstream. Go build has already completed.
 export HTTPS_PROXY=http://127.0.0.1:1 NO_PROXY=127.0.0.1,localhost
-export FAMILYTV_SCAN_ON_START=false
-export FAMILYTV_MEDIA_DIR="$state/media" FAMILYTV_DOWNLOAD_DIR="$state/downloads" FAMILYTV_YTDLP="$state/fixtures/yt-dlp"
-export FAMILYTV_STATE_PATH="$state/state.json" FAMILYTV_WEB_DIR="$PWD/web/dist" FAMILYTV_LISTEN=127.0.0.1:17881
-if [[ -n ${FAMILYTV_TEST_IMAGE:-} ]]; then
+export MONTESSORI_SCAN_ON_START=false
+export MONTESSORI_MEDIA_DIR="$state/media" MONTESSORI_DOWNLOAD_DIR="$state/downloads" MONTESSORI_YTDLP="$state/fixtures/yt-dlp"
+export MONTESSORI_STATE_PATH="$state/state.json" MONTESSORI_WEB_DIR="$PWD/web/dist" MONTESSORI_LISTEN=127.0.0.1:17881
+if [[ -n ${MONTESSORI_TEST_IMAGE:-} ]]; then
   container=$(docker run -d --rm --publish 127.0.0.1:17881:8080 \
-    --volume "$state/media:/media:ro" --env FAMILYTV_MEDIA_DIR=/media --env FAMILYTV_SCAN_ON_START \
-    --volume "$state/fixtures:/fixtures:ro" --volume "$state/downloads:/downloads" --env FAMILYTV_YTDLP=/fixtures/yt-dlp \
-    --env HTTPS_PROXY --env NO_PROXY "$FAMILYTV_TEST_IMAGE")
+    --volume "$state/media:/media:ro" --env MONTESSORI_MEDIA_DIR=/media --env MONTESSORI_SCAN_ON_START \
+    --volume "$state/fixtures:/fixtures:ro" --volume "$state/downloads:/downloads" --env MONTESSORI_YTDLP=/fixtures/yt-dlp \
+    --env HTTPS_PROXY --env NO_PROXY "$MONTESSORI_TEST_IMAGE")
   trap 'docker stop "$container" >/dev/null 2>&1 || true; rm -rf "$state"' EXIT
   trap 'exit 0' TERM INT
   docker wait "$container" &

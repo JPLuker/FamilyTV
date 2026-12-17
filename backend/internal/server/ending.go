@@ -16,7 +16,7 @@ func (s *Server) endingMusic(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	path := os.Getenv("FAMILYTV_END_MUSIC_PATH")
+	path := os.Getenv("MONTESSORI_END_MUSIC_PATH")
 	mime := map[string]string{".mp3": "audio/mpeg", ".ogg": "audio/ogg"}[strings.ToLower(filepath.Ext(path))]
 	if mime == "" {
 		http.NotFound(w, r)

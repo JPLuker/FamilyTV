@@ -1,66 +1,66 @@
-FamilyTV for your computer
+Montessori for your computer
 ==========================
 
-FamilyTV runs on a computer at home that has your family's videos. Your phone
+Montessori runs on a computer at home that has your family's videos. Your phone
 and your TV connect to it over your Wi-Fi. Your videos and your family's
 information stay on this computer.
 
-Start FamilyTV
+Start Montessori
 --------------
-FamilyTV is free, with no catches: no ads, no subscription, no account with
+Montessori is free, with no catches: no ads, no subscription, no account with
 us and no tracking. Microsoft and Apple charge developers to "sign" apps, and
-FamilyTV isn't paid-signed, so the first time you open it your computer warns
+Montessori isn't paid-signed, so the first time you open it your computer warns
 that it doesn't know who made it. You only need to get past this once.
 
 Windows:
-  1. Double-click FamilyTV.exe.
+  1. Double-click Montessori.exe.
   2. If Windows says "Windows protected your PC", choose "More info", then
      "Run anyway".
-  3. If Windows asks whether FamilyTV may use the network, choose "Allow" so
+  3. If Windows asks whether Montessori may use the network, choose "Allow" so
      your phone and TV can reach it.
 
 Mac:
-  1. Double-click FamilyTV. Your Mac says it can't be opened. Choose "Done".
+  1. Double-click Montessori. Your Mac says it can't be opened. Choose "Done".
   2. Open System Settings > Privacy & Security, scroll down to Security, and
-     choose "Open Anyway" next to the line about FamilyTV. Enter your Mac's
+     choose "Open Anyway" next to the line about Montessori. Enter your Mac's
      password.
-  3. Double-click FamilyTV again and choose "Open Anyway".
-  4. If your Mac asks whether FamilyTV may find devices on your local network
+  3. Double-click Montessori again and choose "Open Anyway".
+  4. If your Mac asks whether Montessori may find devices on your local network
      or accept incoming connections, choose "Allow".
-  (On an older Mac, right-click FamilyTV, choose "Open", then "Open" again.)
+  (On an older Mac, right-click Montessori, choose "Open", then "Open" again.)
 
 Linux:
-  Double-click FamilyTV, or run ./FamilyTV in a terminal.
+  Double-click Montessori, or run ./Montessori in a terminal.
   On Ubuntu, elementary OS, Mint, Pop!_OS or Debian you can use the .deb
-  package instead: sudo apt install ./familytv_<version>_amd64.deb, then open
-  FamilyTV from the app menu.
+  package instead: sudo apt install ./montessori_<version>_amd64.deb, then open
+  Montessori from the app menu.
 
-FamilyTV copies itself to your computer, starts running in the background
+Montessori copies itself to your computer, starts running in the background
 and opens its setup page in your browser. There's no window to keep open, and
 it starts again by itself when the computer restarts. (On a Mac, a Terminal
-window says FamilyTV is running; you can close it.)
+window says Montessori is running; you can close it.)
 
 Set it up
 ---------
 Your browser walks you through it:
   1. Make a parent password.
   2. Add your children.
-  3. Show FamilyTV where your videos are (a folder or an external drive).
+  3. Show Montessori where your videos are (a folder or an external drive).
   4. Tick the videos each child may watch.
   5. Link the TV.
 
-FamilyTV also needs a free program called FFmpeg to read videos. If your
+Montessori also needs a free program called FFmpeg to read videos. If your
 computer doesn't have it, the setup page offers to download it. It says which
 copy it would download, who built it and its license (the GNU GPL version 3,
 which you don't need to agree to), and nothing downloads until you choose
-Download FFmpeg. FamilyTV checks the download against a fingerprint built into
-FamilyTV. That's the only time FamilyTV goes to the internet. The setup page
+Download FFmpeg. Montessori checks the download against a fingerprint built into
+Montessori. That's the only time Montessori goes to the internet. The setup page
 also says how to add FFmpeg yourself instead.
 
 Stop or remove it
 -----------------
-On this computer, open the dashboard and choose "FamilyTV on this computer"
-near the bottom. You can turn off starting with the computer, stop FamilyTV,
+On this computer, open the dashboard and choose "Montessori on this computer"
+near the bottom. You can turn off starting with the computer, stop Montessori,
 or remove it. Removing it never touches your videos.
 
 Use it on your phone
@@ -70,7 +70,7 @@ Point your phone's camera at the code while the phone is on the same Wi-Fi,
 and bookmark the page.
 
 Your family's settings are kept on this computer only:
-  Windows:  %AppData%\FamilyTV
-  Mac:      ~/Library/Application Support/FamilyTV
-  Linux:    ~/.config/FamilyTV
-If something goes wrong, familytv.log in that folder says what happened.
+  Windows:  %AppData%\Montessori
+  Mac:      ~/Library/Application Support/Montessori
+  Linux:    ~/.config/Montessori
+If something goes wrong, montessori.log in that folder says what happened.

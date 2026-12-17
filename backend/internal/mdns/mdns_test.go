@@ -9,9 +9,9 @@ import (
 
 func testService() Service {
 	return Service{
-		Instance: "FamilyTV on Kitchen PC",
-		Type:     "_familytv._tcp",
-		Host:     "familytv-abc123",
+		Instance: "Montessori on Kitchen PC",
+		Type:     "_montessori._tcp",
+		Host:     "montessori-abc123",
 		Port:     8443,
 		IP:       func() net.IP { return net.IPv4(192, 168, 1, 20) },
 		TXT:      func() []string { return []string{"origin=https://192.168.1.20:8443", "fp=00ff"} },
@@ -62,7 +62,7 @@ func parse(t *testing.T, b []byte) (answers, extra []parsed) {
 
 func TestTVsFindTheServiceAndItsAddress(t *testing.T) {
 	s := testService()
-	reply, unicast := s.Answer(query("_familytv._tcp.local.", typePTR, false))
+	reply, unicast := s.Answer(query("_montessori._tcp.local.", typePTR, false))
 	if reply == nil || unicast {
 		t.Fatal("no multicast answer to the service question")
 	}
@@ -70,7 +70,7 @@ func TestTVsFindTheServiceAndItsAddress(t *testing.T) {
 	if len(answers) != 1 || answers[0].rtype != typePTR {
 		t.Fatalf("answers %+v", answers)
 	}
-	if name, _, _ := readName(answers[0].data, 0); name != "FamilyTV on Kitchen PC._familytv._tcp.local." {
+	if name, _, _ := readName(answers[0].data, 0); name != "Montessori on Kitchen PC._montessori._tcp.local." {
 		t.Fatal(name)
 	}
 	var sawTXT, sawSRV, sawA bool
@@ -91,7 +91,7 @@ func TestTVsFindTheServiceAndItsAddress(t *testing.T) {
 
 func TestResolvingTheInstanceAndHost(t *testing.T) {
 	s := testService()
-	reply, unicast := s.Answer(query("familytv on kitchen pc._familytv._tcp.local.", typeANY, true))
+	reply, unicast := s.Answer(query("montessori on kitchen pc._montessori._tcp.local.", typeANY, true))
 	if reply == nil || !unicast {
 		t.Fatal("expected a direct answer for a QU question")
 	}
@@ -99,7 +99,7 @@ func TestResolvingTheInstanceAndHost(t *testing.T) {
 	if len(answers) != 2 {
 		t.Fatalf("want SRV and TXT, got %+v", answers)
 	}
-	reply, _ = s.Answer(query("familytv-abc123.local.", typeA, false))
+	reply, _ = s.Answer(query("montessori-abc123.local.", typeA, false))
 	answers, _ = parse(t, reply)
 	if len(answers) != 1 || !net.IP(answers[0].data).Equal(net.IPv4(192, 168, 1, 20)) {
 		t.Fatal("host address not answered")
@@ -113,7 +113,7 @@ func TestOtherQuestionsAndBrokenPacketsGetNoAnswer(t *testing.T) {
 		"short":         {0, 0, 0},
 		"response":      append([]byte{0, 0, 0x84, 0}, make([]byte, 8)...),
 		"loop":          append([]byte{0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0}, 0xC0, 12, 0, 12, 0, 1),
-		"cut off":       query("_familytv._tcp.local.", typePTR, false)[:20],
+		"cut off":       query("_montessori._tcp.local.", typePTR, false)[:20],
 	} {
 		if reply, _ := s.Answer(packet); reply != nil {
 			t.Fatal(name, "should get no answer")
@@ -125,10 +125,10 @@ func TestCompressedQuestionNames(t *testing.T) {
 	// Two questions; the second points back into the first, as Android sends them.
 	b := make([]byte, 12)
 	binary.BigEndian.PutUint16(b[4:], 2)
-	b = append(b, encodeName("_familytv._tcp.local.")...)
+	b = append(b, encodeName("_montessori._tcp.local.")...)
 	b = binary.BigEndian.AppendUint16(binary.BigEndian.AppendUint16(b, typePTR), classIN)
-	b = append(b, byte(len("FamilyTV on Kitchen PC")))
-	b = append(b, "FamilyTV on Kitchen PC"...)
+	b = append(b, byte(len("Montessori on Kitchen PC")))
+	b = append(b, "Montessori on Kitchen PC"...)
 	b = append(b, 0xC0, 12)
 	b = binary.BigEndian.AppendUint16(binary.BigEndian.AppendUint16(b, typeSRV), classIN)
 	reply, _ := testService().Answer(b)

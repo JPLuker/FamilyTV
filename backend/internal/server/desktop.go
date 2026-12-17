@@ -28,18 +28,18 @@ type DesktopOptions struct {
 	CertFingerprint string
 	// VideoTools downloads FFmpeg when it's missing.
 	VideoTools *VideoTools
-	// Autostart reports and changes whether FamilyTV starts with the computer.
+	// Autostart reports and changes whether Montessori starts with the computer.
 	Autostart    func() bool
 	SetAutostart func(bool) error
-	// Stop ends FamilyTV until it's opened again or the computer restarts.
+	// Stop ends Montessori until it's opened again or the computer restarts.
 	// Remove also takes the program off this computer; the family's data
 	// goes too only when deleteData is true.
 	Stop   func()
 	Remove func(deleteData bool) error
-	// ControlToken lets a newer copy of FamilyTV on this computer stop this
+	// ControlToken lets a newer copy of Montessori on this computer stop this
 	// one before replacing it. It's kept in a file only this user can read.
 	ControlToken string
-	// Packaged names the package manager that installed FamilyTV ("deb"),
+	// Packaged names the package manager that installed Montessori ("deb"),
 	// or is "" for the double-click app that installs itself.
 	Packaged string
 	// Firewall reports whether this computer's firewall may block phones and TVs.
@@ -50,7 +50,7 @@ type DesktopOptions struct {
 type Firewall struct {
 	// Name is "ufw" or "firewalld" when one is on, or "".
 	Name string `json:"name,omitempty"`
-	// Opened is true when FamilyTV's installer let the local network in.
+	// Opened is true when Montessori's installer let the local network in.
 	Opened bool `json:"opened,omitempty"`
 	// Command lets phones and TVs in, typed in a terminal.
 	Command string `json:"command,omitempty"`
@@ -212,7 +212,7 @@ func (s *Server) mediaPlaces(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.Method == "GET" {
 		status, problem := s.videoToolsStatus()
-		write(w, 200, map[string]any{"places": computerPlaces(), "current": os.Getenv("FAMILYTV_MEDIA_DIR"), "video_tools": status == "ready", "video_tools_status": status, "video_tools_error": problem, "video_tools_dir": os.Getenv("FAMILYTV_FFMPEG_DIR"), "video_tools_offer": s.videoToolsOffer(), "system": runtime.GOOS})
+		write(w, 200, map[string]any{"places": computerPlaces(), "current": os.Getenv("MONTESSORI_MEDIA_DIR"), "video_tools": status == "ready", "video_tools_status": status, "video_tools_error": problem, "video_tools_dir": os.Getenv("MONTESSORI_FFMPEG_DIR"), "video_tools_offer": s.videoToolsOffer(), "system": runtime.GOOS})
 		return
 	}
 	var input struct {
@@ -244,7 +244,7 @@ func (s *Server) mediaPlaces(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	os.Setenv("FAMILYTV_MEDIA_DIR", path)
+	os.Setenv("MONTESSORI_MEDIA_DIR", path)
 	previous := s.data.LibraryFolder
 	s.data.LibraryFolder = ""
 	if err := s.persist(); err != nil {
@@ -274,7 +274,7 @@ func (s *Server) desktopInfo(r *http.Request) map[string]any {
 	}
 	return map[string]any{
 		"firewall":      firewall,
-		"media_dir":     os.Getenv("FAMILYTV_MEDIA_DIR"),
+		"media_dir":     os.Getenv("MONTESSORI_MEDIA_DIR"),
 		"phone_address": phone,
 		"video_tools":   !videoToolsMissing(),
 		"system":        runtime.GOOS,
@@ -306,7 +306,7 @@ func (s *Server) videoToolsOffer() *VideoToolsBuild {
 
 // computerControl handles the computer app's own buttons: downloading FFmpeg
 // (only when the parent confirms it), starting with the computer, stopping
-// and removing FamilyTV. All but the FFmpeg download work only from the
+// and removing Montessori. All but the FFmpeg download work only from the
 // computer itself.
 func (s *Server) computerControl(w http.ResponseWriter, r *http.Request) {
 	if s.desktop == nil {
@@ -315,7 +315,7 @@ func (s *Server) computerControl(w http.ResponseWriter, r *http.Request) {
 	}
 	action := strings.TrimPrefix(r.URL.Path, "/api/computer/")
 	if action == "quit" {
-		token := r.Header.Get("X-FamilyTV-Control")
+		token := r.Header.Get("X-Montessori-Control")
 		if !fromThisComputer(r) || s.desktop.ControlToken == "" || subtle.ConstantTimeCompare([]byte(token), []byte(s.desktop.ControlToken)) != 1 || s.desktop.Stop == nil {
 			write(w, 403, map[string]string{"error": "Not allowed."})
 			return

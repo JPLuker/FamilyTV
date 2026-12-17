@@ -1,4 +1,4 @@
-package com.jpluker.familytv;
+package com.jpluker.montessori;
 
 import android.net.http.SslCertificate;
 import android.os.Build;
@@ -35,7 +35,7 @@ import org.json.JSONObject;
  */
 final class ServerTrust {
     static final int ITERATIONS = 60000;
-    static final String LABEL = "familytv-pair-v1|";
+    static final String LABEL = "montessori-pair-v1|";
 
     /** Something went wrong that the person at the TV can act on. */
     static class Problem extends IOException {
@@ -205,7 +205,7 @@ final class ServerTrust {
         conn = open(origin + "/api/health", recorder);
         String seen;
         try {
-            if (conn.getResponseCode() != 200 || !"FamilyTV".equals(new JSONObject(read(conn, false)).optString("service")))
+            if (conn.getResponseCode() != 200 || !"Montessori".equals(new JSONObject(read(conn, false)).optString("service")))
                 throw new Problem("That address isn't a Montessori computer.");
             seen = recorder.seen;
         } catch (org.json.JSONException e) {

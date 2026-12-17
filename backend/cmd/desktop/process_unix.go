@@ -10,7 +10,7 @@ import (
 	"syscall"
 )
 
-// startDetached starts FamilyTV in its own session, so closing the terminal
+// startDetached starts Montessori in its own session, so closing the terminal
 // or window it was opened from doesn't stop it.
 func startDetached(program string, args ...string) error {
 	cmd := exec.Command(program, args...)
@@ -32,11 +32,11 @@ func deleteAfterExit(folders []string) error {
 	return nil
 }
 
-// showError prints the message and, when FamilyTV was opened by a
+// showError prints the message and, when Montessori was opened by a
 // double-click, shows it in a window too.
 func showError(message string) {
 	println("Montessori couldn't start:", message)
-	if os.Getenv("FAMILYTV_NO_DIALOG") != "" {
+	if os.Getenv("MONTESSORI_NO_DIALOG") != "" {
 		return
 	}
 	text := "Montessori couldn't start.\n\n" + message

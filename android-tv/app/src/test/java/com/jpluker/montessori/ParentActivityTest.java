@@ -1,4 +1,4 @@
-package com.jpluker.familytv;
+package com.jpluker.montessori;
 
 import android.content.Intent;
 import android.net.Uri;
@@ -23,13 +23,13 @@ public class ParentActivityTest {
     }
 
     @Test public void dashboardOpensInsideTheApp() {
-        String server = "https://familytv.example";
+        String server = "https://montessori.example";
         ParentActivity activity = open(server);
         WebView dashboard = (WebView) ((ViewGroup) activity.findViewById(android.R.id.content)).getChildAt(0);
         assertEquals(server + "/?parent-mode=1", shadowOf(dashboard).getLastLoadedUrl());
         assertTrue(activity.sameServer(Uri.parse(server + "/api/facts")));
-        assertFalse(activity.sameServer(Uri.parse("https://familytv.example.evil/")));
-        assertFalse(activity.sameServer(Uri.parse("http://familytv.example/")));
+        assertFalse(activity.sameServer(Uri.parse("https://montessori.example.evil/")));
+        assertFalse(activity.sameServer(Uri.parse("http://montessori.example/")));
     }
 
     @Test public void refusesAPlainHttpServer() {

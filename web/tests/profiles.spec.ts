@@ -355,7 +355,7 @@ test('parent can edit, export and remove a returning child profile',async({page,
   await phone.goto('/#pair-tv='+challenge)
   await phone.getByRole('button',{name:'Viewing session for Robin'}).click()
   await phone.getByRole('button',{name:'Start session'}).click()
-  const tvContext=await browser.newContext({userAgent:'FamilyTV-AndroidTV'})
+  const tvContext=await browser.newContext({userAgent:'Montessori-AndroidTV'})
   const tv=await tvContext.newPage()
   expect((await tv.request.put(sessionPath+'/pair',{data:{challenge}})).status()).toBe(401)
   await phone.getByLabel('New screen name').fill('Bedroom TV')
@@ -374,7 +374,7 @@ test('parent can edit, export and remove a returning child profile',async({page,
   await tv.keyboard.press('Enter')
   await nativeRequest
   expect((await tv.request.post('/api/watch/join',{data:{code:tvSecret}})).status()).toBe(403)
-  await tv.evaluate(()=>window.dispatchEvent(new Event('familytv-player-back')))
+  await tv.evaluate(()=>window.dispatchEvent(new Event('montessori-player-back')))
   await expect(choice).toBeFocused()
   await phone.getByRole('button',{name:'End now'}).click()
   await expect(tv.getByRole('heading',{name:'Viewing time is over'})).toBeVisible()
@@ -774,7 +774,7 @@ test('a parent adds credited pictures, and a child plays Picture Detective and M
 })
 
 test.describe('Android handheld viewer', () => {
-  test.use({userAgent:'FamilyTV-AndroidTV FamilyTV-Handheld',hasTouch:true,viewport:{width:390,height:730}})
+  test.use({userAgent:'Montessori-AndroidTV Montessori-Handheld',hasTouch:true,viewport:{width:390,height:730}})
   test('keeps native playback available to touch after rotation', async ({page}) => {
     const clip={id:'clip',title:'Nature walk',subject:'Nature',duration_seconds:60,captions:true}
     await page.route('**/api/watch', route=>route.fulfill({json:{

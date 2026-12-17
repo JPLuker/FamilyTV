@@ -2,7 +2,7 @@ package server
 
 import "net/http"
 
-// Features are the parts of FamilyTV a household chose in setup. A part that
+// Features are the parts of Montessori a household chose in setup. A part that
 // is off is hidden in the dashboard, and the server keeps it off the child's
 // screen too. A household that set up before this choice existed has all on.
 type Features struct {

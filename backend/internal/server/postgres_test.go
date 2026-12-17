@@ -14,7 +14,8 @@ import (
 )
 
 func TestPostgresImportAndConcurrentUpdates(t *testing.T) {
-	dsn := os.Getenv("FAMILYTV_TEST_DATABASE_URL")
+	AdoptOldSettings()
+	dsn := os.Getenv("MONTESSORI_TEST_DATABASE_URL")
 	if dsn == "" {
 		t.Skip("requires PostgreSQL test database")
 	}
@@ -27,7 +28,7 @@ func TestPostgresImportAndConcurrentUpdates(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer admin.Close()
-	schema := "familytv_test_" + strings.ToLower(token()[:12])
+	schema := "montessori_test_" + strings.ToLower(token()[:12])
 	schema = strings.ReplaceAll(schema, "-", "_")
 	if _, err = admin.Exec("CREATE SCHEMA " + schema); err != nil {
 		t.Fatal(err)
@@ -57,7 +58,7 @@ func TestPostgresImportAndConcurrentUpdates(t *testing.T) {
 	defer closeDB()
 	call := func(h http.Handler, method, body string) *httptest.ResponseRecorder {
 		r := httptest.NewRequest(method, "/api/profiles", strings.NewReader(body))
-		r.AddCookie(&http.Cookie{Name: "familytv_admin", Value: "existing"})
+		r.AddCookie(&http.Cookie{Name: "montessori_admin", Value: "existing"})
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, r)
 		return w

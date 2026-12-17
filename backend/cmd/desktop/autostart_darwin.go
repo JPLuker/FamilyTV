@@ -7,12 +7,12 @@ import (
 	"path/filepath"
 )
 
-// On a Mac, FamilyTV starts when the user logs in through a launch agent in
+// On a Mac, Montessori starts when the user logs in through a launch agent in
 // their own Library folder. macOS shows it under Login Items as a
 // background item, where it can also be turned off.
 func agentPath() string {
 	home, _ := os.UserHomeDir()
-	return filepath.Join(home, "Library", "LaunchAgents", "com.familytv.computer.plist")
+	return filepath.Join(home, "Library", "LaunchAgents", "com.montessori.computer.plist")
 }
 
 func escape(s string) string {
@@ -27,7 +27,7 @@ func agent(program string) string {
 <plist version="1.0">
 <dict>
 	<key>Label</key>
-	<string>com.familytv.computer</string>
+	<string>com.montessori.computer</string>
 	<key>ProgramArguments</key>
 	<array>
 		<string>` + escape(program) + `</string>

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Builds the FamilyTV computer app as a .deb for Debian, Ubuntu, elementary OS,
+# Builds the Montessori computer app as a .deb for Debian, Ubuntu, elementary OS,
 # Mint and Pop!_OS, into dist-deb/.
 #   scripts/build-deb.sh              amd64 and arm64
 #   scripts/build-deb.sh amd64        one
-# The package puts the program in /usr/lib/familytv and adds FamilyTV to the
-# app menu. Opening it from the menu starts FamilyTV in the background for that
+# The package puts the program in /usr/lib/montessori and adds Montessori to the
+# app menu. Opening it from the menu starts Montessori in the background for that
 # user and sets it to start when they log in, as the double-click app does.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -12,7 +12,7 @@ version=$(sed -n 's/.*"version": "\(.*\)".*/\1/p' web/package.json | head -n1)
 arches=("$@")
 ((${#arches[@]})) || arches=(amd64 arm64)
 
-if [[ ! -f web/dist/index.html || ${FAMILYTV_REBUILD_WEB:-} = 1 ]]; then
+if [[ ! -f web/dist/index.html || ${MONTESSORI_REBUILD_WEB:-} = 1 ]]; then
   (cd web && npm ci --no-audit --no-fund && npm run build)
 fi
 embed=backend/internal/webui/dist
@@ -23,60 +23,62 @@ trap 'find "$embed" -mindepth 1 ! -name README.txt -exec rm -rf {} +' EXIT
 out=dist-deb
 rm -rf "$out" && mkdir -p "$out"
 for arch in "${arches[@]}"; do
-  root="$out/familytv_${version}_$arch"
-  mkdir -p "$root/DEBIAN" "$root/usr/lib/familytv" "$root/usr/bin" "$root/usr/share/applications" \
-    "$root/usr/share/icons/hicolor/192x192/apps" "$root/usr/share/icons/hicolor/512x512/apps" "$root/usr/share/doc/familytv"
+  root="$out/montessori_${version}_$arch"
+  mkdir -p "$root/DEBIAN" "$root/usr/lib/montessori" "$root/usr/bin" "$root/usr/share/applications" \
+    "$root/usr/share/icons/hicolor/192x192/apps" "$root/usr/share/icons/hicolor/512x512/apps" "$root/usr/share/doc/montessori"
   (cd backend && CGO_ENABLED=0 GOOS=linux GOARCH=$arch go build -trimpath \
-    -ldflags "-s -w -X main.version=$version -X main.packaged=deb" -o "../$root/usr/lib/familytv/FamilyTV" ./cmd/desktop)
-  ln -s ../lib/familytv/FamilyTV "$root/usr/bin/familytv"
-  cp web/public/icon-192.png "$root/usr/share/icons/hicolor/192x192/apps/familytv.png"
-  cp web/public/icon-512.png "$root/usr/share/icons/hicolor/512x512/apps/familytv.png"
-  cat > "$root/usr/share/applications/familytv.desktop" <<'EOF'
+    -ldflags "-s -w -X main.version=$version -X main.packaged=deb" -o "../$root/usr/lib/montessori/Montessori" ./cmd/desktop)
+  ln -s ../lib/montessori/Montessori "$root/usr/bin/montessori"
+  cp web/public/icon-192.png "$root/usr/share/icons/hicolor/192x192/apps/montessori.png"
+  cp web/public/icon-512.png "$root/usr/share/icons/hicolor/512x512/apps/montessori.png"
+  cat > "$root/usr/share/applications/montessori.desktop" <<'EOF'
 [Desktop Entry]
 Type=Application
 Name=Montessori
 Comment=Open the Montessori dashboard
-Exec=/usr/lib/familytv/FamilyTV
-Icon=familytv
+Exec=/usr/lib/montessori/Montessori
+Icon=montessori
 Terminal=false
 Categories=AudioVideo;Video;
 EOF
-  cat > "$root/usr/share/doc/familytv/copyright" <<'EOF'
+  cat > "$root/usr/share/doc/montessori/copyright" <<'EOF'
 Montessori (formerly FamilyTV)
-Source: https://github.com/JPLuker/FamilyTV
+Source: https://github.com/JPLuker/Montessori
 
 The app icon is Google's Material Design play-circle icon, under the
 Apache License 2.0. See web/public/ICON-LICENSE.txt in the source.
 EOF
-  cp docs/desktop/READ-ME-FIRST.txt "$root/usr/share/doc/familytv/"
+  cp docs/desktop/READ-ME-FIRST.txt "$root/usr/share/doc/montessori/"
   size=$(du -sk "$root/usr" | cut -f1)
   cat > "$root/DEBIAN/control" <<EOF
-Package: familytv
+Package: montessori
 Version: $version
 Architecture: $arch
-Maintainer: Montessori <familytv@users.noreply.github.com>
+Maintainer: Montessori <montessori@users.noreply.github.com>
 Installed-Size: $size
 Section: video
 Priority: optional
+Replaces: familytv
+Conflicts: familytv
 Recommends: ffmpeg
 Suggests: yt-dlp
-Homepage: https://github.com/JPLuker/FamilyTV
+Homepage: https://github.com/JPLuker/Montessori
 Description: Parent-approved videos for your TVs and phones
  Montessori runs on this computer and plays only the videos a parent approves
  on TVs, tablets and phones at home or in a classroom. Open it from the app
  menu to set it up. It keeps running in the background and starts when you
  log in.
 EOF
-  # Phones and TVs reach FamilyTV over the home or school network, so the
+  # Phones and TVs reach Montessori over the home or school network, so the
   # installer lets them through the computer's firewall: only from private
-  # network addresses, only on the ports FamilyTV uses (the program only uses
+  # network addresses, only on the ports Montessori uses (the program only uses
   # these when installed from this package), and the rules go on removal.
-  # /var/lib/familytv/firewall notes which firewall was opened, for the
+  # /var/lib/montessori/firewall notes which firewall was opened, for the
   # dashboard and for removal.
   firewall_rules='nets="10.0.0.0/8 172.16.0.0/12 192.168.0.0/16"
 ufw_ports="18080:18083 18443:18445"
 firewalld_ports="18080-18083 18443-18445"
-note=/var/lib/familytv/firewall'
+note=/var/lib/montessori/firewall'
   cat > "$root/DEBIAN/postinst" <<EOF
 #!/bin/sh
 set -e
@@ -85,14 +87,14 @@ EOF
   cat >> "$root/DEBIAN/postinst" <<'EOF'
 if command -v update-desktop-database >/dev/null 2>&1; then update-desktop-database -q /usr/share/applications || true; fi
 if command -v gtk-update-icon-cache >/dev/null 2>&1; then gtk-update-icon-cache -q -t /usr/share/icons/hicolor || true; fi
-mkdir -p /var/lib/familytv
+mkdir -p /var/lib/montessori
 : > "$note.new"
 # ufw keeps rules while it's off, so they work if it's turned on later.
 if command -v ufw >/dev/null 2>&1; then
   added=yes
   for net in $nets; do
     for ports in $ufw_ports; do
-      ufw allow from "$net" to any port "$ports" proto tcp comment FamilyTV >/dev/null 2>&1 || added=no
+      ufw allow from "$net" to any port "$ports" proto tcp comment Montessori >/dev/null 2>&1 || added=no
     done
   done
   # The note tells the dashboard the ports are open, so only write it if they are.
@@ -111,13 +113,13 @@ fi
 mv "$note.new" "$note"
 exit 0
 EOF
-  # On removal, stop FamilyTV for every user and take away the log-in entries
+  # On removal, stop Montessori for every user and take away the log-in entries
   # that point at this package's program. Families' data stays in their homes.
   cat > "$root/DEBIAN/prerm" <<'EOF'
 #!/bin/sh
 set -e
 if [ "$1" = remove ]; then
-  pkill -f '^/usr/lib/familytv/FamilyTV --background' 2>/dev/null || true
+  pkill -f '^/usr/lib/montessori/Montessori --background' 2>/dev/null || true
 fi
 exit 0
 EOF
@@ -145,11 +147,11 @@ if [ "$1" = remove ] || [ "$1" = purge ]; then
       firewall-cmd --reload >/dev/null 2>&1 || true
     fi
     rm -f "$note"
-    rmdir /var/lib/familytv 2>/dev/null || true
+    rmdir /var/lib/montessori 2>/dev/null || true
   fi
-  for entry in /home/*/.config/autostart/familytv.desktop /root/.config/autostart/familytv.desktop; do
+  for entry in /home/*/.config/autostart/montessori.desktop /root/.config/autostart/montessori.desktop; do
     [ -f "$entry" ] || continue
-    if grep -q '^Exec="/usr/lib/familytv/FamilyTV" --background$' "$entry"; then rm -f "$entry"; fi
+    if grep -q '^Exec="/usr/lib/montessori/Montessori" --background$' "$entry"; then rm -f "$entry"; fi
   done
   if command -v update-desktop-database >/dev/null 2>&1; then update-desktop-database -q /usr/share/applications || true; fi
 fi

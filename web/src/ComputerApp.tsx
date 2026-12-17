@@ -34,7 +34,7 @@ export default function ComputerApp({onExpired}:{onExpired:()=>void}){
   </details>
   if(ended==='removed')return <details id="computer-app" open><summary className="setting-row"><span className="row-icon" aria-hidden="true">🖥️</span><span className="row-text"><strong>Montessori on this computer</strong><span>Start-up, stop, or remove Montessori</span></span></summary>
     <p role="status"><strong>Montessori is removed from this computer.</strong> Your videos weren't touched.</p>
-    <p>{deleteData?'Your profiles, history and settings were deleted too. ':'Your profiles, history and settings are kept, in case you install Montessori again. '}{computer.packaged==='deb'?<>To take the program itself off, run <code>sudo apt remove familytv</code>.</>:'You can also delete the Montessori file you downloaded.'}</p>
+    <p>{deleteData?'Your profiles, history and settings were deleted too. ':'Your profiles, history and settings are kept, in case you install Montessori again. '}{computer.packaged==='deb'?<>To take the program itself off, run <code>sudo apt remove montessori</code>.</>:'You can also delete the Montessori file you downloaded.'}</p>
   </details>
   return <details id="computer-app"><summary className="setting-row"><span className="row-icon" aria-hidden="true">🖥️</span><span className="row-text"><strong>Montessori on this computer</strong><span>Start-up, stop, or remove Montessori</span></span></summary>
     <p>Montessori is running. It keeps running after you close this page, so phones and TVs can use it while this computer is on.</p>
@@ -45,7 +45,7 @@ export default function ComputerApp({onExpired}:{onExpired:()=>void}){
         <button className="quiet" disabled={busy} onClick={()=>setRemoving(true)}>Remove Montessori from this computer</button>
       </div>}
       {removing&&<fieldset><legend>Remove Montessori from this computer?</legend>
-        <p>Montessori stops, won't start with this computer, and {computer.packaged==='deb'?'FFmpeg is deleted. The program stays until you remove the familytv package':'its program is deleted'}. Phones and TVs won't be able to use it. Your videos aren't touched.</p>
+        <p>Montessori stops, won't start with this computer, and {computer.packaged==='deb'?'FFmpeg is deleted. The program stays until you remove the montessori package':'its program is deleted'}. Phones and TVs won't be able to use it. Your videos aren't touched.</p>
         <label className="toggle"><input type="checkbox" checked={deleteData} disabled={busy} onChange={e=>setDeleteData(e.target.checked)}/> Also delete profiles, viewing history and settings</label>
         <button className="danger" disabled={busy} onClick={async()=>{if(await act('remove',{delete_data:deleteData}))setEnded('removed')}}>Remove Montessori</button>
         <button disabled={busy} onClick={()=>{setRemoving(false);setDeleteData(false)}}>Cancel</button>

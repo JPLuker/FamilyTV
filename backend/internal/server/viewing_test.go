@@ -14,7 +14,7 @@ import (
 
 func TestViewingSessionBoundaries(t *testing.T) {
 	root := t.TempDir()
-	t.Setenv("FAMILYTV_MEDIA_DIR", root)
+	t.Setenv("MONTESSORI_MEDIA_DIR", root)
 	path := filepath.Join(root, "one.mp4")
 	if err := os.WriteFile(path, []byte("media"), 0600); err != nil {
 		t.Fatal(err)
@@ -39,7 +39,7 @@ func TestViewingSessionBoundaries(t *testing.T) {
 	hidden.Review = Review{}
 	s.data.Media = []Media{m, long, hidden}
 	s.data.Sessions["admin"] = time.Now().Add(time.Hour).Unix()
-	admin := &http.Cookie{Name: "familytv_admin", Value: "admin"}
+	admin := &http.Cookie{Name: "montessori_admin", Value: "admin"}
 	h := s.Routes()
 	call := func(method, path string, body any, c *http.Cookie) *httptest.ResponseRecorder {
 		b, err := json.Marshal(body)
@@ -131,7 +131,7 @@ func TestActiveResponseChecksRevocation(t *testing.T) {
 
 func TestIndependentProfilePolicyAndRevocation(t *testing.T) {
 	root := t.TempDir()
-	t.Setenv("FAMILYTV_MEDIA_DIR", root)
+	t.Setenv("MONTESSORI_MEDIA_DIR", root)
 	path := filepath.Join(root, "lesson.mp4")
 	if err := os.WriteFile(path, []byte("fixture"), 0600); err != nil {
 		t.Fatal(err)
@@ -152,8 +152,8 @@ func TestIndependentProfilePolicyAndRevocation(t *testing.T) {
 		s.data.Viewing[p.ID] = Viewing{Profile: p.ID, CookieHash: secretHash(p.ID), Deadline: deadline, JoinHash: secretHash("pending-" + p.ID), JoinUntil: deadline}
 	}
 	s.data.Sessions["parent"] = time.Now().Add(time.Hour).Unix()
-	admin := &http.Cookie{Name: "familytv_admin", Value: "parent"}
-	child := func(id string) *http.Cookie { return &http.Cookie{Name: "familytv_viewer", Value: id} }
+	admin := &http.Cookie{Name: "montessori_admin", Value: "parent"}
+	child := func(id string) *http.Cookie { return &http.Cookie{Name: "montessori_viewer", Value: id} }
 	routes := s.Routes()
 	call := func(cookie *http.Cookie, method, path, body string) *httptest.ResponseRecorder {
 		r := httptest.NewRequest(method, path, strings.NewReader(body))
@@ -197,7 +197,7 @@ func TestOpeningViewerLinkSignsOutSharedParentBrowser(t *testing.T) {
 	s.data.Profiles = []ChildProfile{{ID: "p"}}
 	s.data.Viewing = map[string]Viewing{"p": {Profile: "p", JoinHash: secretHash("link"), JoinUntil: expiry.UnixMilli()}}
 	r := httptest.NewRequest("POST", "/api/watch/join", strings.NewReader(`{"code":"link"}`))
-	r.AddCookie(&http.Cookie{Name: "familytv_admin", Value: "shared"})
+	r.AddCookie(&http.Cookie{Name: "montessori_admin", Value: "shared"})
 	w := httptest.NewRecorder()
 	s.Routes().ServeHTTP(w, r)
 	if w.Code != 200 {

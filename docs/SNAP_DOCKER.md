@@ -20,7 +20,7 @@ Remove the Snap and install Docker Engine from Docker's apt repository by follow
 docker compose -f compose.yaml -f compose.snap.yaml up -d
 ```
 
-`compose.snap.yaml` changes one thing, for the API container only: Docker skips the switch to `docker-default`. The container keeps `no-new-privileges`, runs as the unprivileged `familytv` user, and stays inside the Snap's own confinement. The database container is not changed.
+`compose.snap.yaml` changes one thing, for the API container only: Docker skips the switch to `docker-default`. The container keeps `no-new-privileges`, runs as the unprivileged `montessori` user, and stays inside the Snap's own confinement. The database container is not changed.
 
 To check that the override is in effect:
 

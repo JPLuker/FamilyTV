@@ -23,7 +23,7 @@ type factHarness struct {
 
 func newFactHarness(t *testing.T) *factHarness {
 	root := t.TempDir()
-	t.Setenv("FAMILYTV_MEDIA_DIR", root)
+	t.Setenv("MONTESSORI_MEDIA_DIR", root)
 	if err := os.WriteFile(filepath.Join(root, "one.mp4"), []byte("media"), 0600); err != nil {
 		t.Fatal(err)
 	}
@@ -42,7 +42,7 @@ func newFactHarness(t *testing.T) *factHarness {
 	plants.ID, plants.Title, plants.Review = "plants", "Seeds", Review{Profiles: []string{"class"}, Subject: "Plants"}
 	other.ID, other.Title, other.Review = "other", "Not approved", Review{Subject: "Space"}
 	s.data.Media = []Media{space, plants, other}
-	return &factHarness{t, s, s.Routes(), &http.Cookie{Name: "familytv_admin", Value: "admin"}}
+	return &factHarness{t, s, s.Routes(), &http.Cookie{Name: "montessori_admin", Value: "admin"}}
 }
 func (f *factHarness) call(method, path string, body any, c *http.Cookie) *httptest.ResponseRecorder {
 	var b []byte
@@ -79,7 +79,7 @@ func (f *factHarness) join(profile string) *http.Cookie {
 	w := f.call("POST", "/api/watch/join", map[string]string{"code": started.Code}, nil)
 	f.ok(w, 200, nil)
 	for _, c := range w.Result().Cookies() {
-		if c.Name == "familytv_viewer" {
+		if c.Name == "montessori_viewer" {
 			return c
 		}
 	}

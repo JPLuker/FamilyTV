@@ -14,14 +14,14 @@ import FactImage from './FactImage'
 import Arcade,{type ArcadeMenu} from './Arcade'
 import ArtPlaceholder from './ArtPlaceholder'
 import InstallHint from './InstallHint'
-const nativePlayer=navigator.userAgent.includes('FamilyTV-AndroidTV')
-const nativeTV=nativePlayer && !navigator.userAgent.includes('FamilyTV-Handheld')
+const nativePlayer=navigator.userAgent.includes('Montessori-AndroidTV')
+const nativeTV=nativePlayer && !navigator.userAgent.includes('Montessori-Handheld')
 const joinCode=location.pathname==='/watch'?location.hash.slice(1):''
 if(joinCode)history.replaceState(null,'','/watch')
 let joining:Promise<unknown>|undefined
 // After a session ends here, the screen keeps saying goodnight for an hour, even
 // if the page is reloaded, so the ending never turns into a way to start again.
-const endedKey='familytv-ended-at'
+const endedKey='montessori-ended-at'
 const endedRecently=()=>Date.now()-Number(localStorage.getItem(endedKey)||0)<60*60*1000
 // A stable order within a session keeps polling and remote focus predictable.
 function subjectOrder(seed:string, name:string){
@@ -243,19 +243,19 @@ export default function Viewer(){
   useEffect(()=>{
     const back=(event:Event)=>{if(goBack())event.preventDefault()}
     const leavePlayer=()=>{const id=current?.id||explicitPlay.current;if(id)void action('leave',id);else void refresh()}
-    window.addEventListener('familytv-player-back',leavePlayer)
-    window.addEventListener('familytv-back',back)
-    return ()=>{window.removeEventListener('familytv-back',back);window.removeEventListener('familytv-player-back',leavePlayer)}
+    window.addEventListener('montessori-player-back',leavePlayer)
+    window.addEventListener('montessori-back',back)
+    return ()=>{window.removeEventListener('montessori-back',back);window.removeEventListener('montessori-player-back',leavePlayer)}
   })
   const nested=Boolean(current)
   useEffect(()=>{
-    if(nested && !history.state?.familytvViewer)history.pushState({familytvViewer:true},'',location.href)
-    if(!nested && history.state?.familytvViewer)history.back()
+    if(nested && !history.state?.montessoriViewer)history.pushState({montessoriViewer:true},'',location.href)
+    if(!nested && history.state?.montessoriViewer)history.back()
   },[nested])
   useEffect(()=>{
     function pop(){
       if(!nested)return
-      if(goBack()&&!history.state?.familytvViewer)history.pushState({familytvViewer:true},'',location.href)
+      if(goBack()&&!history.state?.montessoriViewer)history.pushState({montessoriViewer:true},'',location.href)
     }
     window.addEventListener('popstate',pop)
     return ()=>window.removeEventListener('popstate',pop)

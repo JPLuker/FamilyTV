@@ -1,4 +1,4 @@
-package com.jpluker.familytv;
+package com.jpluker.montessori;
 
 import android.net.http.SslCertificate;
 import android.net.http.SslError;
@@ -17,7 +17,7 @@ import static org.junit.Assert.*;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
 public class ServerTrustTest {
-    // A certificate made by the FamilyTV computer app, and its fingerprint.
+    // A certificate made by the Montessori computer app, and its fingerprint.
     private static final String CERT = ""
             + "-----BEGIN CERTIFICATE-----\n"
             + "MIIBgjCCASigAwIBAgIPB2LunIvdeQYAgpLHrZyjMAoGCCqGSM49BAMCMCQxIjAg\n"
@@ -43,9 +43,9 @@ public class ServerTrustTest {
         assertEquals("e9c0f8b575cbfcb42ab3b78ecc87efa3b011d9a5d10b09fa4e96f240bf6a82f5", secret);
         byte[] nonce = new byte[32];
         Arrays.fill(nonce, (byte) 7);
-        assertEquals("2956e70cebf3669966a1e4a3312d3f6bb7f56d1718cae69b6d369cf51694554c",
+        assertEquals("3aa88e65631cd429076da237cd02131cc1ae45a9ca03e66649cddcbf12ad51cd",
                 ServerTrust.hex(ServerTrust.proof(secret, nonce, "00ff", "tv")));
-        assertEquals("725e11bf48349515071efdcb2b63887942fb26e3ab25b9fe2c19a712253dbfbf",
+        assertEquals("c447bbbda5e30fc8e287ea39a200903e21a522d72f0c5006cd82b4058629ca15",
                 ServerTrust.hex(ServerTrust.proof(secret, nonce, "00ff", "server")));
     }
 

@@ -298,7 +298,7 @@ func (s *Server) joinViewing(w http.ResponseWriter, r *http.Request) {
 func (s *Server) finishExchange(w http.ResponseWriter, r *http.Request, cookie string, maxAge int, save func() bool) {
 	// A parent may open the viewer link on the same browser and hand it to a child.
 	// Drop that browser's parent session in the same write as the code exchange.
-	parent, _ := r.Cookie("familytv_admin")
+	parent, _ := r.Cookie("montessori_admin")
 	var parentExpiry int64
 	if parent != nil {
 		parentExpiry = s.data.Sessions[parent.Value]
@@ -306,16 +306,16 @@ func (s *Server) finishExchange(w http.ResponseWriter, r *http.Request, cookie s
 	}
 	if save() {
 		if parent != nil {
-			http.SetCookie(w, &http.Cookie{Name: "familytv_admin", Path: "/", MaxAge: -1, HttpOnly: true, Secure: s.secureCookies, SameSite: http.SameSiteStrictMode})
+			http.SetCookie(w, &http.Cookie{Name: "montessori_admin", Path: "/", MaxAge: -1, HttpOnly: true, Secure: s.secureCookies, SameSite: http.SameSiteStrictMode})
 		}
-		http.SetCookie(w, &http.Cookie{Name: "familytv_viewer", Value: cookie, MaxAge: maxAge, Path: "/api/watch", HttpOnly: true, Secure: s.secureCookies, SameSite: http.SameSiteStrictMode})
+		http.SetCookie(w, &http.Cookie{Name: "montessori_viewer", Value: cookie, MaxAge: maxAge, Path: "/api/watch", HttpOnly: true, Secure: s.secureCookies, SameSite: http.SameSiteStrictMode})
 		write(w, 200, map[string]bool{"joined": true})
 	} else if parentExpiry != 0 {
 		s.data.Sessions[parent.Value] = parentExpiry
 	}
 }
 func (s *Server) viewer(r *http.Request) (Viewing, ChildProfile, bool) {
-	c, e := r.Cookie("familytv_viewer")
+	c, e := r.Cookie("montessori_viewer")
 	if e != nil {
 		return Viewing{}, ChildProfile{}, false
 	}

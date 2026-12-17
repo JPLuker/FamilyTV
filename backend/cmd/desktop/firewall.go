@@ -10,22 +10,22 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JPLuker/FamilyTV/backend/internal/server"
+	"github.com/JPLuker/Montessori/backend/internal/server"
 )
 
 // The .deb's installer opens these ports to the local network when a
-// firewall is on, and FamilyTV installed that way only uses these ports.
+// firewall is on, and Montessori installed that way only uses these ports.
 var (
 	packagedPorts    = []int{18080, 18081, 18082, 18083}
 	packagedTLSPorts = []int{18443, 18444, 18445}
 )
 
 // firewallMarker is written by the .deb's installer and names the firewalls it
-// opened FamilyTV's ports in ("ufw", "firewalld"), one a line.
-const firewallMarker = "/var/lib/familytv/firewall"
+// opened Montessori's ports in ("ufw", "firewalld"), one a line.
+const firewallMarker = "/var/lib/montessori/firewall"
 
 // firewallCheck tells the dashboard when this computer's firewall is likely to
-// stop phones and TVs reaching FamilyTV, and the one command that lets them in.
+// stop phones and TVs reaching Montessori, and the one command that lets them in.
 // It can only see whether a firewall is on, not its rules (reading those needs
 // an administrator), so it trusts the installer's note that the ports are open.
 func firewallCheck(port, tlsPort int) func() server.Firewall {

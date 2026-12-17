@@ -8,7 +8,7 @@ web/dist/
 web/test-results/
 web/playwright-report/
 /media/
-/familytv-backup-*/
+/montessori-backup-*/
 
 android-tv/.gradle/
 android-tv/**/build/

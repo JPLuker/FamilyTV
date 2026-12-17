@@ -51,7 +51,7 @@ func contentType(path string) string {
 	return ""
 }
 func openMedia(path string) (*os.File, os.FileInfo, error) {
-	dir := os.Getenv("FAMILYTV_MEDIA_DIR")
+	dir := os.Getenv("MONTESSORI_MEDIA_DIR")
 	if rest, ok := strings.CutPrefix(path, downloadPrefix); ok {
 		// Downloaded videos sit flat in their own writable folder.
 		dir, path = downloadDir(), rest

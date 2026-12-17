@@ -1,5 +1,5 @@
 // Package mdns announces one DNS-SD service on the home network, so the
-// FamilyTV app on a TV can find the computer app without an address typed in.
+// Montessori app on a TV can find the computer app without an address typed in.
 // It answers only questions about its own service and never forwards anything.
 package mdns
 
@@ -26,11 +26,11 @@ const (
 
 var group = &net.UDPAddr{IP: net.IPv4(224, 0, 0, 251), Port: 5353}
 
-// Service is what FamilyTV announces.
+// Service is what Montessori announces.
 type Service struct {
-	Instance string // "FamilyTV on Kitchen PC"
-	Type     string // "_familytv._tcp"
-	Host     string // "familytv-1a2b3c" (".local." is added)
+	Instance string // "Montessori on Kitchen PC"
+	Type     string // "_montessori._tcp"
+	Host     string // "montessori-1a2b3c" (".local." is added)
 	Port     int
 	// IP and TXT are read for every answer, so a new address after a
 	// network change is announced without a restart.

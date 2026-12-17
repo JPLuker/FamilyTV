@@ -1,6 +1,6 @@
 // Package webui holds the parent and viewer pages for the computer app.
 // scripts/build-desktop.sh copies web/dist here before building; the
-// Docker image serves the same pages from FAMILYTV_WEB_DIR instead.
+// Docker image serves the same pages from MONTESSORI_WEB_DIR instead.
 package webui
 
 import (

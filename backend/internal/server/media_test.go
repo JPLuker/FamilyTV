@@ -17,7 +17,7 @@ func TestParentMedia(t *testing.T) {
 		t.Skip("requires ffmpeg")
 	}
 	root := t.TempDir()
-	t.Setenv("FAMILYTV_MEDIA_DIR", root)
+	t.Setenv("MONTESSORI_MEDIA_DIR", root)
 	path := filepath.Join(root, "sample.mp4")
 	if output, err := exec.Command("ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=blue:s=32x32:d=1", "-c:v", "mpeg4", path).CombinedOutput(); err != nil {
 		t.Fatalf("%v: %s", err, output)
@@ -34,7 +34,7 @@ func TestParentMedia(t *testing.T) {
 	call := func(method, path, body string, auth bool, span string) *httptest.ResponseRecorder {
 		r := httptest.NewRequest(method, path, bytes.NewBufferString(body))
 		if auth {
-			r.AddCookie(&http.Cookie{Name: "familytv_admin", Value: "parent"})
+			r.AddCookie(&http.Cookie{Name: "montessori_admin", Value: "parent"})
 		}
 		if span != "" {
 			r.Header.Set("Range", span)

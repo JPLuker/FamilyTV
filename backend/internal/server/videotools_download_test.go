@@ -32,7 +32,7 @@ func gzipped(t *testing.T, text string) []byte {
 func fakeRelease(t *testing.T, tamper bool) *httptest.Server {
 	platform := videoToolsPlatform()
 	if platform == "" {
-		t.Skip("FamilyTV doesn't download FFmpeg on " + runtime.GOOS + "/" + runtime.GOARCH)
+		t.Skip("Montessori doesn't download FFmpeg on " + runtime.GOOS + "/" + runtime.GOARCH)
 	}
 	files := map[string][]byte{}
 	saved := map[string]string{}
@@ -78,7 +78,7 @@ func waitForVideoTools(t *testing.T, v *VideoTools) (string, string) {
 
 func TestComputerAppDownloadsCheckedFFmpeg(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "ffmpeg")
-	t.Setenv("FAMILYTV_FFMPEG_DIR", dir)
+	t.Setenv("MONTESSORI_FFMPEG_DIR", dir)
 	t.Setenv("PATH", "")
 	srv := fakeRelease(t, false)
 	done := make(chan struct{})
@@ -93,7 +93,7 @@ func TestComputerAppDownloadsCheckedFFmpeg(t *testing.T) {
 	select {
 	case <-done:
 	case <-time.After(5 * time.Second):
-		t.Fatal("FamilyTV didn't start a scan after FFmpeg arrived")
+		t.Fatal("Montessori didn't start a scan after FFmpeg arrived")
 	}
 	name := "ffmpeg"
 	if runtime.GOOS == "windows" {
@@ -111,7 +111,7 @@ func TestComputerAppDownloadsCheckedFFmpeg(t *testing.T) {
 
 func TestComputerAppRefusesAnFFmpegThatDoesntMatch(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "ffmpeg")
-	t.Setenv("FAMILYTV_FFMPEG_DIR", dir)
+	t.Setenv("MONTESSORI_FFMPEG_DIR", dir)
 	t.Setenv("PATH", "")
 	srv := fakeRelease(t, true)
 	v := &VideoTools{Dir: dir, BaseURL: srv.URL + "/", Done: func() { t.Error("a scan started after a bad download") }}
@@ -151,7 +151,7 @@ func TestComputerButtonsStayOnTheComputer(t *testing.T) {
 			r.AddCookie(f.admin)
 		}
 		if token != "" {
-			r.Header.Set("X-FamilyTV-Control", token)
+			r.Header.Set("X-Montessori-Control", token)
 		}
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, r)
@@ -168,7 +168,7 @@ func TestComputerButtonsStayOnTheComputer(t *testing.T) {
 		t.Fatal("the computer couldn't turn on start-up", code)
 	}
 	if code := call("/api/computer/remove", "", phone, true, ""); code != 403 || removed {
-		t.Fatal("a phone removed FamilyTV", code)
+		t.Fatal("a phone removed Montessori", code)
 	}
 	if code := call("/api/computer/quit", "", here, false, "wrong"); code != 403 {
 		t.Fatal("quit without the right token", code)
@@ -177,12 +177,12 @@ func TestComputerButtonsStayOnTheComputer(t *testing.T) {
 		t.Fatal("quit from another device", code)
 	}
 	if code := call("/api/computer/remove", "", here, true, ""); code != 200 || !removed {
-		t.Fatal("the computer couldn't remove FamilyTV", code)
+		t.Fatal("the computer couldn't remove Montessori", code)
 	}
 	select {
 	case <-stopped:
 	case <-time.After(3 * time.Second):
-		t.Fatal("FamilyTV didn't stop after being removed")
+		t.Fatal("Montessori didn't stop after being removed")
 	}
 	if code := call("/api/computer/quit", "", here, false, "secret-token"); code != 200 {
 		t.Fatal("a newer copy couldn't stop this one", code)
@@ -198,7 +198,7 @@ func TestFFmpegWaitsForTheParentAndNamesItsLicense(t *testing.T) {
 	}
 	t.Setenv("PATH", t.TempDir())
 	dir := t.TempDir()
-	t.Setenv("FAMILYTV_FFMPEG_DIR", dir)
+	t.Setenv("MONTESSORI_FFMPEG_DIR", dir)
 	srv := fakeRelease(t, false)
 	f := newFactHarness(t)
 	tools := &VideoTools{Dir: dir, BaseURL: srv.URL + "/"}
@@ -249,11 +249,11 @@ func TestFFmpegWaitsForTheParentAndNamesItsLicense(t *testing.T) {
 }
 
 // FFmpeg's own Apple silicon files in the pinned release are built as
-// "nonfree and unredistributable", so FamilyTV never fetches them.
+// "nonfree and unredistributable", so Montessori never fetches them.
 func TestNoNonfreeFFmpegBuild(t *testing.T) {
 	for asset := range videoToolsChecksums {
 		if strings.Contains(asset, "darwin-arm64") {
-			t.Fatal("FamilyTV would download", asset)
+			t.Fatal("Montessori would download", asset)
 		}
 	}
 	for platform, build := range videoToolsBuilds {

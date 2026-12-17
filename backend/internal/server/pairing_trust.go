@@ -29,7 +29,7 @@ import (
 // the code is valid.
 const (
 	pairingIterations = 60000
-	pairingLabel      = "familytv-pair-v1|"
+	pairingLabel      = "montessori-pair-v1|"
 )
 
 // PairingProof is what each side sends: role is "tv" or "server", secretHash
@@ -53,7 +53,7 @@ func CertificateFingerprint(der []byte) string {
 // LoadOrCreateCertificate keeps one certificate for this computer, so TVs
 // that trusted it once keep trusting it.
 func LoadOrCreateCertificate(dir string) (tls.Certificate, string, error) {
-	certPath, keyPath := filepath.Join(dir, "familytv-cert.pem"), filepath.Join(dir, "familytv-key.pem")
+	certPath, keyPath := filepath.Join(dir, "montessori-cert.pem"), filepath.Join(dir, "montessori-key.pem")
 	if cert, err := tls.LoadX509KeyPair(certPath, keyPath); err == nil && len(cert.Certificate) > 0 {
 		return cert, CertificateFingerprint(cert.Certificate[0]), nil
 	}
@@ -68,7 +68,7 @@ func LoadOrCreateCertificate(dir string) (tls.Certificate, string, error) {
 	now := time.Now()
 	template := x509.Certificate{
 		SerialNumber: serial,
-		Subject:      pkix.Name{CommonName: "FamilyTV on this computer"},
+		Subject:      pkix.Name{CommonName: "Montessori on this computer"},
 		NotBefore:    now.Add(-time.Hour),
 		NotAfter:     now.AddDate(20, 0, 0),
 		KeyUsage:     x509.KeyUsageDigitalSignature,
@@ -115,7 +115,7 @@ func (l *pairingLimiter) allow(now time.Time) bool {
 
 // pairingCheck lets a TV confirm it reached this computer before it trusts the
 // certificate or sends the pairing code. The TV proves it knows a pending code
-// for the certificate it sees; only then does FamilyTV prove it back.
+// for the certificate it sees; only then does Montessori prove it back.
 func (s *Server) pairingCheck(w http.ResponseWriter, r *http.Request) {
 	if s.desktop == nil || s.desktop.CertFingerprint == "" || r.TLS == nil {
 		http.NotFound(w, r)

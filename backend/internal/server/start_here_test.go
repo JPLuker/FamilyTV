@@ -18,7 +18,7 @@ func TestScreenStartsWithPasswordWhenNoPIN(t *testing.T) {
 		t.Fatal(err)
 	}
 	s.data.Sessions["parent"] = time.Now().Add(time.Hour).Unix()
-	parent := &http.Cookie{Name: "familytv_admin", Value: "parent"}
+	parent := &http.Cookie{Name: "montessori_admin", Value: "parent"}
 	call := func(method, path, body string, c *http.Cookie, want int) *httptest.ResponseRecorder {
 		t.Helper()
 		r := httptest.NewRequest(method, path, strings.NewReader(body))

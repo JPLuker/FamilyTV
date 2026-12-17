@@ -8,7 +8,7 @@ import (
 
 func TestScanBackfillsMetadataAndPreservesParentReview(t *testing.T) {
 	root := t.TempDir()
-	t.Setenv("FAMILYTV_MEDIA_DIR", root)
+	t.Setenv("MONTESSORI_MEDIA_DIR", root)
 	if err := os.WriteFile(filepath.Join(root, "clip.info.json"), []byte(`{"title":"Drawing a bird","categories":["Art"]}`), 0600); err != nil {
 		t.Fatal(err)
 	}

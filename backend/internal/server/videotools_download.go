@@ -17,7 +17,7 @@ import (
 	"time"
 )
 
-// FFmpeg isn't bundled with FamilyTV. On a computer without it, the computer
+// FFmpeg isn't bundled with Montessori. On a computer without it, the computer
 // app offers to download one pinned build from the ffmpeg-static project's
 // GitHub release b6.1.1, and starts only when the parent confirms. It checks
 // each file against the SHA-256 recorded here before using it. A file that
@@ -83,7 +83,7 @@ const videoToolMaxBytes = 64 << 20
 
 // VideoTools downloads FFmpeg for the computer app and reports how it went.
 type VideoTools struct {
-	Dir     string // where ffmpeg and ffprobe go; FAMILYTV_FFMPEG_DIR points here
+	Dir     string // where ffmpeg and ffprobe go; MONTESSORI_FFMPEG_DIR points here
 	BaseURL string // the release folder; tests point it elsewhere
 	Client  *http.Client
 	Done    func() // called after a successful download, to start a scan

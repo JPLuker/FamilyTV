@@ -227,7 +227,7 @@ func (s *Server) exportProfiles(w http.ResponseWriter, r *http.Request) {
 		write(w, 401, map[string]string{"error": "authentication required"})
 		return
 	}
-	w.Header().Set("Content-Disposition", `attachment; filename="familytv-profiles.json"`)
+	w.Header().Set("Content-Disposition", `attachment; filename="montessori-profiles.json"`)
 	write(w, 200, map[string]any{"version": 1, "profiles": append([]ChildProfile{}, s.data.Profiles...)})
 }
 

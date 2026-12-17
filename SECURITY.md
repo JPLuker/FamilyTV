@@ -21,11 +21,11 @@ Montessori is a development build for a household-controlled installation. Keep 
 Complete setup from loopback first. Run a TLS-terminating reverse proxy on the host. Preserve the Host header and keep the API bound to loopback. For example, a Caddyfile for a hostname you control can contain the following.
 
 ```caddyfile
-familytv.example.com {
+montessori.example.com {
     reverse_proxy 127.0.0.1:8080
 }
 ```
 
-Set FAMILYTV_SECURE_COOKIES=true for the API service and recreate it before using the HTTPS address. The phone and TV must trust the certificate and resolve the hostname. The TV client requires HTTPS. A reverse proxy shares one login-rate-limit bucket across its viewers. Do not publish PostgreSQL or enable unauthenticated remote setup. See [Caddy reverse proxy documentation](https://caddyserver.com/docs/quick-starts/reverse-proxy).
+Set MONTESSORI_SECURE_COOKIES=true for the API service and recreate it before using the HTTPS address. The phone and TV must trust the certificate and resolve the hostname. The TV client requires HTTPS. A reverse proxy shares one login-rate-limit bucket across its viewers. Do not publish PostgreSQL or enable unauthenticated remote setup. See [Caddy reverse proxy documentation](https://caddyserver.com/docs/quick-starts/reverse-proxy).
 
 Parent-only review history retains the latest 200 actions, including video titles and profile identifiers. It excludes watch history and credentials. Child names shown alongside actions come from current profiles. The household backup includes the review history. Coverage reads local file availability when the parent opens the approval queue.

@@ -13,7 +13,7 @@ import (
 type browseFolder struct {
 	Name   string `json:"name"`
 	Videos int    `json:"videos"`
-	// More is true when FamilyTV stopped counting early, so Videos is a floor.
+	// More is true when Montessori stopped counting early, so Videos is a floor.
 	More bool `json:"more,omitempty"`
 }
 
@@ -62,7 +62,7 @@ func (s *Server) browseMedia(w http.ResponseWriter, r *http.Request) {
 		write(w, 401, map[string]string{"error": "Sign in as a parent."})
 		return
 	}
-	current := os.Getenv("FAMILYTV_MEDIA_DIR")
+	current := os.Getenv("MONTESSORI_MEDIA_DIR")
 	where := r.URL.Query().Get("place")
 	if where == "" || !desktop {
 		where = current

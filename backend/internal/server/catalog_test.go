@@ -13,7 +13,7 @@ import (
 
 func TestOfflineCatalogAndCorrection(t *testing.T) {
 	root := t.TempDir()
-	t.Setenv("FAMILYTV_MEDIA_DIR", root)
+	t.Setenv("MONTESSORI_MEDIA_DIR", root)
 	create := func(path, body string) {
 		if err := os.WriteFile(filepath.Join(root, path), []byte(body), 0600); err != nil {
 			t.Fatal(err)
@@ -42,7 +42,7 @@ func TestOfflineCatalogAndCorrection(t *testing.T) {
 	call := func(method, path string, body any) *httptest.ResponseRecorder {
 		b, _ := json.Marshal(body)
 		r := httptest.NewRequest(method, path, bytes.NewReader(b))
-		r.AddCookie(&http.Cookie{Name: "familytv_admin", Value: "parent"})
+		r.AddCookie(&http.Cookie{Name: "montessori_admin", Value: "parent"})
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, r)
 		return w

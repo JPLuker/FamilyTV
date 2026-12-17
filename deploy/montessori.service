@@ -1,10 +1,10 @@
 <?xml version="1.0" standalone="no"?>
 <!DOCTYPE service-group SYSTEM "avahi-service.dtd">
 <service-group>
-  <name replace-wildcards="yes">FamilyTV on %h</name>
+  <name replace-wildcards="yes">Montessori on %h</name>
   <service>
-    <type>_familytv._tcp</type>
+    <type>_montessori._tcp</type>
     <port>443</port>
-    <txt-record>origin=https://familytv.local</txt-record>
+    <txt-record>origin=https://montessori.local</txt-record>
   </service>
 </service-group>

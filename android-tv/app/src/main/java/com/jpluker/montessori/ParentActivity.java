@@ -1,4 +1,4 @@
-package com.jpluker.familytv;
+package com.jpluker.montessori;
 
 import android.app.Activity;
 import android.app.DownloadManager;
@@ -161,7 +161,7 @@ public final class ParentActivity extends Activity {
         if (dashboard != null)
             dashboard.evaluateJavascript("fetch('/api/logout',{method:'POST',credentials:'same-origin'}).catch(()=>{})", null);
         CookieManager cookies = CookieManager.getInstance();
-        cookies.setCookie(server, "familytv_admin=; Max-Age=0; Path=/");
+        cookies.setCookie(server, "montessori_admin=; Max-Age=0; Path=/");
         cookies.flush();
     }
 }

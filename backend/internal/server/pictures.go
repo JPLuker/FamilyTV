@@ -16,7 +16,7 @@ import (
 )
 
 // FactPicture is a real photo or drawing a parent added to a fact, with who
-// made it and the license that lets the family use it. FamilyTV ships none.
+// made it and the license that lets the family use it. Montessori ships none.
 type FactPicture struct {
 	File    string `json:"file"`
 	Type    string `json:"type"`
@@ -150,7 +150,7 @@ func (s *Server) factPicture(w http.ResponseWriter, r *http.Request) {
 	}
 	dir := pictureDir()
 	if dir == "" {
-		write(w, 503, map[string]string{"error": "Pictures need a writable folder. Set FAMILYTV_DOWNLOAD_DIR."})
+		write(w, 503, map[string]string{"error": "Pictures need a writable folder. Set MONTESSORI_DOWNLOAD_DIR."})
 		return
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, maxPictureBytes+64<<10)

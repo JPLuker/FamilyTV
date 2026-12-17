@@ -448,7 +448,7 @@ export default function Onboarding({mode:startMode,start,onSignedIn,onClose,onEx
       question:'Put Montessori on your TV',
       lede:'Montessori isn’t in the Google Play or Amazon app stores yet. For now you install a test version of the app yourself.',
       body:<ol className="setup-steps roomy">
-        <li>On a computer, open the <a href="https://jpluker.github.io/FamilyTV/setup/#connect-your-phone-and-tv" target="_blank" rel="noreferrer">Montessori setup guide</a> and download the Android app. You need a free GitHub account to download it.</li>
+        <li>On a computer, open the <a href="https://jpluker.github.io/Montessori/setup/#connect-your-phone-and-tv" target="_blank" rel="noreferrer">Montessori setup guide</a> and download the Android app. You need a free GitHub account to download it.</li>
         <li>Unzip it. Put <strong>app-debug.apk</strong> on a USB stick, or send it to the TV with a file-sending app.</li>
         <li>On the TV, open the file to install it. If the TV asks, allow installs from that app.</li>
         <li>Open Montessori on the TV and choose <strong>A child’s screen</strong>. Then come back here.</li>

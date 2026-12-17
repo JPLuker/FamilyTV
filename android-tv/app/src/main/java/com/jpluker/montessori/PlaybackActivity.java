@@ -1,4 +1,4 @@
-package com.jpluker.familytv;
+package com.jpluker.montessori;
 
 import android.app.Activity;
 import android.os.Bundle;
@@ -69,7 +69,7 @@ public final class PlaybackActivity extends Activity {
         controlHttp = http.newBuilder().callTimeout(5, TimeUnit.SECONDS).build();
         String cookies = CookieManager.getInstance().getCookie(server + "/api/watch");
         if (cookies != null) for (String part : cookies.split(";")) {
-            if (part.trim().startsWith("familytv_viewer=")) cookie = part.trim();
+            if (part.trim().startsWith("montessori_viewer=")) cookie = part.trim();
         }
         if (cookie == null) { finish(); return; }
         controls = new PlayerView(this);

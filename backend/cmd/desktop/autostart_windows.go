@@ -5,7 +5,7 @@ import (
 	"unsafe"
 )
 
-// On Windows, FamilyTV starts with the computer through the user's own Run
+// On Windows, Montessori starts with the computer through the user's own Run
 // list in the registry, the same place most apps use. No administrator
 // permission is needed.
 const runKey = `Software\Microsoft\Windows\CurrentVersion\Run`
@@ -39,7 +39,7 @@ func setAutostart(program string, on bool) error {
 		return err
 	}
 	defer syscall.RegCloseKey(key)
-	value, _ := syscall.UTF16PtrFromString("FamilyTV")
+	value, _ := syscall.UTF16PtrFromString("Montessori")
 	if !on {
 		r, _, _ := regDeleteValue.Call(uintptr(key), uintptr(unsafe.Pointer(value)))
 		if r != 0 && syscall.Errno(r) != errValueNotFound {
@@ -63,7 +63,7 @@ func autostartOn(program string) bool {
 		return false
 	}
 	defer syscall.RegCloseKey(key)
-	value, _ := syscall.UTF16PtrFromString("FamilyTV")
+	value, _ := syscall.UTF16PtrFromString("Montessori")
 	buf := make([]uint16, 1024)
 	size := uint32(len(buf) * 2)
 	var kind uint32

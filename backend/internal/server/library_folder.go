@@ -43,7 +43,7 @@ func (s *Server) libraryFolder(w http.ResponseWriter, r *http.Request) {
 		write(w, 401, map[string]string{"error": "Sign in as a parent."})
 		return
 	}
-	root, err := os.OpenRoot(os.Getenv("FAMILYTV_MEDIA_DIR"))
+	root, err := os.OpenRoot(os.Getenv("MONTESSORI_MEDIA_DIR"))
 	if err != nil {
 		write(w, 503, map[string]string{"error": "Montessori cannot read the shared media folder."})
 		return

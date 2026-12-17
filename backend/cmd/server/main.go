@@ -2,7 +2,7 @@ package main
 
 import (
 	"context"
-	"github.com/JPLuker/FamilyTV/backend/internal/server"
+	"github.com/JPLuker/Montessori/backend/internal/server"
 	"log"
 	"net/http"
 	"os"
@@ -10,13 +10,14 @@ import (
 )
 
 func main() {
-	path := os.Getenv("FAMILYTV_STATE_PATH")
+	server.AdoptOldSettings()
+	path := os.Getenv("MONTESSORI_STATE_PATH")
 	if path == "" {
 		path = "./data/state.json"
 	}
-	secure := os.Getenv("FAMILYTV_SECURE_COOKIES") == "true"
+	secure := os.Getenv("MONTESSORI_SECURE_COOKIES") == "true"
 	var handler http.Handler
-	if dsn := os.Getenv("FAMILYTV_DATABASE_URL"); dsn != "" {
+	if dsn := os.Getenv("MONTESSORI_DATABASE_URL"); dsn != "" {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		h, closeDB, err := server.OpenPostgres(ctx, dsn, path, secure)
 		cancel()
@@ -33,7 +34,7 @@ func main() {
 		s.StartLibraryScanner(context.Background())
 		handler = s.Routes()
 	}
-	addr := os.Getenv("FAMILYTV_LISTEN")
+	addr := os.Getenv("MONTESSORI_LISTEN")
 	if addr == "" {
 		addr = "127.0.0.1:8080"
 	}

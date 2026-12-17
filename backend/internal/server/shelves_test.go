@@ -13,7 +13,7 @@ import (
 
 func TestSavedVideoIsolationAndTimeLimit(t *testing.T) {
 	root := t.TempDir()
-	t.Setenv("FAMILYTV_MEDIA_DIR", root)
+	t.Setenv("MONTESSORI_MEDIA_DIR", root)
 	path := filepath.Join(root, "file.mp4")
 	if err := os.WriteFile(path, []byte("sample"), 0600); err != nil {
 		t.Fatal(err)
@@ -31,7 +31,7 @@ func TestSavedVideoIsolationAndTimeLimit(t *testing.T) {
 	s.data.Media = []Media{{ID: "m", Title: "Lesson", Path: "file.mp4", Size: info.Size(), Modified: info.ModTime().UnixNano(), Duration: 60, Review: Review{Profiles: []string{"a", "b"}}}}
 	call := func(profile, method, path, body string) *httptest.ResponseRecorder {
 		r := httptest.NewRequest(method, path, strings.NewReader(body))
-		r.AddCookie(&http.Cookie{Name: "familytv_viewer", Value: profile})
+		r.AddCookie(&http.Cookie{Name: "montessori_viewer", Value: profile})
 		w := httptest.NewRecorder()
 		s.Routes().ServeHTTP(w, r)
 		return w

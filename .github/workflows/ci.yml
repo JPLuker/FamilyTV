@@ -19,7 +19,7 @@ jobs:
           go-version-file: backend/go.mod
       - run: go test -race ./...
         env:
-          FAMILYTV_TEST_DATABASE_URL: postgres://postgres:test-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/postgres?sslmode=disable
+          MONTESSORI_TEST_DATABASE_URL: postgres://postgres:test-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/postgres?sslmode=disable
         working-directory: backend
       - run: go vet ./...
         working-directory: backend
@@ -35,12 +35,12 @@ jobs:
       - run: npm run build
         working-directory: web
 
-      - run: docker build -t familytv-browser-test .
+      - run: docker build -t montessori-browser-test .
       - run: npx playwright test
         working-directory: web
         env:
-          FAMILYTV_TEST_IMAGE: familytv-browser-test
-          FAMILYTV_TEST_BROWSER: chrome
+          MONTESSORI_TEST_IMAGE: montessori-browser-test
+          MONTESSORI_TEST_BROWSER: chrome
 
   deployment:
     runs-on: ubuntu-latest
@@ -78,10 +78,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: FAMILYTV_REBUILD_WEB=1 bash scripts/build-desktop.sh
+      - run: MONTESSORI_REBUILD_WEB=1 bash scripts/build-desktop.sh
       - run: bash scripts/build-deb.sh
       # Install the .deb, open it as a user, check it runs and starts at log-in, then remove it.
-      - run: bash scripts/deb-smoke.sh dist-deb/familytv_*_amd64.deb
+      - run: bash scripts/deb-smoke.sh dist-deb/montessori_*_amd64.deb
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
@@ -123,11 +123,11 @@ jobs:
       matrix:
         include:
           - os: ubuntu-24.04
-            app: linux-amd64/FamilyTV
+            app: linux-amd64/Montessori
           - os: windows-latest
-            app: windows-amd64/FamilyTV.exe
+            app: windows-amd64/Montessori.exe
           - os: macos-latest
-            app: mac-arm64/FamilyTV
+            app: mac-arm64/Montessori
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -146,6 +146,6 @@ jobs:
           py=$(command -v python3 || command -v python)
           for z in *.zip; do "$py" -m zipfile -e "$z" .; done
       - run: |
-          app=$(ls -d zips/FamilyTV-*-${{ matrix.app }})
+          app=$(ls -d zips/Montessori-*-${{ matrix.app }})
           chmod +x "$app"
           bash scripts/desktop-smoke.sh "$app"

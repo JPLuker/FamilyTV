@@ -51,7 +51,7 @@ func TestFactPicturesNeedARealImageAndCredit(t *testing.T) {
 	details := map[string]string{"shows": "Saturn", "credit": "Our family", "license": "own"}
 	f.ok(f.upload("starter-001", testPNG(t, 80, 90), details), 503, nil)
 	dir := t.TempDir()
-	t.Setenv("FAMILYTV_DOWNLOAD_DIR", dir)
+	t.Setenv("MONTESSORI_DOWNLOAD_DIR", dir)
 
 	f.ok(f.call("PUT", "/api/facts/starter-001/picture", "x", nil), 401, nil)
 	f.ok(f.upload("nope", testPNG(t, 80, 90), details), 404, nil)
@@ -124,7 +124,7 @@ func TestFactPicturesNeedARealImageAndCredit(t *testing.T) {
 
 func TestPictureGamesNeedThreeDifferentPictures(t *testing.T) {
 	f := newFactHarness(t)
-	t.Setenv("FAMILYTV_DOWNLOAD_DIR", t.TempDir())
+	t.Setenv("MONTESSORI_DOWNLOAD_DIR", t.TempDir())
 	var p ChildProfile
 	f.ok(f.call("POST", "/api/profiles", map[string]any{"name": "Ava"}, f.admin), 201, &p)
 	f.ok(f.call("PUT", "/api/profiles/"+p.ID, map[string]any{"name": "Ava", "arcade": map[string]any{"enabled": true}}, f.admin), 200, nil)

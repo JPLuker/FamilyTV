@@ -1,10 +1,10 @@
 # Montessori handoff — 2026-12-17
 
-Montessori was called FamilyTV until 2026-12-17. People see the new name; the repository, Go module, Android package, the `familytv` .deb, program file, data folders, `FAMILYTV_*` settings and the health check's `"service":"FamilyTV"` keep the old name until Joseph decides, because changing them breaks existing installs and paired TVs.
+Montessori was called Montessori until 2026-12-17. People see the new name; the repository, Go module, Android package, the `montessori` .deb, program file, data folders, `MONTESSORI_*` settings and the health check's `"service":"Montessori"` keep the old name until Joseph decides, because changing them breaks existing installs and paired TVs.
 
 ## Start here
 
-**Status:** web, server and computer app 0.53.0, Android 0.40.0 (version code 40). 0.53.0 fixes what Joseph found testing 0.52.0 (see `CHANGELOG.md`), adds pasting many YouTube links at once, and renames the app. Next asked for: Plex shows and movies as a video source, not started. What remains needs Joseph on real hardware or his decision. Do not tag a release candidate until Joseph signs off.
+**Status:** web, server and computer app 0.54.0, Android 0.54.0 (version code 54, new app id `com.jpluker.montessori`). 0.54.0 finishes the rename from FamilyTV: repository, Go module, Android app id, `.deb` package, program, data folders and settings (see `CHANGELOG.md`). 0.53.0 fixed what Joseph found testing 0.52.0 and added pasting many YouTube links at once. Next asked for: Plex shows and movies as a video source, not started. What remains needs Joseph on real hardware or his decision. Do not tag a release candidate until Joseph signs off.
 
 **Verified here:** Go tests with PostgreSQL (`-race`), `go vet` for Linux, Windows and Mac, the web build, Playwright with axe (9 of 9), and the .deb install smoke test. GitHub's machines also run the Windows and Mac desktop smoke tests and the Android build, tests and lint; this sandbox has no Android SDK, Windows or Mac, and no real yt-dlp (a stand-in prints the same progress lines).
 
@@ -12,8 +12,8 @@ Montessori was called FamilyTV until 2026-12-17. People see the new name; the re
 
 Downloads come from the latest green CI run on main (listed in `docs/VALIDATION.md`): **Montessori-Linux-deb**, **Montessori-Android-debug** and the other computer zips.
 
-1. Remove the old one and its settings for a fresh start: `sudo apt purge familytv`, then delete `~/.config/FamilyTV`.
-2. Install: `sudo apt install ./familytv_0.53.0_amd64.deb`, then open **Montessori** from the app menu.
+1. Remove the old one and its settings for a fresh start: `sudo apt purge montessori`, then delete `~/.config/Montessori`.
+2. Install: `sudo apt install ./montessori_0.53.0_amd64.deb`, then open **Montessori** from the app menu.
 3. In setup, turn on YouTube, then at the folder page choose **I’ll only use YouTube**. Paste two or three links on separate lines and watch the titles, progress bars and **Added** states.
 4. Add a child, type a PIN twice, choose **In a web browser** and say yes to starting on that screen. Setup should not ask for a screen name.
 5. Open the child's link on a phone. Check **Ready when you are**, pick a length, type the PIN and press **Start watching**. Try pausing, and check there's no way to skip or rewind. Open **Keep Montessori on this screen** and add it to the home screen.
@@ -22,14 +22,14 @@ Downloads come from the latest green CI run on main (listed in `docs/VALIDATION.
 
 ### Open issues
 
-- [#1](https://github.com/JPLuker/FamilyTV/issues/1) physical phone, tablet and TV acceptance.
-- [#2](https://github.com/JPLuker/FamilyTV/issues/2) scanning the real family library. Automated scans pass; needs the household check.
-- [#3](https://github.com/JPLuker/FamilyTV/issues/3) Snap Docker. `compose.snap.yaml` and `docs/SNAP_DOCKER.md` are untested on a Snap host.
-- [#9](https://github.com/JPLuker/FamilyTV/issues/9) usage notes from testing.
+- [#1](https://github.com/JPLuker/Montessori/issues/1) physical phone, tablet and TV acceptance.
+- [#2](https://github.com/JPLuker/Montessori/issues/2) scanning the real family library. Automated scans pass; needs the household check.
+- [#3](https://github.com/JPLuker/Montessori/issues/3) Snap Docker. `compose.snap.yaml` and `docs/SNAP_DOCKER.md` are untested on a Snap host.
+- [#9](https://github.com/JPLuker/Montessori/issues/9) usage notes from testing.
 
 ### Decisions only Joseph can make
 
-- Finishing the rename: the GitHub repository, the `familytv` package and program names, the guide's web address, the Android app id and the data folders. Each one moves existing installs or links.
+- Old FamilyTV installs: the `montessori` package replaces `familytv`, the computer app moves `~/.config/FamilyTV` (and the Windows and Mac equivalents) to Montessori and tidies the old menu and autostart entries, and `FAMILYTV_*` settings still work. TVs need the new Android app (new app id) and pairing again. The guide moved to jpluker.github.io/Montessori; GitHub Pages doesn't redirect the old address.
 - A full app install of the child's screen needs HTTPS that phones trust (a local certificate authority, or a real domain and certificate). Today the plain home-network address gives a home-screen shortcut.
 - Code signing for Windows and Mac costs money; he chose not to pay for it. The guide explains the unsigned-app warnings.
 - YouTube on the computer app needs yt-dlp, which isn't bundled.
@@ -97,7 +97,7 @@ The viewer opens on approved episode artwork. Topic buttons filter the current p
 
 ## App design update, 0.21.0
 
-The parent dashboard, child viewer and Android TV pairing screen use the round type and colors from the FamilyTV homepage. The web app bundles the same licensed font locally. Profile and system reduced-motion settings suppress the one-time TV bounce. High contrast, large text and remote navigation remain available. Physical Android TV acceptance is tracked in issue #1.
+The parent dashboard, child viewer and Android TV pairing screen use the round type and colors from the Montessori homepage. The web app bundles the same licensed font locally. Profile and system reduced-motion settings suppress the one-time TV bounce. High contrast, large text and remote navigation remain available. Physical Android TV acceptance is tracked in issue #1.
 
 ## Previous checkpoint — M7, 0.20.0
 
@@ -112,10 +112,10 @@ Removed channel management, XMLTV import, scheduling and tuning from the server,
 Acceptance covers retired routes, a mixed-session upgrade, and the existing on-demand, accessibility and hard-deadline journeys. M7 Android TV is next. Physical TV acceptance remains open.
 
 ## Source of truth
-- Repository: https://github.com/JPLuker/FamilyTV (main)
+- Repository: https://github.com/JPLuker/Montessori (main)
 - Read: docs/AUTONOMOUS_DEVELOPMENT.md, ROADMAP.md, DECISIONS.md, NO_LIST.md, AGENTS.md and open issues.
 - Follow JPLuker/InternalDesignGuidelines, especially SOP.md, WORKFLOW.md, CODING.md, DESIGN.md Part A, PRIVACY.md and SECURITY-BASELINE.md.
-- The temporary FamilyTV name is not final; do not generate or select mascot art or apply the optional visual style without Joseph's approval.
+- The temporary Montessori name is not final; do not generate or select mascot art or apply the optional visual style without Joseph's approval.
 
 ## Implemented on main (not yet release-verified)
 - Go HTTP API: health, setup status, first-run parent setup, login, logout, authenticated admin endpoint.
@@ -153,7 +153,7 @@ The source tree matched GitHub commit a34fd75. Both baseline CI jobs passed in r
 
 ## Authentication update, 0.0.3
 
-Commit a654382 passed all three jobs, including container recreation, in [run 45241166684](https://github.com/JPLuker/FamilyTV/actions/runs/45241166684). The source at a34fd75 also passed local Go tests, race checks and vet. The locked frontend built locally.
+Commit a654382 passed all three jobs, including container recreation, in [run 45241166684](https://github.com/JPLuker/Montessori/actions/runs/45241166684). The source at a34fd75 also passed local Go tests, race checks and vet. The locked frontend built locally.
 
 The authentication regression tests cover credential hash compatibility, origin checks on state-changing methods, restart-persistent per-client lockout, and expired-session removal. Run the suite from backend with `go test ./...`, `go test -race ./...` and `go vet ./...`. Client limits use the network peer. Clients behind one reverse proxy share its allowance. Next, implement PostgreSQL storage and recovery.
 
@@ -219,7 +219,7 @@ Joseph selected sequential milestone completion. Earlier notes pointing to later
 
 ## M1 development complete · 0.14.0
 
-Verified the starting source at 0ec7324 with Go tests, vet and the production web build. The M1 changes extend the existing FFprobe integration to save per-track codec names, add an on-demand codec refresh for older records, and display season/special and creator/playlist groups in order. Local video metadata supplies playlist positions, which parents can also edit. Reuse decision: FFprobe already exposes codec names and stream dispositions, so FamilyTV uses that existing result directly.
+Verified the starting source at 0ec7324 with Go tests, vet and the production web build. The M1 changes extend the existing FFprobe integration to save per-track codec names, add an on-demand codec refresh for older records, and display season/special and creator/playlist groups in order. Local video metadata supplies playlist positions, which parents can also edit. Reuse decision: FFprobe already exposes codec names and stream dispositions, so Montessori uses that existing result directly.
 
 Verification commands: from backend, `go test ./...`, `go test -race ./...` and `go vet ./...`; from web, `npm run build` and `npx playwright test`. The browser scanned and batch-imported five synthetic season/special/playlist fixtures, checked the missing episode, verified VP8 and Opus, restored the imported title, forced a provider lookup failure, reloaded, and advanced the local playback clock. The same journey exercises approved artwork and caption settings. Go tests cover duplicate bytes, WebVTT delivery, range playback, and persistent codec enrichment of old records.
 
@@ -251,7 +251,7 @@ Next sequential milestone: M4. Household content review and assistive-device usa
 
 Started at 1556072 and verified the Go suite, vet, web build and Playwright journey before editing. Reused the existing profile-bookmark draft and the production eligibility, discovery and range-serving code. Favorites, saved videos and resume lists are profile-specific, persisted and filtered on the server. All use the same search, page size, variety settings and deadlines. Child browsing has directional focus, Back handling and a responsive grid. Surprise me picks among visible eligible choices. On-demand playback returns to choices on completion. The TV client saves progress and uses its existing Media3 player.
 
-Reviewed Jellyfin’s EncodingHelper stream-copy decisions. FamilyTV uses its already packaged FFmpeg for remux and transcoding with local file descriptors. It retains the selected default audio track, captions, range support and the same revocation checks on generated MP4s. Conversion limits and storage are documented in README.md.
+Reviewed Jellyfin’s EncodingHelper stream-copy decisions. Montessori uses its already packaged FFmpeg for remux and transcoding with local file descriptors. It retains the selected default audio track, captions, range support and the same revocation checks on generated MP4s. Conversion limits and storage are documented in README.md.
 
 Tests: backend `go test ./...`, `go test -race ./...`, `go vet ./...`; web `npm run build`, `npx playwright test`. Generated MKV fixtures exercise H.264 copy and MPEG-4 conversion and identify the chosen audio by packet hash. Browser acceptance uses two approved videos to verify that finishing does not start the other video. It also covers favorites, saving for later, focus/Back, resume, Surprise me, range delivery and revocation. Device remote behavior, household files and caregiver usability remain for final testing. M5 is next.
 

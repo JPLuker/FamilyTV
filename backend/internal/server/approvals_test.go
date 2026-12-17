@@ -21,7 +21,7 @@ func TestBulkReviewsAreScopedAndAtomic(t *testing.T) {
 	call := func(admin bool, ids string) int {
 		r := httptest.NewRequest("POST", "/api/approvals", strings.NewReader(`{"profile":"child","action":"approve","ids":`+ids+`}`))
 		if admin {
-			r.AddCookie(&http.Cookie{Name: "familytv_admin", Value: "parent"})
+			r.AddCookie(&http.Cookie{Name: "montessori_admin", Value: "parent"})
 		}
 		w := httptest.NewRecorder()
 		s.Routes().ServeHTTP(w, r)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turn the fun-fact library's fun-facts.json into FamilyTV's built-in fact list.
+"""Turn the fun-fact library's fun-facts.json into Montessori's built-in fact list.
 
 Usage: python3 scripts/import-fact-library.py path/to/fun-facts.json
 
@@ -51,7 +51,7 @@ SITE_NAMES = {
 
 
 def grade(age):
-    """Library ages run 2 to 12. FamilyTV grades run K (0) to 12."""
+    """Library ages run 2 to 12. Montessori grades run K (0) to 12."""
     return max(0, min(12, age - 5))
 
 

@@ -45,7 +45,7 @@ func TestBrowseCountsVideosInEachFolder(t *testing.T) {
 	write("Empty/readme.txt")
 	write(".hidden/three.mp4")
 	f := newFactHarness(t)
-	t.Setenv("FAMILYTV_MEDIA_DIR", root)
+	t.Setenv("MONTESSORI_MEDIA_DIR", root)
 	f.s.EnableDesktop(DesktopOptions{})
 	f.h = f.s.Routes()
 	type listing struct {

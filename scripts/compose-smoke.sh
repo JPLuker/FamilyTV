@@ -2,9 +2,9 @@
 set -euo pipefail
 
 # Host address and port come from .env (issue #4). Check the defaults and a custom pair.
-render() { env -u FAMILYTV_BIND_ADDRESS -u FAMILYTV_PORT "$@" docker compose -f compose.yaml config --format json | jq -c '.services.api.ports[0] | {host_ip, published}'; }
+render() { env -u MONTESSORI_BIND_ADDRESS -u MONTESSORI_PORT "$@" docker compose -f compose.yaml config --format json | jq -c '.services.api.ports[0] | {host_ip, published}'; }
 test "$(render)" = '{"host_ip":"127.0.0.1","published":"8080"}'
-test "$(render FAMILYTV_BIND_ADDRESS=0.0.0.0 FAMILYTV_PORT=8095)" = '{"host_ip":"0.0.0.0","published":"8095"}'
+test "$(render MONTESSORI_BIND_ADDRESS=0.0.0.0 MONTESSORI_PORT=8095)" = '{"host_ip":"0.0.0.0","published":"8095"}'
 
 # The Snap override (issue #3) must keep no-new-privileges and change nothing else.
 test "$(docker compose -f compose.yaml config --format json | jq -c '.services.api.security_opt')" = '["no-new-privileges:true"]'
@@ -13,7 +13,7 @@ test "$(docker compose -f compose.yaml -f compose.snap.yaml config --format json
 
 # A separate project keeps the test away from household data.
 tmp=$(mktemp -d)
-project="familytv-smoke-${tmp##*.}"
+project="montessori-smoke-${tmp##*.}"
 project=${project,,}
 compose=(docker compose --project-name "$project" -f compose.yaml -f "$tmp/ports.yaml")
 cat > "$tmp/ports.yaml" <<'YAML'
@@ -27,8 +27,8 @@ cleanup() {
   rm -rf "$tmp"
 }
 trap cleanup EXIT
-export FAMILYTV_MEDIA_ROOT="$tmp/media"
-mkdir -p "$FAMILYTV_MEDIA_ROOT/shows/season"
+export MONTESSORI_MEDIA_ROOT="$tmp/media"
+mkdir -p "$MONTESSORI_MEDIA_ROOT/shows/season"
 wait_ready() {
   base="http://$("${compose[@]}" port api 8080)"
   curl --silent --show-error --fail --retry 30 --retry-connrefused --retry-delay 1 "$base/api/health" | jq -e '.status == "ok"'
@@ -48,8 +48,8 @@ curl -fsS -b "$tmp/cookies" -H 'Content-Type: application/json' -d '{"name":"Smo
 curl -fsS -b "$tmp/cookies" "$base/api/media/youtube" | jq -e '.available == true'
 # Use the same PostgreSQL and read-only media mount as a household installation.
 "${compose[@]}" exec -T api ffmpeg -v error -f lavfi -i color=c=blue:s=32x32:d=1 -c:v mpeg4 /tmp/clip.mp4
-"${compose[@]}" exec -T api cat /tmp/clip.mp4 > "$FAMILYTV_MEDIA_ROOT/shows/season/clip.mp4"
-cp "$FAMILYTV_MEDIA_ROOT/shows/season/clip.mp4" "$FAMILYTV_MEDIA_ROOT/duplicate.mp4"
+"${compose[@]}" exec -T api cat /tmp/clip.mp4 > "$MONTESSORI_MEDIA_ROOT/shows/season/clip.mp4"
+cp "$MONTESSORI_MEDIA_ROOT/shows/season/clip.mp4" "$MONTESSORI_MEDIA_ROOT/duplicate.mp4"
 curl -fsS -b "$tmp/cookies" -X POST "$base/api/media/library-scan" >/dev/null
 for _ in {1..30}; do
   result=$(curl -fsS -b "$tmp/cookies" "$base/api/media/library-scan")
@@ -74,9 +74,9 @@ test "$profile" = "Smoke test"
 curl -fsS -b "$tmp/cookies" -X PUT -H 'Content-Type: application/json' -d '{"path":"shows"}' "$base/api/media/library-folder" | jq -e '.selected == "shows"'
 # A new unique file outside the chosen folder must stay out after container recreation.
 "${compose[@]}" exec -T api ffmpeg -v error -f lavfi -i color=c=green:s=32x32:d=1 -c:v mpeg4 /tmp/outside.mp4
-"${compose[@]}" exec -T api cat /tmp/outside.mp4 > "$FAMILYTV_MEDIA_ROOT/outside.mp4"
+"${compose[@]}" exec -T api cat /tmp/outside.mp4 > "$MONTESSORI_MEDIA_ROOT/outside.mp4"
 "${compose[@]}" exec -T api ffmpeg -v error -f lavfi -i color=c=red:s=32x32:d=1 -c:v mpeg4 /tmp/another.mp4
-"${compose[@]}" exec -T api cat /tmp/another.mp4 > "$FAMILYTV_MEDIA_ROOT/shows/season/new.mp4"
+"${compose[@]}" exec -T api cat /tmp/another.mp4 > "$MONTESSORI_MEDIA_ROOT/shows/season/new.mp4"
 "${compose[@]}" up -d --force-recreate
 wait_ready
 for _ in {1..30}; do

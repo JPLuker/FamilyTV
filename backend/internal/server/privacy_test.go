@@ -20,7 +20,7 @@ func TestProfileDeletionIsAtomicAndErasesReferences(t *testing.T) {
 	s.data.Sessions["parent"] = time.Now().Add(time.Minute).Unix()
 	remove := func() int {
 		r := httptest.NewRequest("DELETE", "/api/profiles/p", nil)
-		r.AddCookie(&http.Cookie{Name: "familytv_admin", Value: "parent"})
+		r.AddCookie(&http.Cookie{Name: "montessori_admin", Value: "parent"})
 		w := httptest.NewRecorder()
 		s.Routes().ServeHTTP(w, r)
 		return w.Code

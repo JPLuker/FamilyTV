@@ -52,7 +52,7 @@ func (s *Server) StartLibraryScanner(ctx context.Context) {
 	go scanner.schedule()
 }
 func (s *LibraryScanner) schedule() {
-	if os.Getenv("FAMILYTV_SCAN_ON_START") != "false" {
+	if os.Getenv("MONTESSORI_SCAN_ON_START") != "false" {
 		s.automatic()
 	}
 	t := time.NewTicker(time.Hour)
@@ -70,7 +70,7 @@ func (s *LibraryScanner) schedule() {
 // automatic scans wait quietly until a videos folder is chosen, so a fresh
 // computer install doesn't greet the parent with a failed scan.
 func (s *LibraryScanner) automatic() {
-	if os.Getenv("FAMILYTV_MEDIA_DIR") == "" {
+	if os.Getenv("MONTESSORI_MEDIA_DIR") == "" {
 		return
 	}
 	s.start()
@@ -100,11 +100,11 @@ func (s *LibraryScanner) run() {
 		failed("Library unavailable.")
 		return
 	}
-	if os.Getenv("FAMILYTV_MEDIA_DIR") == "" {
+	if os.Getenv("MONTESSORI_MEDIA_DIR") == "" {
 		failed("Choose the folder with your videos first.")
 		return
 	}
-	root, err := os.OpenRoot(os.Getenv("FAMILYTV_MEDIA_DIR"))
+	root, err := os.OpenRoot(os.Getenv("MONTESSORI_MEDIA_DIR"))
 	if err != nil {
 		failed("Media folder unavailable.")
 		return

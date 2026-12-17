@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-// On Linux, FamilyTV starts when the user logs in to their desktop through
+// On Linux, Montessori starts when the user logs in to their desktop through
 // the standard autostart folder, which GNOME, KDE, Xfce and others read.
 func autostartPath() string {
 	base, err := os.UserConfigDir()
@@ -16,7 +16,7 @@ func autostartPath() string {
 		home, _ := os.UserHomeDir()
 		base = filepath.Join(home, ".config")
 	}
-	return filepath.Join(base, "autostart", "familytv.desktop")
+	return filepath.Join(base, "autostart", "montessori.desktop")
 }
 
 // quoteExec quotes a path for a desktop entry's Exec line.

@@ -153,7 +153,7 @@ func (s *Server) scanMedia(w http.ResponseWriter, r *http.Request) {
 		write(w, 401, map[string]string{"error": "authentication required"})
 		return
 	}
-	root, err := os.OpenRoot(os.Getenv("FAMILYTV_MEDIA_DIR"))
+	root, err := os.OpenRoot(os.Getenv("MONTESSORI_MEDIA_DIR"))
 	if err != nil {
 		write(w, 400, map[string]string{"error": "Media folder unavailable."})
 		return

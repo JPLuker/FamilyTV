@@ -97,7 +97,7 @@ func (s *Server) persist() error {
 	if e != nil {
 		return e
 	}
-	f, e := os.CreateTemp(filepath.Dir(s.path), ".familytv-*")
+	f, e := os.CreateTemp(filepath.Dir(s.path), ".montessori-*")
 	if e != nil {
 		return e
 	}
@@ -160,7 +160,7 @@ func credentials(r *http.Request) (parentCredentials, error) {
 	return x, nil
 }
 func (s *Server) authorized(r *http.Request) bool {
-	c, e := r.Cookie("familytv_admin")
+	c, e := r.Cookie("montessori_admin")
 	if e != nil {
 		return false
 	}
@@ -173,7 +173,7 @@ func (s *Server) Routes() http.Handler {
 		mux.HandleFunc(method+" /api/", http.NotFound)
 	}
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) {
-		write(w, 200, map[string]string{"status": "ok", "service": "FamilyTV"})
+		write(w, 200, map[string]string{"status": "ok", "service": "Montessori"})
 	})
 	mux.HandleFunc("GET /api/setup/status", func(w http.ResponseWriter, r *http.Request) {
 		s.mu.Lock()
@@ -280,7 +280,7 @@ func (s *Server) Routes() http.Handler {
 			write(w, 500, map[string]string{"error": "storage failure"})
 			return
 		}
-		http.SetCookie(w, &http.Cookie{Name: "familytv_admin", Value: t, Path: "/", HttpOnly: true, Secure: s.secureCookies, SameSite: http.SameSiteStrictMode, MaxAge: 43200})
+		http.SetCookie(w, &http.Cookie{Name: "montessori_admin", Value: t, Path: "/", HttpOnly: true, Secure: s.secureCookies, SameSite: http.SameSiteStrictMode, MaxAge: 43200})
 		write(w, 200, map[string]bool{"authenticated": true})
 	})
 	mux.HandleFunc("PUT /api/admin/pin", func(w http.ResponseWriter, r *http.Request) {
@@ -307,7 +307,7 @@ func (s *Server) Routes() http.Handler {
 			updated.PINHash = digest(*input.PIN, "pin:"+updated.Salt)
 		}
 		s.data.Account = &updated
-		cookie, _ := r.Cookie("familytv_admin")
+		cookie, _ := r.Cookie("montessori_admin")
 		s.data.Sessions = map[string]int64{cookie.Value: before.Sessions[cookie.Value]}
 		if err := s.persist(); err != nil {
 			s.data = before
@@ -353,7 +353,7 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("POST /api/logout", func(w http.ResponseWriter, r *http.Request) {
 		s.mu.Lock()
 		defer s.mu.Unlock()
-		if c, e := r.Cookie("familytv_admin"); e == nil && s.data.Sessions[c.Value] != 0 {
+		if c, e := r.Cookie("montessori_admin"); e == nil && s.data.Sessions[c.Value] != 0 {
 			expiry := s.data.Sessions[c.Value]
 			delete(s.data.Sessions, c.Value)
 			if e = s.persist(); e != nil {
@@ -362,7 +362,7 @@ func (s *Server) Routes() http.Handler {
 				return
 			}
 		}
-		http.SetCookie(w, &http.Cookie{Name: "familytv_admin", Path: "/", MaxAge: -1, HttpOnly: true, Secure: s.secureCookies, SameSite: http.SameSiteStrictMode})
+		http.SetCookie(w, &http.Cookie{Name: "montessori_admin", Path: "/", MaxAge: -1, HttpOnly: true, Secure: s.secureCookies, SameSite: http.SameSiteStrictMode})
 		write(w, 200, map[string]bool{"authenticated": false})
 	})
 	for _, method := range []string{"GET", "POST", "PATCH", "DELETE"} {
@@ -449,7 +449,7 @@ func (s *Server) Routes() http.Handler {
 		if s.data.Account != nil {
 			purpose = s.data.Account.Purpose
 		}
-		write(w, 200, map[string]any{"service": "FamilyTV", "stage": "M0", "purpose": purpose, "features": s.features(), "setup": map[string]any{
+		write(w, 200, map[string]any{"service": "Montessori", "stage": "M0", "purpose": purpose, "features": s.features(), "setup": map[string]any{
 			"purpose":  purpose != "",
 			"features": s.data.Account != nil && s.data.Account.Features != nil,
 			"profiles": len(s.data.Profiles) > 0,
@@ -459,7 +459,7 @@ func (s *Server) Routes() http.Handler {
 			"screens":  len(s.data.Devices[householdDevices].Screens),
 		}, "computer": s.desktopInfo(r)})
 	})
-	if s.webFiles != nil && os.Getenv("FAMILYTV_WEB_DIR") == "" {
+	if s.webFiles != nil && os.Getenv("MONTESSORI_WEB_DIR") == "" {
 		files := http.FileServerFS(s.webFiles)
 		mux.Handle("GET /", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if strings.HasPrefix(r.URL.Path, "/api/") {
@@ -478,7 +478,7 @@ func (s *Server) Routes() http.Handler {
 			files.ServeHTTP(w, r)
 		}))
 	}
-	if dir := os.Getenv("FAMILYTV_WEB_DIR"); dir != "" {
+	if dir := os.Getenv("MONTESSORI_WEB_DIR"); dir != "" {
 		fs := http.FileServer(http.Dir(dir))
 		mux.Handle("GET /", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if strings.HasPrefix(r.URL.Path, "/api/") {

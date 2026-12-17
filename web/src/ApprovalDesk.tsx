@@ -21,7 +21,7 @@ export default function ApprovalDesk({media,refresh,review}:{media:ReviewedMedia
   const [notice,setNotice]=useState('')
   const [busy,setBusy]=useState(false)
   const [revision,setRevision]=useState(0)
-  const [tips,setTips]=useState(()=>localStorage.getItem('familytv-coverage-tips')!=='off')
+  const [tips,setTips]=useState(()=>localStorage.getItem('montessori-coverage-tips')!=='off')
   const rows=media.filter(m=>(!group||group==='Series · '+m.metadata.series||group==='Creator · '+m.metadata.creator)&&(filter==='all'||(!m.reviewed&&!m.review.profiles?.length))&&[m.title,m.metadata.series,m.metadata.creator,m.review.category].some(value=>value?.toLowerCase().includes(query.toLowerCase())))
   useEffect(()=>{
     if(!open)return
@@ -48,7 +48,7 @@ export default function ApprovalDesk({media,refresh,review}:{media:ReviewedMedia
       setNotice('Updated '+result.changed+' videos.');setChosen([]);refresh()
     }catch(e){setError(errorMessage(e))}finally{setBusy(false)}
   }
-  function toggleTips(){localStorage.setItem('familytv-coverage-tips',tips?'off':'on');setTips(!tips)}
+  function toggleTips(){localStorage.setItem('montessori-coverage-tips',tips?'off':'on');setTips(!tips)}
   return <details id="approval-queue" onToggle={e=>setOpen(e.currentTarget.open)}><summary>Approval queue and library coverage</summary>
     {open&&<>
       <label>Child profile for approvals and coverage<select disabled={busy} value={profile} onChange={e=>{setChosen([]);setProfile(e.target.value)}}>{profiles.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>

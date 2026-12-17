@@ -8,7 +8,7 @@ permissions:
   contents: write
   pages: write
 concurrency:
-  group: familytv-guide-source
+  group: montessori-guide-source
   cancel-in-progress: false
 jobs:
   publish:
@@ -31,7 +31,7 @@ jobs:
           gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
       - name: Check the public homepage and guide
         run: |
-          site=https://jpluker.github.io/FamilyTV
+          site=https://jpluker.github.io/Montessori
           for attempt in {1..30}; do
             if curl -fsSL "$site/?rev=$GITHUB_SHA" | grep -F 'img/viewer-shelf.webp' >/dev/null &&
                curl -fsSL "$site/setup/?rev=$GITHUB_SHA" | grep -F 'class="paths method-picker"' >/dev/null &&

@@ -7,15 +7,15 @@ import (
 	"syscall"
 )
 
-// On Windows, FamilyTV shows in the Start menu through a shortcut in the
+// On Windows, Montessori shows in the Start menu through a shortcut in the
 // user's own Start menu folder. Windows' own scripting makes the shortcut;
 // the paths go in through the environment, so nothing in them is run.
 func shortcutPath() string {
-	return filepath.Join(os.Getenv("APPDATA"), "Microsoft", "Windows", "Start Menu", "Programs", "FamilyTV.lnk")
+	return filepath.Join(os.Getenv("APPDATA"), "Microsoft", "Windows", "Start Menu", "Programs", "Montessori.lnk")
 }
 
-const makeShortcut = `$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:FAMILYTV_SHORTCUT);` +
-	`$s.TargetPath=$env:FAMILYTV_PROGRAM;$s.WorkingDirectory=Split-Path $env:FAMILYTV_PROGRAM;` +
+const makeShortcut = `$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:MONTESSORI_SHORTCUT);` +
+	`$s.TargetPath=$env:MONTESSORI_PROGRAM;$s.WorkingDirectory=Split-Path $env:MONTESSORI_PROGRAM;` +
 	`$s.Description='Open the Montessori dashboard';$s.Save()`
 
 func setShortcut(program string, on bool) error {
@@ -37,7 +37,7 @@ func setShortcut(program string, on bool) error {
 		shell = "powershell.exe"
 	}
 	cmd := exec.Command(shell, "-NoProfile", "-NonInteractive", "-Command", makeShortcut)
-	cmd.Env = append(os.Environ(), "FAMILYTV_SHORTCUT="+path, "FAMILYTV_PROGRAM="+program)
+	cmd.Env = append(os.Environ(), "MONTESSORI_SHORTCUT="+path, "MONTESSORI_PROGRAM="+program)
 	cmd.SysProcAttr = &syscall.SysProcAttr{CreationFlags: createNoWindow, HideWindow: true}
 	return cmd.Run()
 }

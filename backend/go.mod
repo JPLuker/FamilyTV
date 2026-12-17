@@ -1,4 +1,4 @@
-module github.com/JPLuker/FamilyTV/backend
+module github.com/JPLuker/Montessori/backend
 
 go 1.24
 

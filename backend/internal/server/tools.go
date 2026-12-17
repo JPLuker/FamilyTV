@@ -7,8 +7,8 @@ import (
 	"runtime"
 )
 
-// toolPath finds ffmpeg or ffprobe: in FAMILYTV_FFMPEG_DIR, next to the
-// FamilyTV program (so a computer download can carry its own copy), then on
+// toolPath finds ffmpeg or ffprobe: in MONTESSORI_FFMPEG_DIR, next to the
+// Montessori program (so a computer download can carry its own copy), then on
 // the PATH. It returns the bare name when none is found, so the command
 // fails the usual way.
 func toolPath(name string) string {
@@ -16,7 +16,7 @@ func toolPath(name string) string {
 		name += ".exe"
 	}
 	var dirs []string
-	if dir := os.Getenv("FAMILYTV_FFMPEG_DIR"); dir != "" {
+	if dir := os.Getenv("MONTESSORI_FFMPEG_DIR"); dir != "" {
 		dirs = append(dirs, dir)
 	}
 	if exe, err := os.Executable(); err == nil {
