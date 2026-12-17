@@ -13,11 +13,16 @@ import {chooseFact,factPicture,type Fact} from './endingFacts'
 import FactImage from './FactImage'
 import Arcade,{type ArcadeMenu} from './Arcade'
 import ArtPlaceholder from './ArtPlaceholder'
+import InstallHint from './InstallHint'
 const nativePlayer=navigator.userAgent.includes('FamilyTV-AndroidTV')
 const nativeTV=nativePlayer && !navigator.userAgent.includes('FamilyTV-Handheld')
 const joinCode=location.pathname==='/watch'?location.hash.slice(1):''
 if(joinCode)history.replaceState(null,'','/watch')
 let joining:Promise<unknown>|undefined
+// After a session ends here, the screen keeps saying goodnight for an hour, even
+// if the page is reloaded, so the ending never turns into a way to start again.
+const endedKey='familytv-ended-at'
+const endedRecently=()=>Date.now()-Number(localStorage.getItem(endedKey)||0)<60*60*1000
 // A stable order within a session keeps polling and remote focus predictable.
 function subjectOrder(seed:string, name:string){
   let hash=2166136261
@@ -33,6 +38,8 @@ export default function Viewer(){
   const [children,setChildren]=useState<{id:string;name:string;avatar?:string}[]>([])
   const [who,setWho]=useState('')
   const [pin,setPin]=useState('')
+  const [credential,setCredential]=useState<'pin'|'password'>('pin')
+  const [length,setLength]=useState('one')
   const [waiting,setWaiting]=useState(false)
   const [ended,setEnded]=useState(false)
   const preferences=useRef<{ending_facts?:Fact[];ending_topic:string;quiet_ending:boolean;large_text:boolean;high_contrast:boolean;reduced_motion:boolean;ending_music:boolean}>({ending_topic:"",quiet_ending:true,large_text:false,high_contrast:false,reduced_motion:false,ending_music:false})
@@ -59,14 +66,14 @@ export default function Viewer(){
     let timer:ReturnType<typeof setTimeout>
     async function check(){
       try{
-        const state=await request<{paired:boolean;active:boolean;screen?:string;allow_start?:boolean;profile?:string;profiles?:{id:string;name:string;avatar?:string}[]}>('watch/device')
+        const state=await request<{paired:boolean;active:boolean;screen?:string;allow_start?:boolean;credential?:string;profile?:string;profiles?:{id:string;name:string;avatar?:string}[]}>('watch/device')
         if(cancelled)return
-        setAllowStart(Boolean(state.allow_start));setScreen(state.screen||'')
+        setAllowStart(Boolean(state.allow_start));setScreen(state.screen||'');setCredential(state.credential==='password'?'password':'pin')
         const choices=state.profiles||[]
         setChildren(choices)
         setWho(old=>choices.some(c=>c.id===old)?old:(state.profile&&choices.some(c=>c.id===state.profile)?state.profile:choices[0]?.id||''))
-        setWaiting(state.paired&&!hasViewed.current)
-        if(state.active){setEnded(false);setWaiting(false);setShowSignOff(true);setHardStop(false);return}
+        setWaiting(state.paired&&!hasViewed.current&&!endedRecently())
+        if(state.active){localStorage.removeItem(endedKey);setEnded(false);setWaiting(false);setShowSignOff(true);setHardStop(false);return}
         if(!state.paired)return
       }catch{ /* Retry when the household server is reachable again. */ }
       if(!cancelled)timer=setTimeout(check,2000)
@@ -88,7 +95,7 @@ export default function Viewer(){
   },[musicEnabled])
   const revision=useRef(0)
   const mounted=useRef(true)
-  const end=useCallback(()=>{if(localDeadline.current && performance.now()>=localDeadline.current)setHardStop(true);revision.current++;setCatalog(undefined);setEnded(true);setError('')},[])
+  const end=useCallback(()=>{if(hasViewed.current)localStorage.setItem(endedKey,String(Date.now()));if(localDeadline.current && performance.now()>=localDeadline.current)setHardStop(true);revision.current++;setCatalog(undefined);setEnded(true);setError('')},[])
   const refresh=useCallback(async()=>{
     const n=++revision.current
     const sent=performance.now()
@@ -279,12 +286,26 @@ export default function Viewer(){
     const text=(e.target as HTMLElement).getAttribute('aria-label')
     if(text){const voice=speechSynthesis.getVoices().find(v=>v.localService);if(voice){speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.voice=voice;speechSynthesis.speak(utterance)}}
   }}} className={['viewer','child-world',current?'playing':'',catalog&&!current?'choosing':'',ended?'night':'',ended&&preferences.current.quiet_ending?'quiet':'',preferences.current.large_text?'large':'',preferences.current.high_contrast?'contrast':'',preferences.current.reduced_motion?'still':''].join(' ')} onKeyDown={move}>{!ended&&!current&&<header><Brand/>{catalog?.avatar&&<span role="img" aria-label={catalog.avatar+' profile avatar'}>{avatars[catalog.avatar]}</span>}</header>}
-    {ended?<section className="night-ending"><ArtPlaceholder spot="ending-night" label="Night art" className="moon"/><h1>{waiting?"Paired and waiting for a session":"Viewing time is over"}</h1>{allowStart&&<form onSubmit={async e=>{
+    {ended?<section className={'night-ending'+(waiting?' ready-screen':'')}>{waiting?<ArtPlaceholder spot="ready-screen" label="Ready art" className="moon"/>:<ArtPlaceholder spot="ending-night" label="Night art" className="moon"/>}<h1>{waiting?'Ready when you are':'Viewing time is over'}</h1>
+    {/* Starting belongs before a session. After one ends, the screen only says goodnight. */}
+    {waiting&&(allowStart?<form className="start-here" onSubmit={async e=>{
       e.preventDefault();setBusy(true);setError('')
-      try{await request('watch/device/start','POST',{pin,profile:who});setEnded(false);setWaiting(false);setHardStop(false);setShowSignOff(true)}
+      try{
+        const minutes=length==='one'?undefined:Number(length)
+        await request('watch/device/start','POST',{...(credential==='pin'?{pin}:{password:pin}),profile:who,mode:minutes?'duration':'one_video',...(minutes?{minutes}:{})})
+        document.documentElement.requestFullscreen?.().catch(()=>{/* Full screen is a nicety. */})
+        setEnded(false);setWaiting(false);setHardStop(false);setShowSignOff(true)
+      }
       catch(err){setError(errorMessage(err))}finally{setPin('');setBusy(false)}
-    }}>{children.length>1&&<label>Who is watching<select value={who} onChange={e=>setWho(e.target.value)}>{children.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}<label>Parent PIN<input type="password" inputMode="numeric" autoComplete="off" pattern="[0-9]{6,12}" required value={pin} onChange={e=>setPin(e.target.value)}/></label>
-    <button disabled={busy}>Start one-video session</button></form>}{error&&<p role="alert">{error}</p>}{screen&&<p>This screen: {screen}</p>}{!waiting&&showSignOff&&!hardStop&&!preferences.current.quiet_ending&&<><h2>Did you know?</h2>{fact&&<FactImage picture={factPicture(fact)}/>}<p>{fact?.text}</p>{fact&&<small>{fact.source}</small>}{music&&<audio controls autoPlay src={music} aria-label="Session-ending music"/>}</>}</section>:<>
+    }}>
+      <p className="start-lede">A grown-up can start watching here.</p>
+      {children.length>1&&<fieldset className="start-who"><legend>Who’s watching?</legend>{children.map(c=><label key={c.id} className="chip-toggle"><input type="radio" name="start-who" checked={who===c.id} onChange={()=>setWho(c.id)}/><span>{c.avatar&&<span aria-hidden="true">{avatars[c.avatar]} </span>}{c.name}</span></label>)}</fieldset>}
+      <fieldset className="start-length"><legend>For how long?</legend>{([['one','One video'],['30','30 minutes'],['60','1 hour']] as const).map(([value,label])=><label key={value} className="chip-toggle"><input type="radio" name="start-length" checked={length===value} onChange={()=>setLength(value)}/><span>{label}</span></label>)}</fieldset>
+      <label>{credential==='pin'?'Parent PIN':'Parent password'}{credential==='pin'?<input type="password" inputMode="numeric" autoComplete="off" pattern="[0-9]{6,12}" required value={pin} onChange={e=>setPin(e.target.value)}/>:<input type="password" autoComplete="current-password" required value={pin} onChange={e=>setPin(e.target.value)}/>}</label>
+      <button className="primary" disabled={busy}>{busy?'Starting…':'Start watching'}</button>
+    </form>:<p className="start-lede">Start watching from the FamilyTV dashboard on your phone or computer. To start right here instead, turn on starting for this screen under Screens.</p>)}
+    {waiting&&<InstallHint/>}
+    {error&&<p role="alert">{error}</p>}{screen&&<p className="screen-name">This screen: {screen}</p>}{!waiting&&showSignOff&&!hardStop&&!preferences.current.quiet_ending&&<><h2>Did you know?</h2>{fact&&<FactImage picture={factPicture(fact)}/>}<p>{fact?.text}</p>{fact&&<small>{fact.source}</small>}{music&&<audio controls autoPlay src={music} aria-label="Session-ending music"/>}</>}</section>:<>
       {error&&<p role="alert">{error}</p>}
       {!catalog&&!error&&<p role="status">Connecting…</p>}
       {catalog?.deadline&&Boolean(catalog.discovery.warn_minutes)&&catalog.deadline-catalog.server_time<=(catalog.discovery.warn_minutes||0)*60000?<p>Viewing time ends soon.</p>:null}

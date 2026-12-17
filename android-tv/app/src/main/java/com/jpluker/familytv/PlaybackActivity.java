@@ -9,6 +9,7 @@ import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.widget.Toast;
 import androidx.media3.common.C;
+import androidx.media3.common.ForwardingPlayer;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MimeTypes;
 import androidx.media3.common.PlaybackException;
@@ -77,6 +78,11 @@ public final class PlaybackActivity extends Activity {
         controls.setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING);
         controls.setControllerShowTimeoutMs(3000);
         controls.setShowSubtitleButton(true);
+        // FamilyTV is about time, so a child can pause but never skip, rewind or scrub.
+        controls.setShowFastForwardButton(false);
+        controls.setShowRewindButton(false);
+        controls.setShowNextButton(false);
+        controls.setShowPreviousButton(false);
         getWindow().setStatusBarColor(android.graphics.Color.BLACK);
         getWindow().setNavigationBarColor(android.graphics.Color.BLACK);
         setContentView(controls);
@@ -89,7 +95,7 @@ public final class PlaybackActivity extends Activity {
         source.setDefaultRequestProperties(Collections.singletonMap("Cookie", cookie));
         player = new ExoPlayer.Builder(this).setMediaSourceFactory(new DefaultMediaSourceFactory(source)).build();
         player.setAudioAttributes(androidx.media3.common.AudioAttributes.DEFAULT, true);
-        controls.setPlayer(player);
+        controls.setPlayer(new PauseOnlyPlayer(player));
         controls.requestFocus();
         player.addListener(new Player.Listener() {
             @Override public void onPlayerError(PlaybackException error) {
@@ -207,4 +213,34 @@ public final class PlaybackActivity extends Activity {
         super.onStop();
     }
     @Override protected void onDestroy() {worker.shutdown(); super.onDestroy();}
+
+    // The on-screen controls and remote keys see a player that can only play and pause.
+    // FamilyTV's own resume and recovery still seek on the real player.
+    private static final class PauseOnlyPlayer extends ForwardingPlayer {
+        private static final int[] SEEKS = {
+            Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM, Player.COMMAND_SEEK_TO_DEFAULT_POSITION,
+            Player.COMMAND_SEEK_TO_PREVIOUS, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
+            Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM,
+            Player.COMMAND_SEEK_TO_MEDIA_ITEM, Player.COMMAND_SEEK_BACK, Player.COMMAND_SEEK_FORWARD,
+            Player.COMMAND_SET_SPEED_AND_PITCH};
+        PauseOnlyPlayer(Player player) { super(player); }
+        @Override public Player.Commands getAvailableCommands() {
+            return super.getAvailableCommands().buildUpon().removeAll(SEEKS).build();
+        }
+        @Override public boolean isCommandAvailable(int command) {
+            for (int seek : SEEKS) if (seek == command) return false;
+            return super.isCommandAvailable(command);
+        }
+        @Override public void seekTo(long positionMs) {}
+        @Override public void seekTo(int mediaItemIndex, long positionMs) {}
+        @Override public void seekToDefaultPosition() {}
+        @Override public void seekToDefaultPosition(int mediaItemIndex) {}
+        @Override public void seekBack() {}
+        @Override public void seekForward() {}
+        @Override public void seekToPrevious() {}
+        @Override public void seekToPreviousMediaItem() {}
+        @Override public void seekToNext() {}
+        @Override public void seekToNextMediaItem() {}
+        @Override public void setPlaybackSpeed(float speed) {}
+    }
 }

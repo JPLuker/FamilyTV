@@ -3,6 +3,7 @@ import {errorMessage,request} from './api'
 
 import {Scanner,MetadataEditor} from './CatalogTools'
 import ApprovalDesk from './ApprovalDesk'
+import WaitingVideos,{isWaiting} from './WaitingVideos'
 import YouTubeDownloads from './YouTubeDownloads'
 import MediaReview,{type ReviewedMedia as Media} from './MediaReview'
 function catalogGroup({metadata:m}:Media){
@@ -35,6 +36,13 @@ export default function MediaLibrary({onApproval,profileRevision,onMedia,youtube
   const [error,setError]=useState('')
   const [busy,setBusy]=useState(false)
   const [reload,setReload]=useState(0)
+  const [show,setShow]=useState<'all'|'waiting'|'approved'>('all')
+  const [names,setNames]=useState<Record<string,string>>({})
+  useEffect(()=>{
+    let live=true
+    request<{profiles:{id:string;name:string}[]|null}>('profiles').then(r=>{if(live)setNames(Object.fromEntries((r.profiles||[]).map(p=>[p.id,p.name])))}).catch(()=>{/* Rows then show a count. */})
+    return ()=>{live=false}
+  },[profileRevision,reload])
   const refresh=useCallback(()=>setReload(n=>n+1),[])
   useEffect(()=>{
     let active=true
@@ -64,6 +72,7 @@ export default function MediaLibrary({onApproval,profileRevision,onMedia,youtube
   }
   return <div>
     <h2>Media library</h2>
+    <WaitingVideos media={media} refresh={refresh} review={setReviewing}/>
     <Scanner refresh={refresh}/>
     {youtube&&<YouTubeDownloads refresh={refresh}/>}
     <ApprovalDesk media={media} refresh={()=>setReload(n=>n+1)} review={setReviewing}/>
@@ -76,15 +85,26 @@ export default function MediaLibrary({onApproval,profileRevision,onMedia,youtube
       <button disabled={busy}>{busy?'Reading video…':'Import video'}</button>
     </form></details>
     {error&&<p role="alert">{error} <button onClick={()=>{setError('');setReload(n=>n+1)}}>Reload library</button></p>}
-    <details><summary>Browse imported videos ({media.length})</summary>
-    {media.length>0 && <p aria-label="Library health">{media.filter(m=>!m.reviewed&&!m.review.profiles?.length).length} awaiting approval · {media.filter(m=>!m.review.subject).length} without a subject · {media.filter(m=>!m.review.audio_description||m.review.audio_description==='unknown').length} with unknown audio description</p>}
-    {catalogGroups(media).map(([group,items])=><div key={group}><h3>{group}</h3><ul>{items.map(item=><li key={item.id}>
-      <strong>{item.title}</strong> · {Math.ceil(item.duration_seconds/60)} min{item.captions?' · captions':''}
-      <button aria-label={'Catalog details for '+item.title} onClick={()=>setEditing(item)}>Details</button>
-      <button aria-label={'Review '+item.title} onClick={()=>setReviewing(item)}>Review</button>
-      <button aria-label={'Preview '+item.title} onClick={()=>setSelected(item)}>Preview</button>
-      <button disabled={busy} aria-label={'Remove video '+item.title} onClick={()=>remove(item)}>Remove</button>
-    </li>)}</ul></div>)}
+    <details className="browse-videos"><summary>Browse imported videos ({media.length})</summary>
+    {media.length>0&&<div className="browse-filter" role="group" aria-label="Show">
+      {([['all','All '+media.length],['waiting','Waiting '+media.filter(isWaiting).length],['approved','Approved '+media.filter(m=>!isWaiting(m)).length]] as const).map(([key,label])=>
+        <button key={key} type="button" className={show===key?'chosen':'quiet'} aria-pressed={show===key} onClick={()=>setShow(key)}>{label}</button>)}
+    </div>}
+    {catalogGroups(media.filter(m=>show==='all'||(show==='waiting')===isWaiting(m))).map(([group,items])=><div key={group}><h3>{group}</h3><ul className="video-rows">{items.map(item=>{
+      const who=(item.review.profiles||[]).map(id=>names[id]).filter(Boolean)
+      return <li key={item.id} className="video-row">
+        <div className="video-row-text">
+          <strong>{item.title}</strong>
+          <span className="hint">{[item.review.subject,Math.ceil(item.duration_seconds/60)+' min',item.captions?'captions':''].filter(Boolean).join(' · ')}</span>
+          <span className={'video-status'+(isWaiting(item)?' waiting':'')}>{isWaiting(item)?'Waiting for approval':'For '+(who.join(', ')||item.review.profiles!.length+(item.review.profiles!.length===1?' child':' children'))}</span>
+        </div>
+        <div className="video-row-actions">
+          <button className="quiet" aria-label={'Preview '+item.title} onClick={()=>setSelected(item)}>Preview</button>
+          <button className="quiet" aria-label={'Review '+item.title} onClick={()=>setReviewing(item)}>Review</button>
+          <button className="quiet" aria-label={'Catalog details for '+item.title} onClick={()=>setEditing(item)}>Details</button>
+          <button className="quiet" disabled={busy} aria-label={'Remove video '+item.title} onClick={()=>remove(item)}>Remove</button>
+        </div>
+      </li>})}</ul></div>)}
     </details>
     {editing&&<MetadataEditor key={editing.id} item={editing} close={()=>setEditing(undefined)} saved={item=>{setMedia(old=>old.map(m=>m.id===item.id?item:m));setEditing(undefined);setReload(n=>n+1)}}/>}
     {reviewing && <MediaReview key={reviewing.id} item={reviewing} close={()=>setReviewing(undefined)} saved={item=>{setMedia(old=>old.map(m=>m.id===item.id?item:m));setReviewing(undefined)}}/>}

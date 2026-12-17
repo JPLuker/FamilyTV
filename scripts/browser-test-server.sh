@@ -38,6 +38,8 @@ for a in "\$@"; do
   next=""; [ "\$a" = "-P" ] && next=P
 done
 id="\${link##*v=}"
+echo "FAMILYTV-TITLE \$id NA NA Backyard birds"
+echo "FAMILYTV-PROGRESS 5 10 NA 1" >&2
 cp "$fixtures/birds.webm" "\$dir/\$id.webm"
 printf '{"id":"%s","title":"Backyard birds","channel":"Family Nature Club"}' "\$id" > "\$dir/\$id.info.json"
 echo "\$id"

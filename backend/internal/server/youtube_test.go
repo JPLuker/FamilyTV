@@ -56,6 +56,8 @@ case "$link" in
   *) ids="${link##*v=}";;
 esac
 for id in $ids; do
+  echo "FAMILYTV-TITLE $id NA NA Fake title $id"
+  echo "FAMILYTV-PROGRESS 5 10 NA 1" >&2
   cat "$FAKE_VIDEO" > "$dir/$id.mp4"; printf '%s' "$id" >> "$dir/$id.mp4"
   printf '{"id":"%s","title":"Fake %s","channel":"Fake Channel","playlist_title":"Fake Playlist","formats":[{"url":"https://example.invalid/x"}]}' "$id" "$id" > "$dir/$id.info.json"
   printf 'WEBVTT\n\n00:00.000 --> 00:01.000\nhello\n' > "$dir/$id.en.vtt"
@@ -126,11 +128,11 @@ func TestParentAddsYouTubeVideosThatStillNeedApproval(t *testing.T) {
 	f.ok(f.call("POST", "/api/media/youtube", map[string]string{"link": "https://youtu.be/dQw4w9WgXcQ"}, nil), 401, nil)
 	f.ok(f.call("POST", "/api/media/youtube", map[string]string{"link": "https://youtu.be/dQw4w9WgXcQ?si=x"}, f.admin), 202, nil)
 	jobs := waitForJobs(t, f.s.downloads)
-	if len(jobs) != 1 || jobs[0].State != "done" || jobs[0].Imported != 1 || jobs[0].Titles[0] != "Fake dQw4w9WgXcQ" {
+	if len(jobs) != 1 || jobs[0].State != "done" || jobs[0].Imported != 1 || jobs[0].Titles[0] != "Fake dQw4w9WgXcQ" || jobs[0].Title != "Fake title dQw4w9WgXcQ" || jobs[0].Percent != 100 {
 		t.Fatal(jobs)
 	}
 	args, _ := os.ReadFile(logFile)
-	if !strings.Contains(string(args), "--ignore-config") || !strings.Contains(string(args), "--no-playlist -- https://www.youtube.com/watch?v=dQw4w9WgXcQ\n") {
+	if !strings.Contains(string(args), "--ignore-config") || !strings.Contains(string(args), "--progress-template download:FAMILYTV-PROGRESS") || !strings.Contains(string(args), "--no-playlist -- https://www.youtube.com/watch?v=dQw4w9WgXcQ\n") {
 		t.Fatal("yt-dlp should get safe flags and the rebuilt link", string(args))
 	}
 
@@ -149,7 +151,11 @@ func TestParentAddsYouTubeVideosThatStillNeedApproval(t *testing.T) {
 	}
 
 	// A playlist adds each video; a second copy of the same link is skipped.
-	f.ok(f.call("POST", "/api/media/youtube", map[string]string{"link": "https://www.youtube.com/playlist?list=PLabcdefghij"}, f.admin), 202, nil)
+	// Choosing children when adding a link approves the videos for them.
+	var child struct{ ID string }
+	f.ok(f.call("POST", "/api/profiles", map[string]string{"name": "Robin"}, f.admin), 201, &child)
+	f.ok(f.call("POST", "/api/media/youtube", map[string]any{"link": "https://www.youtube.com/playlist?list=PLabcdefghij", "profiles": []string{"nobody"}}, f.admin), 400, nil)
+	f.ok(f.call("POST", "/api/media/youtube", map[string]any{"link": "https://www.youtube.com/playlist?list=PLabcdefghij", "profiles": []string{child.ID}}, f.admin), 202, nil)
 	waitForJobs(t, f.s.downloads)
 	f.ok(f.call("POST", "/api/media/youtube", map[string]string{"link": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"}, f.admin), 202, nil)
 	f.ok(f.call("POST", "/api/media/youtube", map[string]string{"link": "https://www.youtube.com/watch?v=sign_in_vid"}, f.admin), 202, nil)
@@ -167,6 +173,16 @@ func TestParentAddsYouTubeVideosThatStillNeedApproval(t *testing.T) {
 	}
 	if j := byLink["https://www.youtube.com/watch?v=sign_in_vid"]; j.State != "failed" || !strings.Contains(j.Error, "sign-in") {
 		t.Fatal("private video", j)
+	}
+
+	approvedNow := 0
+	for _, m := range f.s.data.Media {
+		if strings.HasPrefix(m.Path, downloadPrefix+"playlist") && m.Reviewed && len(m.Review.Profiles) == 1 && m.Review.Profiles[0] == child.ID {
+			approvedNow++
+		}
+	}
+	if approvedNow != 2 || f.s.data.ApprovalLog[len(f.s.data.ApprovalLog)-1].Target != "Added from YouTube" {
+		t.Fatal("playlist videos should be approved for the child chosen when adding the link", approvedNow)
 	}
 
 	// Removing a downloaded video deletes its files.

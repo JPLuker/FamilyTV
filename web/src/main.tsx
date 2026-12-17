@@ -160,6 +160,14 @@ function App() {
 }
 createRoot(document.getElementById('root')!).render(<React.StrictMode>{location.pathname==='/watch'?<Viewer/>:<App/>}</React.StrictMode>)
 
+// The child's screen is its own app: its own manifest, its own service worker,
+// installable on a tablet or TV browser. The server already swaps the manifest; this
+// covers development servers.
+if(location.pathname==='/watch'){
+  document.querySelector<HTMLLinkElement>('link[rel=manifest]')?.setAttribute('href','/watch.webmanifest')
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content','#1d1640')
+  if('serviceWorker' in navigator && window.isSecureContext)navigator.serviceWorker.register('/watch-sw.js',{scope:'/watch'}).catch(()=>{/* It still works as a web page. */})
+}
 if(location.pathname==='/' && 'serviceWorker' in navigator && window.isSecureContext){
   navigator.serviceWorker.register('/sw.js').catch(()=>{/* The dashboard also runs in a regular browser tab. */})
 }

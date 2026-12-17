@@ -258,22 +258,33 @@ func (s *Server) deviceStatus(w http.ResponseWriter, r *http.Request) {
 	if c, err := r.Cookie("familytv_viewer"); err == nil {
 		screen, paired = s.findScreen(secretHash(c.Value))
 	}
-	canStart := paired && screen.AllowStart && len(s.data.Profiles) > 0 && s.data.Account != nil && s.data.Account.PINHash != ""
+	canStart := paired && screen.AllowStart && len(s.data.Profiles) > 0 && s.data.Account != nil
+	credential := ""
+	if canStart {
+		credential = "password"
+		if s.data.Account.PINHash != "" {
+			credential = "pin"
+		}
+	}
 	choices := []map[string]string{}
 	if canStart {
 		for _, p := range s.data.Profiles {
 			choices = append(choices, map[string]string{"id": p.ID, "name": p.Name, "avatar": p.Avatar})
 		}
 	}
-	write(w, 200, map[string]any{"screen": screen.Name, "profile": screen.Profile, "profiles": choices, "allow_start": canStart, "paired": paired, "active": paired && active(s.data.Viewing[screen.Profile], time.Now())})
+	write(w, 200, map[string]any{"screen": screen.Name, "profile": screen.Profile, "profiles": choices, "allow_start": canStart, "credential": credential, "paired": paired, "active": paired && active(s.data.Viewing[screen.Profile], time.Now())})
 }
 
-// A parent at the screen can start a one-video session for any child with the
-// parent PIN. Choosing a child also makes this screen show that child.
+// A parent at the screen can start a session for any child with the parent
+// PIN, or with the parent password when no PIN is set. Choosing a child also
+// makes this screen show that child.
 func (s *Server) deviceStart(w http.ResponseWriter, r *http.Request) {
 	var input struct {
-		PIN     string `json:"pin"`
-		Profile string `json:"profile"`
+		PIN      string `json:"pin"`
+		Password string `json:"password"`
+		Profile  string `json:"profile"`
+		Mode     string `json:"mode"`
+		Minutes  int    `json:"minutes"`
 	}
 	if !readInput(w, r, &input) {
 		return
@@ -291,15 +302,22 @@ func (s *Server) deviceStart(w http.ResponseWriter, r *http.Request) {
 		input.Profile = screen.Profile
 	}
 	profile, known := s.profile(input.Profile)
-	if !ok || !screen.AllowStart || s.data.Account == nil || s.data.Account.PINHash == "" {
-		write(w, 403, map[string]string{"error": "A parent must enable session starts and configure a parent PIN."})
+	if !ok || !screen.AllowStart || s.data.Account == nil {
+		write(w, 403, map[string]string{"error": "Starting on this screen is turned off. You can turn it on under Screens on the dashboard."})
 		return
 	}
 	if !known {
 		write(w, 400, map[string]string{"error": "Choose who is watching."})
 		return
 	}
-	if !s.checkStartPIN(w, input.PIN) {
+	if input.Mode == "" {
+		input.Mode = "one_video"
+	}
+	if !slices.Contains([]string{"one_video", "duration"}, input.Mode) || (input.Mode == "duration" && (input.Minutes < 5 || input.Minutes > 240)) {
+		write(w, 400, map[string]string{"error": "Choose one video, or 5 to 240 minutes."})
+		return
+	}
+	if !s.checkStart(w, input.PIN, input.Password) {
 		return
 	}
 	before := s.data
@@ -322,7 +340,12 @@ func (s *Server) deviceStart(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
-	v := Viewing{Profile: profile.ID, Mode: "one_video", Last: true, Rotation: token()[:12]}
+	v := Viewing{Profile: profile.ID, Mode: input.Mode, Rotation: token()[:12]}
+	if input.Mode == "one_video" {
+		v.Last = true
+	} else {
+		v.Deadline = now.Add(time.Duration(input.Minutes) * time.Minute).UnixMilli()
+	}
 	if err := s.applyPolicy(&v, profile.Policy, now); err != nil {
 		s.data = before
 		write(w, 409, map[string]string{"error": err.Error()})
@@ -337,6 +360,12 @@ func (s *Server) deviceStart(w http.ResponseWriter, r *http.Request) {
 
 // Called with the household lock held. Count attempts across paired screens.
 func (s *Server) checkStartPIN(w http.ResponseWriter, pin string) bool {
+	return s.checkStart(w, pin, "")
+}
+
+// The parent PIN when one is set, otherwise the parent password. Both share
+// one attempt limit across paired screens.
+func (s *Server) checkStart(w http.ResponseWriter, pin, password string) bool {
 	const key = "parent-start-pin"
 	now := time.Now()
 	attempt := s.data.Attempts[key]
@@ -348,6 +377,10 @@ func (s *Server) checkStartPIN(w http.ResponseWriter, pin string) bool {
 		return false
 	}
 	if s.data.Account != nil && s.data.Account.PINHash != "" && pin != "" && validPIN(pin) && subtle.ConstantTimeCompare([]byte(digest(pin, "pin:"+s.data.Account.Salt)), []byte(s.data.Account.PINHash)) == 1 {
+		return true
+	}
+	usePassword := s.data.Account != nil && s.data.Account.PINHash == ""
+	if usePassword && password != "" && len(password) <= 1024 && subtle.ConstantTimeCompare([]byte(digest(password, s.data.Account.Salt)), []byte(s.data.Account.Hash)) == 1 {
 		return true
 	}
 	before := s.data.Attempts
@@ -363,6 +396,10 @@ func (s *Server) checkStartPIN(w http.ResponseWriter, pin string) bool {
 		write(w, 500, map[string]string{"error": "Storage failure."})
 		return false
 	}
-	write(w, 403, map[string]string{"error": "Parent PIN required."})
+	if usePassword {
+		write(w, 403, map[string]string{"error": "That isn’t the parent password."})
+	} else {
+		write(w, 403, map[string]string{"error": "That isn’t the parent PIN."})
+	}
 	return false
 }

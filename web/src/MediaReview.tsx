@@ -28,7 +28,12 @@ export default function MediaReview({item,saved,close}:{item:ReviewedMedia;saved
   }
   return <dialog ref={dialog} className="review-dialog" aria-labelledby="media-review-heading" onCancel={e=>{e.preventDefault();if(!busy)close()}}>
     <form onSubmit={submit}><div className="review-heading"><h3 id="media-review-heading" tabIndex={-1} autoFocus>Review {item.title}</h3><button type="button" onClick={close} disabled={busy} aria-label="Close review">Close</button></div>
+    <fieldset className="who-watches"><legend>Who can watch this?</legend>{profiles.filter(p=>p.kind!=='together').map(p=><label className="chip-toggle" key={p.id}>
+      <input type="checkbox" checked={review.profiles?.includes(p.id)||false} onChange={e=>setReview({...review,profiles:e.target.checked?[...(review.profiles||[]),p.id]:(review.profiles||[]).filter(id=>id!==p.id)})}/><span>{p.name}</span></label>)}
+      {ready&&!profiles.length&&<p>Create a child profile to approve this video.</p>}
+      {ready&&profiles.length>0&&!review.profiles?.length&&<p className="notice warn">Nobody can watch this yet. Tick a child to approve it.</p>}</fieldset>
     <label>Subject<input maxLength={100} value={review.subject} onChange={e=>setReview({...review,subject:e.target.value})}/></label>
+    {!item.reviewed&&review.subject&&review.subject===item.review.subject&&<p className="hint">Suggested from the title. Change it if it’s wrong.</p>}
     {([['caption_quality','Caption quality'],['audio_description','Audio description in the default soundtrack']] as const).map(([key,label])=><label key={key}>{label}
       <select value={review[key]} onChange={e=>setReview({...review,[key]:e.target.value})}>
         <option value="unknown">Unknown</option><option value="verified" disabled={key==='caption_quality'&&!item.captions}>Verified by parent</option><option value="missing">Missing</option>
@@ -38,9 +43,6 @@ export default function MediaReview({item,saved,close}:{item:ReviewedMedia;saved
       {([['category','Custom category'],['goal','Claimed learning goal'],['reviewer','Reviewer'],['reference','Source or trusted review reference'],['together','Co-viewing tip'],['activity','Off-screen activity']] as const).map(([key,label])=><label key={key}>{label}<input maxLength={400} value={review[key]||''} onChange={e=>setReview({...review,[key]:e.target.value})}/></label>)}
       <label>Learning goal evidence<select value={review.confidence||''} onChange={e=>setReview({...review,confidence:e.target.value})}><option value="">Unknown</option><option value="described">Content description</option><option value="source-reviewed">Source checked by reviewer</option></select></label>
     </details>
-    <fieldset><legend>Approved for</legend>{profiles.filter(p=>p.kind!=='together').map(p=><label className="toggle" key={p.id}>
-      <input type="checkbox" checked={review.profiles?.includes(p.id)||false} onChange={e=>setReview({...review,profiles:e.target.checked?[...(review.profiles||[]),p.id]:(review.profiles||[]).filter(id=>id!==p.id)})}/>{p.name}</label>)}
-      {ready&&!profiles.length&&<p>Create a child profile to approve this video.</p>}</fieldset>
     {error&&<p role="alert">{error}</p>}
-    <button disabled={busy||!ready}>Save review</button><button type="button" disabled={busy} onClick={close}>Cancel review</button></form></dialog>
+    <button disabled={busy||!ready}>{review.profiles?.length?'Save and approve':'Save without approving'}</button><button type="button" disabled={busy} onClick={close}>Cancel review</button></form></dialog>
 }

@@ -301,3 +301,46 @@ progress{width:100%;height:.8rem;accent-color:var(--grape)}
 .row-text strong{font-family:Jua,ui-rounded,system-ui,sans-serif;font-weight:400;font-size:1.2em}
 .row-text span{font-size:.92em;color:#5b4d70}
 @media(max-width:38rem){.panel{border-radius:1.1rem}.row-icon{width:2.2rem;height:2.2rem}}
+/* 0.53.0: YouTube progress, approve on add, pause-only player, start on this screen. */
+.youtube-form{display:flex;flex-wrap:wrap;gap:.5rem;align-items:end}.youtube-form label{flex:1 1 16rem}
+.download-list{list-style:none;padding:0;margin:.8rem 0;display:grid;gap:.6rem}
+.download-row{border:var(--edge);border-radius:1rem;background:var(--surface);padding:.7rem .9rem}
+.download-top{display:flex;gap:.6rem;align-items:center;justify-content:space-between}
+.download-title{font-weight:600;overflow-wrap:anywhere}
+.download-state{flex:none;border:1px solid var(--ink);border-radius:999px;padding:.1rem .6rem;font-size:.85rem;background:var(--surface)}
+.download-state.state-running{background:var(--sky)}.download-state.state-done{background:var(--mint)}
+.download-state.state-failed{background:#ffd2c8}.download-state.state-queued{background:var(--lilac)}
+.download-row progress{width:100%;height:.9rem;margin:.45rem 0 .1rem;accent-color:var(--grape)}
+.download-detail{margin:.15rem 0 0;font-size:.92em;color:#5b4d70}
+.who-watches{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;border:0;padding:0;margin:.6rem 0}
+.who-watches legend{font-weight:600;margin-bottom:.35rem;padding:0}
+.chip-toggle{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:.35rem .9rem;border:var(--edge);border-radius:999px;background:var(--surface);cursor:pointer;font-weight:400}
+.chip-toggle input{width:1.15rem;height:1.15rem;margin:0;accent-color:var(--grape)}
+.chip-toggle:has(input:checked){background:var(--accent);box-shadow:0 3px var(--ink)}
+.chip-toggle:has(input:focus-visible){outline:4px solid var(--ring);outline-offset:3px}
+.waiting-videos{border:var(--edge);border-radius:1.2rem;background:var(--accent);padding:1rem 1.2rem;margin-bottom:1.2rem}
+.waiting-head{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between}
+.video-rows{list-style:none;padding:0;margin:.6rem 0;display:grid;gap:.45rem}
+.video-row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;border:1px solid var(--ink);border-radius:.9rem;background:var(--surface);padding:.55rem .8rem}
+.video-row-text{display:grid;min-width:12rem;flex:1}.video-row-text small{color:#5b4d70}
+.video-row-actions{display:flex;flex-wrap:wrap;gap:.25rem}
+.video-status{font-size:.88rem;border-radius:999px;padding:.05rem .55rem;background:var(--mint);justify-self:start}
+.video-status.waiting{background:var(--lilac)}
+.browse-filter{display:flex;flex-wrap:wrap;gap:.3rem;margin:.4rem 0}
+.browse-filter button.chosen{background:var(--accent);color:var(--ink);box-shadow:0 3px var(--ink)}
+.pause-only{position:relative;display:block;width:100%}
+.pause-only video{display:block;width:100%;cursor:pointer}
+.pause-button{position:absolute;left:1rem;bottom:1rem;min-width:4.2rem;min-height:4.2rem;border-radius:999px;font-size:1.6rem;opacity:.55;transition:opacity .2s}
+.pause-only:hover .pause-button,.pause-button:focus-visible,.pause-only.is-paused .pause-button{opacity:1}
+.pause-only.is-paused .pause-button{left:50%;bottom:50%;transform:translate(-50%,50%);min-width:6rem;min-height:6rem;font-size:2.4rem}
+.ready-screen{text-align:center}
+.start-here{display:grid;gap:1rem;max-width:34rem;margin:1.2rem auto;text-align:left;background:var(--surface);color:var(--ink);border:var(--edge);border-radius:1.3rem;padding:1.1rem 1.3rem}
+.start-lede{margin:0}
+.start-who,.start-length{display:flex;flex-wrap:wrap;gap:.5rem;border:0;padding:0;margin:0}
+.start-who legend,.start-length legend{font-weight:600;margin-bottom:.4rem;padding:0}
+.start-here button.primary{font-size:1.25rem;justify-self:start}
+.install-hint{max-width:34rem;margin:1rem auto;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--ink);border-radius:1rem;padding:.6rem 1rem}
+.install-hint summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.screen-name{opacity:.75;font-size:.9rem}
+@media (prefers-reduced-motion:reduce){.pause-button{transition:none}}
+.viewer.still .pause-button{transition:none}

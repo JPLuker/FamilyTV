@@ -12,6 +12,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -46,6 +47,16 @@ type downloadJob struct {
 	Error    string   `json:"error,omitempty"`
 	Started  int64    `json:"started,omitempty"`
 	Finished int64    `json:"finished,omitempty"`
+	// What the parent sees while it runs: the video's name, how far along it is,
+	// and for a playlist which video of how many.
+	Title   string  `json:"title,omitempty"`
+	Percent float64 `json:"percent"`
+	ETA     int     `json:"eta,omitempty"`
+	Index   int     `json:"index,omitempty"`
+	Count   int     `json:"count,omitempty"`
+	Saving  bool    `json:"saving,omitempty"`
+	// Children the parent approved these videos for when adding the link.
+	Profiles []string `json:"profiles,omitempty"`
 	source   string
 }
 
@@ -126,7 +137,7 @@ func youtubeLink(raw string) (string, string, error) {
 	return "https://www.youtube.com/watch?v=" + video, "video", nil
 }
 
-func (d *Downloader) add(link, kind string) (downloadJob, error) {
+func (d *Downloader) add(link, kind string, profiles []string) (downloadJob, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	for _, j := range d.jobs {
@@ -143,7 +154,7 @@ func (d *Downloader) add(link, kind string) (downloadJob, error) {
 	if waiting >= 5 {
 		return downloadJob{}, errors.New("Five links are already waiting. Add more when they finish.")
 	}
-	job := &downloadJob{ID: token()[:12], Link: link, Kind: kind, State: "waiting", source: link}
+	job := &downloadJob{ID: token()[:12], Link: link, Kind: kind, State: "waiting", Percent: -1, Profiles: profiles, source: link}
 	d.jobs = append([]*downloadJob{job}, d.jobs...)
 	if len(d.jobs) > maxDownloadJobs {
 		kept := d.jobs[:0]
@@ -165,6 +176,7 @@ func (d *Downloader) list() []downloadJob {
 	for _, j := range d.jobs {
 		c := *j
 		c.Titles = append([]string(nil), j.Titles...)
+		c.Profiles = append([]string(nil), j.Profiles...)
 		out = append(out, c)
 	}
 	return out
@@ -193,6 +205,8 @@ func (d *Downloader) run(job *downloadJob) {
 	d.update(job, func(j *downloadJob) {
 		j.Finished = time.Now().UnixMilli()
 		j.State = "done"
+		j.Saving = false
+		j.ETA = 0
 		if err != nil {
 			j.State = "failed"
 			j.Error = err.Error()
@@ -213,7 +227,8 @@ func (d *Downloader) download(job *downloadJob) error {
 	ctx, cancel := context.WithTimeout(d.ctx, downloadTimeout)
 	defer cancel()
 	args := []string{
-		"--ignore-config", "--no-progress", "--no-overwrites", "--no-mtime",
+		"--ignore-config", "--no-overwrites", "--no-mtime", "--no-simulate",
+		"--progress", "--newline", "--progress-template", "download:" + progressTemplate,
 		"--restrict-filenames", "--match-filter", "!is_live",
 		"--max-filesize", "4G",
 		"-f", "bv*[vcodec^=avc1][height<=1080]+ba[acodec^=mp4a]/b[ext=mp4][height<=1080]/bv*[height<=1080]+ba/b",
@@ -222,6 +237,7 @@ func (d *Downloader) download(job *downloadJob) error {
 		"--write-info-json", "--no-write-playlist-metafiles",
 		"-P", dir, "-P", "temp:" + filepath.Join(dir, ".partial"),
 		"-o", "%(id)s.%(ext)s",
+		"--print", "video:" + titleMark + "%(id)s %(playlist_index|0)s %(n_entries|0)s %(title)s",
 		"--print", "after_move:%(id)s",
 	}
 	if job.Kind == "playlist" {
@@ -234,7 +250,11 @@ func (d *Downloader) download(job *downloadJob) error {
 	cmd.Dir = dir
 	cmd.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + filepath.Join(dir, ".partial"), "LANG=C.UTF-8"}
 	var stderr strings.Builder
-	cmd.Stderr = &limitedWriter{w: &stderr, left: 16 << 10}
+	log := &limitedWriter{w: &stderr, left: 16 << 10}
+	errPipe, err := cmd.StderrPipe()
+	if err != nil {
+		return errors.New("Could not start yt-dlp.")
+	}
 	out, err := cmd.StdoutPipe()
 	if err != nil {
 		return errors.New("Could not start yt-dlp.")
@@ -242,15 +262,37 @@ func (d *Downloader) download(job *downloadJob) error {
 	if err = cmd.Start(); err != nil {
 		return errors.New("Could not start yt-dlp.")
 	}
+	// Progress lines go to standard error when yt-dlp is quiet, and to standard
+	// output otherwise, so both are read the same way.
+	readDone := make(chan struct{})
+	go func() {
+		defer close(readDone)
+		lines := bufio.NewScanner(errPipe)
+		lines.Buffer(make([]byte, 0, 4096), 64<<10)
+		for lines.Scan() {
+			if !d.progressLine(job, lines.Text()) {
+				_, _ = log.Write(append(lines.Bytes(), '\n'))
+			}
+		}
+		_, _ = io.Copy(io.Discard, errPipe)
+	}()
 	lines := bufio.NewScanner(out)
+	lines.Buffer(make([]byte, 0, 4096), 64<<10)
 	for lines.Scan() {
-		id := strings.TrimSpace(lines.Text())
+		line := lines.Text()
+		if d.progressLine(job, line) {
+			continue
+		}
+		id := strings.TrimSpace(line)
 		if !youtubeVideoID.MatchString(id) {
 			continue
 		}
+		d.update(job, func(j *downloadJob) { j.Saving = true; j.Percent = 100; j.ETA = 0 })
 		d.importVideo(ctx, job, dir, id)
+		d.update(job, func(j *downloadJob) { j.Saving = false })
 	}
 	_, _ = io.Copy(io.Discard, out)
+	<-readDone
 	err = cmd.Wait()
 	d.mu.Lock()
 	got := job.Imported + job.Skipped
@@ -265,6 +307,67 @@ func (d *Downloader) download(job *downloadJob) error {
 		d.update(job, func(j *downloadJob) { j.Error = "Some videos in the playlist could not be downloaded." })
 	}
 	return nil
+}
+
+const (
+	progressMark     = "FAMILYTV-PROGRESS "
+	titleMark        = "FAMILYTV-TITLE "
+	progressTemplate = progressMark + "%(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s %(progress.eta)s"
+)
+
+// Reads one of the lines FamilyTV asked yt-dlp to print. It reports whether
+// the line was one of them, so other lines can still explain a failure.
+func (d *Downloader) progressLine(job *downloadJob, line string) bool {
+	line = strings.TrimSpace(line)
+	if rest, ok := strings.CutPrefix(line, titleMark); ok {
+		parts := strings.SplitN(rest, " ", 4)
+		if len(parts) < 4 || !youtubeVideoID.MatchString(parts[0]) {
+			return true
+		}
+		index, _ := strconv.Atoi(parts[1])
+		count, _ := strconv.Atoi(parts[2])
+		title := strings.TrimSpace(parts[3])
+		if len([]rune(title)) > 200 {
+			title = string([]rune(title)[:200])
+		}
+		d.update(job, func(j *downloadJob) {
+			j.Title, j.Percent, j.ETA, j.Saving = title, 0, 0, false
+			if index > 0 && count >= index {
+				j.Index, j.Count = index, min(count, maxPlaylistVideos)
+			}
+		})
+		return true
+	}
+	rest, ok := strings.CutPrefix(line, progressMark)
+	if !ok {
+		return false
+	}
+	f := strings.Fields(rest)
+	if len(f) < 4 {
+		return true
+	}
+	number := func(s string) float64 {
+		v, err := strconv.ParseFloat(s, 64)
+		if err != nil || v < 0 {
+			return -1
+		}
+		return v
+	}
+	done, total := number(f[0]), number(f[1])
+	if total <= 0 {
+		total = number(f[2])
+	}
+	eta := number(f[3])
+	d.update(job, func(j *downloadJob) {
+		if done >= 0 && total > 0 {
+			j.Percent = min(100, float64(int(done/total*1000))/10)
+		}
+		j.ETA = 0
+		if eta >= 0 && eta < 24*3600 {
+			j.ETA = int(eta)
+		}
+	})
+	return true
 }
 
 func ytdlpProblem(log string) string {
@@ -340,6 +443,9 @@ func (d *Downloader) importVideo(ctx context.Context, job *downloadJob, dir, id 
 	}
 	m, status, err := prepareMedia(ctx, downloadPrefix+file, "")
 	if err == nil {
+		d.mu.Lock()
+		m.Review.Profiles = slices.Clone(job.Profiles)
+		d.mu.Unlock()
 		status, err = d.insert(ctx, m, false)
 	}
 	d.update(job, func(j *downloadJob) {
@@ -391,9 +497,10 @@ func (s *Server) youtubeDownloads(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		var input struct {
-			Link string `json:"link"`
+			Link     string   `json:"link"`
+			Profiles []string `json:"profiles"`
 		}
-		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096))
+		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8192))
 		dec.DisallowUnknownFields()
 		if dec.Decode(&input) != nil {
 			write(w, 400, map[string]string{"error": "Paste a YouTube link to one video or a playlist."})
@@ -404,7 +511,12 @@ func (s *Server) youtubeDownloads(w http.ResponseWriter, r *http.Request) {
 			write(w, 400, map[string]string{"error": err.Error()})
 			return
 		}
-		job, err := d.add(link, kind)
+		profiles, bad := s.approvableProfiles(input.Profiles)
+		if bad != "" {
+			write(w, 400, map[string]string{"error": bad})
+			return
+		}
+		job, err := d.add(link, kind, profiles)
 		if err != nil {
 			write(w, 409, map[string]string{"error": err.Error()})
 			return
@@ -417,4 +529,29 @@ func (s *Server) youtubeDownloads(w http.ResponseWriter, r *http.Request) {
 		jobs = d.list()
 	}
 	write(w, 200, map[string]any{"available": off == "", "reason": off, "jobs": jobs, "playlist_limit": maxPlaylistVideos})
+}
+
+// The children a parent may approve videos for: real children, not a
+// watch-together profile, at most 20, no repeats.
+func (s *Server) approvableProfiles(ids []string) ([]string, string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if len(ids) > 20 {
+		return nil, "Choose up to 20 children."
+	}
+	out := []string{}
+	for _, id := range ids {
+		p, ok := s.profile(id)
+		if !ok {
+			return nil, "A child you chose no longer exists. Reload the page."
+		}
+		if p.Kind == "together" {
+			return nil, "Approve videos for each child. A watch-together profile uses their approvals."
+		}
+		if !slices.Contains(out, id) {
+			out = append(out, id)
+		}
+	}
+	slices.Sort(out)
+	return out, ""
 }

@@ -6,6 +6,7 @@ import {scanSummary} from './CatalogTools'
 import {grades} from './FactLibrary'
 import {allFeatures,suggestedFeatures,type Features} from './Features'
 import {VideoToolsDetails,type Places} from './LibraryFolder'
+import YouTubeDownloads from './YouTubeDownloads'
 import FolderPicker,{videoCount,type Pick} from './FolderPicker'
 import QrCode from './QrCode'
 import FirewallNotice,{type Firewall} from './Firewall'
@@ -59,7 +60,7 @@ function sectionOf(id:string){
   if(id==='where')return 0
   if(id==='account')return 1
   if(id.startsWith('feat-'))return 2
-  if(['tools','place','folder','scan'].includes(id))return 3
+  if(['tools','place','folder','scan','youtube'].includes(id))return 3
   if(id.startsWith('child-')||id.startsWith('class-'))return 4
   if(id.startsWith('approve:'))return 5
   if(id.startsWith('pin'))return 6
@@ -126,11 +127,9 @@ export default function Onboarding({mode:startMode,start,onSignedIn,onClose,onEx
   const [pin,setPin]=useState('')
   const [pinAgain,setPinAgain]=useState('')
   const [changingPin,setChangingPin]=useState(false)
-  const [screenName,setScreenName]=useState('')
   const [allowStart,setAllowStart]=useState('yes')
   const [code,setCode]=useState('')
   const [screensBefore,setScreensBefore]=useState(0)
-  const [knownScreens,setKnownScreens]=useState<string[]>([])
   const [watchWith,setWatchWith]=useState('browser')
   const [copied,setCopied]=useState(false)
   const page=history[history.length-1]||''
@@ -314,7 +313,7 @@ export default function Onboarding({mode:startMode,start,onSignedIn,onClose,onEx
       other:{label:'Not now',run:()=>'folder'},skip:true}
     case page==='folder'||page==='place':return {
       question:'Which folder has your videos?',
-      lede:places?.places.length?'Pick a place, then open folders until you find your videos. Each folder shows how many videos it holds.':'Open folders until you find your videos. Each folder shows how many videos it holds.',
+      lede:(places?.places.length?'Pick a place, then open folders until you find your videos. Each folder shows how many videos it holds.':'Open folders until you find your videos. Each folder shows how many videos it holds.')+(features.youtube?' Only using YouTube? You don’t need a folder.':''),
       body:startFolder===undefined?<p role="status">Loading…</p>:
         places&&!places.places.length?<p>FamilyTV couldn’t find any folders on this computer. Plug in the drive with your videos, then reload this page.</p>:
         <FolderPicker places={places?.places??null} startPlace={places?.current||''} startPath={places?.current?startFolder:'.'} onPick={onPick}/>,
@@ -326,21 +325,27 @@ export default function Onboarding({mode:startMode,start,onSignedIn,onClose,onEx
         await request('media/library-folder','PUT',{path:pick!.path})
         setScan(await request<Scan>('media/library-scan','POST'))
         return 'scan'
-      }},skip:true}
+      }},
+      ...(features.youtube?{other:{label:'I’ll only use YouTube',run:()=>'youtube'}}:{}),skip:true}
     case page==='scan':{
       const running=!scan||scan.running
       const tools=places&&!places.video_tools
       return {
-        question:running?'Looking for videos…':scan.imported?`Found ${scan.imported} ${scan.imported===1?'video':'videos'}`:'No new videos here',
-        lede:running?'This can take a minute for a big folder. You can carry on while it looks.':scan.imported?[classroom?'Nothing plays until you approve it. You’ll choose what each class watches in a moment.':'Nothing plays until you approve it. You’ll choose what each child watches in a moment.',...(scan.skipped||scan.failed?scanSummary({...scan,imported:0}).replace(/^No new videos\. /,''):'').split('\n')].filter(Boolean).join(' '):scanSummary(scan),
+        question:running?'Looking for videos…':scan.imported?`Found ${scan.imported} ${scan.imported===1?'video':'videos'}`:features.youtube?'No videos in this folder yet':'No new videos here',
+        lede:running?'This can take a minute for a big folder. You can carry on while it looks.':scan.imported?[classroom?'Nothing plays until you approve it. You’ll choose what each class watches in a moment.':'Nothing plays until you approve it. You’ll choose what each child watches in a moment.',...(scan.skipped||scan.failed?scanSummary({...scan,imported:0}).replace(/^No new videos\. /,''):'').split('\n')].filter(Boolean).join(' '):features.youtube&&!scan.skipped&&!scan.failed?'That’s fine. Videos you add from YouTube are kept by FamilyTV, so they don’t need this folder. You can add some now.':scanSummary(scan),
         body:<>
           {running&&<div className="ob-spinner" role="status" aria-label="Looking for videos"/>}
           {!running&&scan.imported>0&&<p className="ob-found" aria-hidden="true"><span>{scan.imported}</span> new {scan.imported===1?'video':'videos'} ready to approve</p>}
           {tools&&<p className="notice">{places.video_tools_status==='downloading'?'FamilyTV is still getting FFmpeg. Videos it can’t read yet are found again on the next scan.':'Without FFmpeg, FamilyTV can’t read your videos yet. You can download it from Media library on the dashboard.'}</p>}
         </>,
-        next:{label:'Continue',run:()=>entryFor(4,data())},
+        next:!running&&!scan.imported&&features.youtube?{label:'Add from YouTube',run:()=>'youtube'}:{label:'Continue',run:()=>entryFor(4,data())},
         other:{label:'Pick a different folder',run:()=>{setStartFolder(undefined);return 'folder'}},skip:true}
     }
+    case page==='youtube':return {
+      question:'Add videos from YouTube',
+      lede:'Paste a link to a video or a playlist. It keeps downloading while you carry on, and you choose who can watch it in a moment.',
+      body:<YouTubeDownloads compact refresh={()=>{/* Approval comes later in setup. */}}/>,
+      next:{label:'Continue',run:()=>entryFor(4,data())},skip:true}
     case page==='child-name':return {
       question:mine.length?'What’s the next child’s name?':'What’s your child’s name?',
       lede:'Each child gets their own videos and limits.',
@@ -411,7 +416,7 @@ export default function Onboarding({mode:startMode,start,onSignedIn,onClose,onEx
     case page==='pin':return admin?.setup.pin&&!changingPin?{
       question:'Your parent PIN is set',
       lede:`You type it on the ${classroom?'classroom screen':'TV'} to start a video.`,
-      next:{label:'Continue',run:()=>'screen-name'},
+      next:{label:'Continue',run:()=>'screen-how'},
       other:{label:'Change PIN',run:()=>{setChangingPin(true)}}}:{
       question:'Choose a parent PIN',
       lede:`6 to 12 digits. You type it on the ${classroom?'classroom screen':'TV'} to start a video, so keep it from the ${kids}.`,
@@ -426,7 +431,7 @@ export default function Onboarding({mode:startMode,start,onSignedIn,onClose,onEx
         await request('admin/pin','PUT',{pin})
         setPin('');setPinAgain('');setChangingPin(false)
         await refresh()
-        return 'screen-name'
+        return 'screen-how'
       }},skip:true}
     case page==='screen-how':return {
       question:classroom?'How will your class watch?':'How will your family watch?',
@@ -438,7 +443,7 @@ export default function Onboarding({mode:startMode,start,onSignedIn,onClose,onEx
           {value:'later',label:'Set this up later',detail:'You can link a screen from the dashboard any time.',icon:'⏭️'}]}/>
         {watchWith!=='later'&&<FirewallNotice firewall={admin?.computer?.firewall}/>}
       </>,
-      next:{label:'Continue',run:()=>watchWith==='later'?'done':watchWith==='app'?'screen-app':admin?.setup.pin?'screen-start':pair(false)},skip:true}
+      next:{label:'Continue',run:()=>watchWith==='later'?'done':watchWith==='app'?'screen-app':'screen-start'},skip:true}
     case page==='screen-app':return {
       question:'Put FamilyTV on your TV',
       lede:'FamilyTV isn’t in the Google Play or Amazon app stores yet. For now you install a test version of the app yourself.',
@@ -448,14 +453,16 @@ export default function Onboarding({mode:startMode,start,onSignedIn,onClose,onEx
         <li>On the TV, open the file to install it. If the TV asks, allow installs from that app.</li>
         <li>Open FamilyTV on the TV and choose <strong>A child’s screen</strong>. Then come back here.</li>
       </ol>,
-      next:{label:'FamilyTV is open on the TV',run:()=>admin?.setup.pin?'screen-start':pair(false)},
+      next:{label:'FamilyTV is open on the TV',run:()=>'screen-start'},
       other:{label:'Use a browser instead',run:()=>{setWatchWith('browser');setDir('back');setHistory(h=>[...h.slice(0,-1)])}},skip:true}
     case page==='screen-start':{
       const where=watchWith==='app'?(classroom?'the classroom TV':'the TV'):(classroom?'the classroom screen':'that screen')
+      const secret=admin?.setup.pin?'PIN':'parent password'
       return {
-        question:`Start videos on ${where} with your PIN?`,
+        question:`Start watching right on ${where}?`,
+        lede:'Your '+(classroom?'students':'children')+' can’t start anything. This is for you or another grown-up.',
         body:<BigChoice legend="Starting videos" name="allow-start" value={allowStart} onChange={setAllowStart} options={[
-          {value:'yes',label:'Yes, with my PIN',detail:'Type your PIN on the screen to start a video.',badge:'Suggested'},
+          {value:'yes',label:'Yes, with my '+secret,detail:`Pick who’s watching and for how long on ${where}, then type your ${secret}.`,badge:'Suggested'},
           {value:'no',label:'No, only from here',detail:'Start videos from this dashboard or your phone.'}]}/>,
         next:{label:'Continue',run:()=>pair(allowStart==='yes')},skip:true}
     }
@@ -468,7 +475,7 @@ export default function Onboarding({mode:startMode,start,onSignedIn,onClose,onEx
         <FirewallNotice firewall={admin?.computer?.firewall}/>
       </>,
       next:{label:'Finish',run:async()=>{await refresh();return 'done'}},
-      other:{label:'Get a new code',run:()=>pair(allowStart==='yes'&&Boolean(admin?.setup.pin),true)}}
+      other:{label:'Get a new code',run:()=>pair(allowStart==='yes',true)}}
     case page==='screen-link':{
       const link=watchLink(code)
       return linked?linkedPage():{
@@ -492,21 +499,8 @@ export default function Onboarding({mode:startMode,start,onSignedIn,onClose,onEx
           <FirewallNotice firewall={admin?.computer?.firewall}/>
         </>,
         next:{label:'Finish',run:async()=>{await refresh();return 'done'}},
-        other:{label:'Get a new link',run:()=>pair(allowStart==='yes'&&Boolean(admin?.setup.pin),true)}}
+        other:{label:'Get a new link',run:()=>pair(allowStart==='yes',true)}}
     }
-    case page==='screen-name':return {
-      question:watchWith==='app'?(classroom?'What should we call the classroom TV?':'What should we call this TV?'):(classroom?'What should we call the classroom screen?':'What should we call this screen?'),
-      lede:'A name helps when you have more than one. You can leave it blank.',
-      body:<div className="ob-field"><label htmlFor="setup-screen-name">Screen name</label><input id="setup-screen-name" maxLength={60} placeholder={classroom?'Classroom TV':watchWith==='app'?'Living room TV':'Kitchen tablet'} value={screenName} onChange={e=>setScreenName(e.target.value)}/></div>,
-      next:{label:screenName.trim()?'Save name':'Continue',run:async()=>{
-        if(screenName.trim()){
-          const list=await request<{devices:Screen[]}>('devices')
-          const added=list.devices.find(d=>!knownScreens.includes(d.id))
-          if(added)await request('devices','PATCH',{device:added.id,name:screenName.trim()})
-        }
-        await refresh()
-        return 'done'
-      }},skip:true}
     case page==='saved':return {
       art:<div className="ob-celebrate" aria-hidden="true"><span>✓</span></div>,
       question:'Your choices are saved',
@@ -530,11 +524,9 @@ export default function Onboarding({mode:startMode,start,onSignedIn,onClose,onEx
   }
   // A pairing code for the TV app, or a one-time link for a browser.
   async function pair(start:boolean,again=false){
-    const list=await request<{devices:Screen[]}>('devices')
-    setKnownScreens(list.devices.map(d=>d.id))
     const result=await request<{code?:string}>('devices','POST',{name:'',allow_start:start})
     setScreensBefore(admin?.setup.screens||0)
-    setCode(result.code||'');setCopied(false);setScreenName('')
+    setCode(result.code||'');setCopied(false)
     if(again)return
     return watchWith==='app'?'screen-code':'screen-link'
   }
@@ -542,8 +534,9 @@ export default function Onboarding({mode:startMode,start,onSignedIn,onClose,onEx
     return {
       art:<div className="ob-celebrate" aria-hidden="true"><span>✓</span></div>,
       question:watchWith==='app'?'Your TV is linked':'Your screen is linked',
-      lede:'It’s ready to play the videos you approved.',
-      next:{label:'Continue',run:()=>'screen-name'}}
+      lede:allowStart==='yes'?'It shows “Ready when you are”. Choose who’s watching there and type your '+(admin?.setup.pin?'PIN':'parent password')+' to start.':'Start watching from a child’s profile on the dashboard, or from your phone.',
+      body:watchWith==='app'?null:<p className="hint">To keep FamilyTV on that screen as an app, open <strong>Keep FamilyTV on this screen</strong> there.</p>,
+      next:{label:'Finish',run:async()=>{await refresh();return 'done'}}}
   }
   // The address a screen on the Wi-Fi opens. The dashboard is often open at
   // localhost here, which another device can't reach.

@@ -1,10 +1,12 @@
 package server
 
 import (
+	"bytes"
 	"context"
 	"crypto/subtle"
 	"fmt"
 	"io/fs"
+	"mime"
 	"net"
 	"net/http"
 	"os"
@@ -380,11 +382,20 @@ func (s *Server) computerControl(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+func init() {
+	// Browsers read an app's manifest more reliably with its own type.
+	_ = mime.AddExtensionType(".webmanifest", "application/manifest+json")
+}
+
 func serveIndex(w http.ResponseWriter, r *http.Request, files fs.FS) {
 	page, err := fs.ReadFile(files, "index.html")
 	if err != nil {
 		http.Error(w, "FamilyTV's pages are missing from this build.", 500)
 		return
+	}
+	// The child's screen is its own installable app, separate from the parent dashboard.
+	if r.URL.Path == "/watch" {
+		page = bytes.Replace(page, []byte(`href="/manifest.webmanifest"`), []byte(`href="/watch.webmanifest"`), 1)
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-cache")
