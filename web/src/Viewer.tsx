@@ -105,7 +105,7 @@ export default function Viewer(){
     }catch(e){
       if(mounted.current&&n===revision.current){
         if(e instanceof ApiError && e.status===403)end()
-        else{setCatalog(undefined);setError('Connection lost. Waiting for FamilyTV…')}
+        else{setCatalog(undefined);setError('Connection lost. Waiting for Montessori…')}
       }
     }
   },[end])
@@ -122,7 +122,7 @@ export default function Viewer(){
       finally{if(!cancelled)timer=setTimeout(connect,1500)}
     }
     void connect()
-    function disconnected(){revision.current++;setCatalog(undefined);setError('Connection lost. Waiting for FamilyTV…')}
+    function disconnected(){revision.current++;setCatalog(undefined);setError('Connection lost. Waiting for Montessori…')}
     window.addEventListener('offline',disconnected)
     return()=>{cancelled=true;mounted.current=false;clearTimeout(timer);window.removeEventListener('offline',disconnected)}
   },[ended,refresh])
@@ -303,7 +303,7 @@ export default function Viewer(){
       <fieldset className="start-length"><legend>For how long?</legend>{([['one','One video'],['30','30 minutes'],['60','1 hour']] as const).map(([value,label])=><label key={value} className="chip-toggle"><input type="radio" name="start-length" checked={length===value} onChange={()=>setLength(value)}/><span>{label}</span></label>)}</fieldset>
       <label>{credential==='pin'?'Parent PIN':'Parent password'}{credential==='pin'?<input type="password" inputMode="numeric" autoComplete="off" pattern="[0-9]{6,12}" required value={pin} onChange={e=>setPin(e.target.value)}/>:<input type="password" autoComplete="current-password" required value={pin} onChange={e=>setPin(e.target.value)}/>}</label>
       <button className="primary" disabled={busy}>{busy?'Starting…':'Start watching'}</button>
-    </form>:<p className="start-lede">Start watching from the FamilyTV dashboard on your phone or computer. To start right here instead, turn on starting for this screen under Screens.</p>)}
+    </form>:<p className="start-lede">Start watching from the Montessori dashboard on your phone or computer. To start right here instead, turn on starting for this screen under Screens.</p>)}
     {waiting&&<InstallHint/>}
     {error&&<p role="alert">{error}</p>}{screen&&<p className="screen-name">This screen: {screen}</p>}{!waiting&&showSignOff&&!hardStop&&!preferences.current.quiet_ending&&<><h2>Did you know?</h2>{fact&&<FactImage picture={factPicture(fact)}/>}<p>{fact?.text}</p>{fact&&<small>{fact.source}</small>}{music&&<audio controls autoPlay src={music} aria-label="Session-ending music"/>}</>}</section>:<>
       {error&&<p role="alert">{error}</p>}

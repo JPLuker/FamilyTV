@@ -1,7 +1,7 @@
 import ArtPlaceholder from './ArtPlaceholder'
 
 export default function Brand() {
-  return <strong className="brand">Family<b>TV</b></strong>
+  return <strong className="brand">Montessori</strong>
 }
 
 // Decorative only: a labeled spot for the welcome picture until Joseph's art is in.

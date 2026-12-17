@@ -24,9 +24,9 @@ export default function FactPictureForm({factId,factText,picture,done,cancel}:{f
         body.append('shows',shows);body.append('credit',credit);body.append('license',license);body.append('source',source)
       }
       const response=await fetch(path,{method,body,credentials:'same-origin'})
-      if(!response.ok){const r=await response.json().catch(()=>({}));throw new ApiError(response.status,r.error||'FamilyTV could not save the picture.')}
+      if(!response.ok){const r=await response.json().catch(()=>({}));throw new ApiError(response.status,r.error||'Montessori could not save the picture.')}
       done(method==='PUT'?'Picture saved.':'Picture removed.')
-    }catch(e){setError(e instanceof Error?e.message:'Could not reach FamilyTV.')}
+    }catch(e){setError(e instanceof Error?e.message:'Could not reach Montessori.')}
     finally{setBusy(false)}
   }
   return <form className="fact-picture-form" aria-label={'Picture for fact: '+factText} onSubmit={e=>{e.preventDefault();void send('PUT')}}>

@@ -119,7 +119,7 @@ function findDownloads() {
           if (file.expired || !Number.isSafeInteger(file.id) || packages.has(file.name)) continue
           packages.set(file.name, {run:run.id, id:file.id})
         }
-        if (['FamilyTV-Windows','FamilyTV-Mac-Apple','FamilyTV-Mac-Intel','FamilyTV-Android-debug']
+        if (['Montessori-Windows','Montessori-Mac-Apple','Montessori-Mac-Intel','Montessori-Android-debug']
               .every(name => packages.has(name))) break
       }
       return packages
@@ -141,7 +141,7 @@ for (const link of document.querySelectorAll('a[data-package]')) {
     try {
       const packages = await findDownloads()
       const found = packages.get(link.dataset.package) ||
-        (link.dataset.package !== 'FamilyTV-Android-debug' && packages.get('FamilyTV-computer-app'))
+        (link.dataset.package !== 'Montessori-Android-debug' && packages.get('Montessori-computer-app'))
       if (found) {
         location.assign('https://github.com/JPLuker/FamilyTV/actions/runs/' + found.run + '/artifacts/' + found.id)
       } else {

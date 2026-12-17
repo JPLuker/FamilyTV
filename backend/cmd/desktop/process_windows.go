@@ -56,12 +56,12 @@ var messageBox = syscall.NewLazyDLL("user32.dll").NewProc("MessageBoxW")
 // showError shows the message in a window, since FamilyTV has no console on
 // Windows.
 func showError(message string) {
-	println("FamilyTV couldn't start:", message)
+	println("Montessori couldn't start:", message)
 	if os.Getenv("FAMILYTV_NO_DIALOG") != "" {
 		return
 	}
-	text, _ := syscall.UTF16PtrFromString("FamilyTV couldn't start.\n\n" + message)
-	title, _ := syscall.UTF16PtrFromString("FamilyTV")
+	text, _ := syscall.UTF16PtrFromString("Montessori couldn't start.\n\n" + message)
+	title, _ := syscall.UTF16PtrFromString("Montessori")
 	const okWithWarning = 0x30
 	messageBox.Call(0, uintptr(unsafe.Pointer(text)), uintptr(unsafe.Pointer(title)), okWithWarning)
 }

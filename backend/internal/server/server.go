@@ -195,7 +195,7 @@ func (s *Server) Routes() http.Handler {
 		// The computer app listens on the home network, so only the computer
 		// itself may create the parent account.
 		if s.desktop != nil && !fromThisComputer(r) {
-			write(w, 403, map[string]string{"error": "Create your parent account on the computer running FamilyTV first."})
+			write(w, 403, map[string]string{"error": "Create your parent account on the computer running Montessori first."})
 			return
 		}
 		salt := token()

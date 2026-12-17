@@ -207,7 +207,7 @@ func (s *Server) mediaPlaces(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if s.desktop == nil {
-		write(w, 404, map[string]string{"error": "Your FamilyTV server's videos folder is set where it was installed."})
+		write(w, 404, map[string]string{"error": "Your Montessori server's videos folder is set where it was installed."})
 		return
 	}
 	if r.Method == "GET" {
@@ -227,7 +227,7 @@ func (s *Server) mediaPlaces(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if info, err := os.Stat(path); err != nil || !info.IsDir() {
-		write(w, 400, map[string]string{"error": "FamilyTV can't open that place. Check the drive is plugged in."})
+		write(w, 400, map[string]string{"error": "Montessori can't open that place. Check the drive is plugged in."})
 		return
 	}
 	if s.scanner != nil {
@@ -342,7 +342,7 @@ func (s *Server) computerControl(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !fromThisComputer(r) {
-		write(w, 403, map[string]string{"error": "Do this on the computer running FamilyTV."})
+		write(w, 403, map[string]string{"error": "Do this on the computer running Montessori."})
 		return
 	}
 	switch action {
@@ -354,7 +354,7 @@ func (s *Server) computerControl(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if s.desktop.SetAutostart == nil || s.desktop.SetAutostart(input.On) != nil {
-			write(w, 500, map[string]string{"error": "FamilyTV couldn't change that setting."})
+			write(w, 500, map[string]string{"error": "Montessori couldn't change that setting."})
 			return
 		}
 		write(w, 200, map[string]bool{"autostart": input.On})
@@ -371,7 +371,7 @@ func (s *Server) computerControl(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			if s.desktop.Remove == nil || s.desktop.Remove(input.DeleteData) != nil {
-				write(w, 500, map[string]string{"error": "FamilyTV couldn't remove itself. Try again, or delete it by hand."})
+				write(w, 500, map[string]string{"error": "Montessori couldn't remove itself. Try again, or delete it by hand."})
 				return
 			}
 		}
@@ -390,7 +390,7 @@ func init() {
 func serveIndex(w http.ResponseWriter, r *http.Request, files fs.FS) {
 	page, err := fs.ReadFile(files, "index.html")
 	if err != nil {
-		http.Error(w, "FamilyTV's pages are missing from this build.", 500)
+		http.Error(w, "Montessori's pages are missing from this build.", 500)
 		return
 	}
 	// The child's screen is its own installable app, separate from the parent dashboard.

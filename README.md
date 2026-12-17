@@ -1,18 +1,20 @@
-# FamilyTV (working name)
+# Montessori
+
+Montessori was called FamilyTV until 2026-12-17. The repository, package and program files still use the old name.
 
 Self-hosted parent-controlled children's video platform. **Pre-release development scaffold. Not ready for use by children or public internet exposure.**
 
-[FamilyTV](https://jpluker.github.io/FamilyTV/) · [Setup guide](https://jpluker.github.io/FamilyTV/setup/) · [Read the guide on GitHub](docs/guide/setup/index.md)
+[Montessori](https://jpluker.github.io/FamilyTV/) · [Setup guide](https://jpluker.github.io/FamilyTV/setup/) · [Read the guide on GitHub](docs/guide/setup/index.md)
 
 ## Run
 
-**On a Windows or Mac computer:** download the FamilyTV zip for your computer (built by CI as the `FamilyTV-computer-app` artifact; `scripts/build-desktop.sh` makes it locally), open it and double-click FamilyTV. It installs itself for that user, runs in the background, starts with the computer and offers to download FFmpeg (after showing its license) if needed; the browser opens setup by itself, and you pick your videos folder there. See `docs/desktop/READ-ME-FIRST.txt`. The TV app finds it on the Wi-Fi and trusts it once you type the pairing code from the dashboard.
+**On a Windows or Mac computer:** download the Montessori zip for your computer (built by CI as the `Montessori-computer-app` artifact; `scripts/build-desktop.sh` makes it locally), open it and double-click Montessori. It installs itself for that user, runs in the background, starts with the computer and offers to download FFmpeg (after showing its license) if needed; the browser opens setup by itself, and you pick your videos folder there. See `docs/desktop/READ-ME-FIRST.txt`. The TV app finds it on the Wi-Fi and trusts it once you type the pairing code from the dashboard.
 
 **On a Linux server with Docker:**
 ```sh
 ./setup.sh
 ```
-The script asks for your videos folder (it lists the folders Plex, Jellyfin or Emby already share), whether phones on your Wi-Fi should reach FamilyTV, and picks a free port. It writes `.env`, starts FamilyTV with Docker Compose, waits until it answers and prints the address to open. Run it again to change an answer. `./setup.sh --help` lists options for running it without questions.
+The script asks for your videos folder (it lists the folders Plex, Jellyfin or Emby already share), whether phones on your Wi-Fi should reach Montessori, and picks a free port. It writes `.env`, starts Montessori with Docker Compose, waits until it answers and prints the address to open. Run it again to change an answer. `./setup.sh --help` lists options for running it without questions.
 
 ### Address and port by hand
 
@@ -27,7 +29,7 @@ The parent dashboard and API share an origin in the Docker build. Compose stores
 ## Network connections
 | Host | When | Data |
 |---|---|---|
-| Self-hosted FamilyTV server | When using the dashboard | Parent authentication and application requests |
+| Self-hosted Montessori server | When using the dashboard | Parent authentication and application requests |
 | api.tvmaze.com | Parent selects Send lookup to TVmaze | Typed series query |
 | www.youtube.com | Parent selects Send lookup to YouTube | Typed video ID |
 | YouTube and its video servers, through yt-dlp | Parent adds a link under Add from YouTube | The video or playlist ID. The server downloads the video, its English captions and basic details (title, channel). Nothing about the family is sent. |
@@ -39,13 +41,13 @@ No runtime analytics, tracking, advertising or external fonts. See ROADMAP.md an
 
 ## Local media
 
-Put an MP4, MKV or WebM file in the project's media directory, or set FAMILYTV_MEDIA_ROOT to an existing directory before starting Compose. The host directory is mounted read-only. In the parent dashboard, open **Media library → Choose folder**, browse the shared folders, then select **Use this folder and scan**. Future hourly scans use the same selection. Previously imported videos keep their reviews. FamilyTV reads the video duration with FFprobe. A WebVTT file with the same base name supplies captions, for example Nature/Forest.vtt alongside Nature/Forest.mp4. Preview uses the browser's supported codecs. Back up the source media separately from the household database.
+Put an MP4, MKV or WebM file in the project's media directory, or set FAMILYTV_MEDIA_ROOT to an existing directory before starting Compose. The host directory is mounted read-only. In the parent dashboard, open **Media library → Choose folder**, browse the shared folders, then select **Use this folder and scan**. Future hourly scans use the same selection. Previously imported videos keep their reviews. Montessori reads the video duration with FFprobe. A WebVTT file with the same base name supplies captions, for example Nature/Forest.vtt alongside Nature/Forest.mp4. Preview uses the browser's supported codecs. Back up the source media separately from the household database.
 
 ## Viewing sessions
 
 Open Session next to a profile, choose the ending rule and start the session. Open the one-time viewer link on the child's browser within ten minutes. Use a server address that is reachable from that device. The default loopback deployment is for use on the same machine. Parent and viewer credentials are separate. A parent can stop a session immediately or at the end of the current video.
 
-Finish by uses the time zone shown in the parent's browser. FamilyTV stores the absolute deadline and filters the catalog by remaining time, approval and required accessibility settings. The child starts each on-demand video. A lost connection pauses viewing until the service is available.
+Finish by uses the time zone shown in the parent's browser. Montessori stores the absolute deadline and filters the catalog by remaining time, approval and required accessibility settings. The child starts each on-demand video. A lost connection pauses viewing until the service is available.
 
 ## Android phones, tablets and TV
 
@@ -58,7 +60,7 @@ Under **Media library**, use **Scan now** to recursively import the mounted fold
 
 ### Scanning and matching
 
-Scan the read-only folder from the dashboard and select the files to import. FamilyTV recognizes S01E02-style names, adjacent episode/movie NFO files and local video .info.json records. Creator, playlist and episode organization work offline. A sampled fingerprint identifies possible copies, then a complete byte digest confirms duplicates. Catalog details lets a parent correct a match or restore the originally imported metadata. Episode gaps describe holes up to the highest indexed episode.
+Scan the read-only folder from the dashboard and select the files to import. Montessori recognizes S01E02-style names, adjacent episode/movie NFO files and local video .info.json records. Creator, playlist and episode organization work offline. A sampled fingerprint identifies possible copies, then a complete byte digest confirms duplicates. Catalog details lets a parent correct a match or restore the originally imported metadata. Episode gaps describe holes up to the highest indexed episode.
 
 ### Child viewing and playback
 
@@ -78,8 +80,8 @@ Back up the household before updating. The server archives existing lineups in t
 
 ### Android setup and playback
 
-The app searches for FamilyTV at setup. The debug build checks the configured LukerPlus address automatically. Other installations can advertise their HTTPS origin using DNS-SD: on the LAN host with Avahi running, copy `deploy/familytv.service` to `/etc/avahi/services/` after editing the port and origin to match the address trusted by your devices. Manual entry is under **Advanced server address**.
+The app searches for Montessori at setup. The debug build checks the configured LukerPlus address automatically. Other installations can advertise their HTTPS origin using DNS-SD: on the LAN host with Avahi running, copy `deploy/familytv.service` to `/etc/avahi/services/` after editing the port and origin to match the address trusted by your devices. Manual entry is under **Advanced server address**.
 
 Choose **Parent mode** to open the authenticated dashboard in the device browser. Set the parent PIN under **Parent sign-in settings**. Before generating a device code or authorizing a TV, optionally allow that screen to start a one-video session. Assign a viewing profile after linking. Each viewer-initiated start requires the parent PIN and respects the assigned profile's viewing windows and allowances. In parent mode the dashboard can start sessions for other profiles and their assigned devices.
 
-Tap a tile or press OK to play. The tile’s menu holds Save for later. The player returns to choices when the video finishes. During import and scan, FamilyTV fills category and subject from available local sidecar categories, genres and recognized topic metadata. Review still controls approval.
+Tap a tile or press OK to play. The tile’s menu holds Save for later. The player returns to choices when the video finishes. During import and scan, Montessori fills category and subject from available local sidecar categories, genres and recognized topic metadata. Review still controls approval.

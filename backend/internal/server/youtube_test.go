@@ -185,6 +185,26 @@ func TestParentAddsYouTubeVideosThatStillNeedApproval(t *testing.T) {
 		t.Fatal("playlist videos should be approved for the child chosen when adding the link", approvedNow)
 	}
 
+	// A pasted list adds each YouTube link once and says which lines it skipped.
+	var bulk struct {
+		Jobs    []downloadJob
+		Skipped []struct{ Link, Reason string }
+	}
+	f.ok(f.call("POST", "/api/media/youtube", map[string]any{"links": []string{
+		"https://youtu.be/aaaaaaaaaaa", "", "https://vimeo.com/1", " https://www.youtube.com/watch?v=bbbbbbbbbbb ", "https://youtu.be/aaaaaaaaaaa?si=x",
+	}, "profiles": []string{child.ID}}, f.admin), 202, &bulk)
+	if len(bulk.Jobs) != 2 || len(bulk.Skipped) != 1 || bulk.Skipped[0].Link != "https://vimeo.com/1" || bulk.Skipped[0].Reason == "" {
+		t.Fatal("bulk", bulk)
+	}
+	waitForJobs(t, f.s.downloads)
+	f.ok(f.call("POST", "/api/media/youtube", map[string]any{"links": []string{"https://vimeo.com/1"}}, f.admin), 400, nil)
+	f.ok(f.call("POST", "/api/media/youtube", map[string]any{"link": "https://youtu.be/aaaaaaaaaaa", "links": []string{"https://youtu.be/aaaaaaaaaaa"}}, f.admin), 400, nil)
+	tooMany := make([]string, maxWaitingLinks+1)
+	for i := range tooMany {
+		tooMany[i] = "https://youtu.be/aaaaaaaaaaa"
+	}
+	f.ok(f.call("POST", "/api/media/youtube", map[string]any{"links": tooMany}, f.admin), 400, nil)
+
 	// Removing a downloaded video deletes its files.
 	f.ok(f.call("DELETE", "/api/media/"+added.ID, nil, f.admin), 200, nil)
 	for _, name := range []string{"dQw4w9WgXcQ.mp4", "dQw4w9WgXcQ.vtt", "dQw4w9WgXcQ.info.json"} {

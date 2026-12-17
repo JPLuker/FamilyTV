@@ -19,7 +19,7 @@ func shortcutPath() string {
 }
 
 func menuEntry(program string) string {
-	return "[Desktop Entry]\nType=Application\nName=FamilyTV\nComment=Open the FamilyTV dashboard\nExec=" +
+	return "[Desktop Entry]\nType=Application\nName=Montessori\nComment=Open the Montessori dashboard\nExec=" +
 		quoteExec(program) + "\nIcon=video-display\nTerminal=false\nCategories=AudioVideo;Video;\n"
 }
 

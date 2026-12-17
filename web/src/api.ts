@@ -12,11 +12,11 @@ export async function request<T>(path: string, method = 'GET', body?: unknown): 
   })
   if (!response.ok) {
     const result = await response.json().catch(() => ({}))
-    throw new ApiError(response.status, result.error || 'FamilyTV could not complete the request.')
+    throw new ApiError(response.status, result.error || 'Montessori could not complete the request.')
   }
   return response.json()
 }
 
 export function errorMessage(error: unknown) {
-  return error instanceof Error ? error.message : 'Could not reach FamilyTV.'
+  return error instanceof Error ? error.message : 'Could not reach Montessori.'
 }

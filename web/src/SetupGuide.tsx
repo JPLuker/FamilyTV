@@ -6,7 +6,7 @@ export type Setup={purpose:boolean;features:boolean;profiles:boolean;videos:bool
 // pages, and each page asks one question (see Onboarding.tsx). A classroom sets up classes instead of children.
 export function setupSteps(purpose:Purpose){
   const classroom=purpose==='classroom'
-  return ['Where will you use FamilyTV?','Create your parent account','Choose what FamilyTV does','Find your videos',
+  return ['Where will you use Montessori?','Create your parent account','Choose what Montessori does','Find your videos',
     classroom?'Add a class':'Add a child',classroom?'Choose what the class can watch':'Choose what they can watch',
     'Set a parent PIN',classroom?'Link the classroom screen':'Link a TV or tablet']
 }

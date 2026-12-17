@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "FamilyTV Parent Dashboard",
-  "short_name": "FamilyTV",
+  "name": "Montessori Parent Dashboard",
+  "short_name": "Montessori",
   "description": "Manage household videos, profiles and viewing sessions.",
   "start_url": "/",
   "scope": "/",

@@ -105,10 +105,10 @@ func TestDownloadProgressLines(t *testing.T) {
 func TestSubjectGuessFromTitle(t *testing.T) {
 	for title, want := range map[string]string{
 		"Cooking with Julia Child | Mister Rogers' Neighborhood": "Cooking",
-		"Mister Rogers' Neighborhood":                             "Feelings",
-		"All About Dinosaurs for Kids":                            "Dinosaurs",
-		"Learn Spanish Colors":                                    "Languages",
-		"Big Trucks at Work":                                      "Machines",
+		"Mister Rogers' Neighborhood":                            "Feelings",
+		"All About Dinosaurs for Kids":                           "Dinosaurs",
+		"Learn Spanish Colors":                                   "Languages",
+		"Big Trucks at Work":                                     "Machines",
 	} {
 		if got := suggestCategory(Metadata{Title: title, Category: "Education"}); got != want {
 			t.Errorf("%q: got %q, want %q", title, got, want)

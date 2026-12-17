@@ -36,7 +36,7 @@ export function Scanner({refresh,compact}:{refresh:()=>void;compact?:boolean}){
   }
   return <section aria-label={compact?'Library scan':undefined}>{!compact&&<h3>Library scan</h3>}
     <LibraryFolder scanning={Boolean(scan?.running)} onScan={()=>setRevision(n=>n+1)} onReady={setReady}/>
-    {!compact&&<p>At startup and every hour FamilyTV imports new videos from your media folder and its subfolders. Review them together in the approval queue.</p>}
+    {!compact&&<p>At startup and every hour Montessori imports new videos from your media folder and its subfolders. Review them together in the approval queue.</p>}
     {ready&&<button id="scan-library" disabled={submitting||scan?.running} onClick={start}>Scan now</button>}
     {ready&&scan&&(scan.running||scan.finished>0)&&<p role="status">{scanSummary(scan)}</p>}
     {ready&&scan&&!scan.running&&scan.failed>0&&scan.last_error&&<details><summary>Which video couldn't be read</summary><p className="hint">{scan.last_error}</p></details>}
@@ -75,7 +75,7 @@ export function scanSummary(scan:{running:boolean;imported:number;skipped:number
   const said:string[]=[]
   if(scan.imported)said.push(scan.imported===1?'Found 1 new video. It waits for you to approve it.':`Found ${scan.imported} new videos. They wait for you to approve them.`)
   else if(scan.skipped||scan.failed)said.push('No new videos.')
-  if(scan.skipped)said.push(scan.skipped===1?'1 video was already in FamilyTV.':`${scan.skipped} videos were already in FamilyTV.`)
-  if(scan.failed)said.push(scan.failed===1?"FamilyTV couldn't read 1 video.":`FamilyTV couldn't read ${scan.failed} videos.`)
+  if(scan.skipped)said.push(scan.skipped===1?'1 video was already in Montessori.':`${scan.skipped} videos were already in Montessori.`)
+  if(scan.failed)said.push(scan.failed===1?"Montessori couldn't read 1 video.":`Montessori couldn't read ${scan.failed} videos.`)
   return said.length?said.join(' '):'No videos found here. Choose the folder that has your videos.'
 }

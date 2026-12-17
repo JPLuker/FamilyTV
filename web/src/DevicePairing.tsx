@@ -56,7 +56,7 @@ export default function DevicePairing({challenge,onPaired,profileRevision}:{
     <label>New screen name (optional)<input value={name} maxLength={60} placeholder="Living room TV" onChange={e=>setName(e.target.value)}/></label>
     <label className="toggle"><input type="checkbox" checked={allowStart} onChange={e=>setAllowStart(e.target.checked)}/> Start videos here with the parent PIN</label>
     <button className={challenge?'quiet':'primary'} disabled={busy} onClick={()=>change('POST')}>{code?'Replace pairing code':'Get pairing code'}</button>
-    {code&&<><p>Pairing code <strong>{code}</strong> · works for 10 minutes. Type it in the FamilyTV app on the TV.</p>
+    {code&&<><p>Pairing code <strong>{code}</strong> · works for 10 minutes. Type it in the Montessori app on the TV.</p>
       <label>Or open this link in the browser on the child’s screen<input readOnly value={linkBase+'/watch#'+code} onFocus={e=>e.target.select()}/></label>
       <p className="hint">It works once. Opening it in this browser signs you out of the dashboard.</p></>}
     </details>

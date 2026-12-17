@@ -14,7 +14,7 @@ test('parent can edit, export and remove a returning child profile',async({page,
   }
   await page.goto('/')
   // Setup asks one question per page, starting before there is an account.
-  await page.getByRole('heading',{name:'Welcome to FamilyTV'}).waitFor()
+  await page.getByRole('heading',{name:'Welcome to Montessori'}).waitFor()
   await page.evaluate(()=>document.fonts.ready)
   expect(await page.evaluate(()=>document.fonts.check('18px Jua'))).toBe(true)
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
@@ -23,7 +23,7 @@ test('parent can edit, export and remove a returning child profile',async({page,
   for(const icon of manifest.icons)expect((await page.request.get(icon.src)).headers()['content-type']).toContain('image/png')
   await page.evaluate(()=>navigator.serviceWorker.ready)
   await page.getByRole('button',{name:'Let’s start'}).click()
-  await expect(page.getByRole('heading',{name:'Where will you use FamilyTV?',level:1})).toBeFocused()
+  await expect(page.getByRole('heading',{name:'Where will you use Montessori?',level:1})).toBeFocused()
   await expect(page.getByText('Step 1 of 8')).toBeVisible()
   await expect(page.getByRole('button',{name:'Continue'})).toBeDisabled()
   await page.getByLabel(/In a classroom/).check()
@@ -590,10 +590,10 @@ test('a parent adds a YouTube video and approves it for a child at the same time
   const panel=page.getByRole('region',{name:'Add from YouTube'})
   await expect(panel.getByRole('checkbox',{name:'Wren'})).toBeChecked()
   await expect(panel.getByText(/right to keep/)).toBeVisible()
-  await panel.getByLabel('YouTube link').fill('https://vimeo.com/123')
+  await panel.getByLabel('YouTube links').fill('https://vimeo.com/123')
   await panel.getByRole('button',{name:'Add',exact:true}).click()
   await expect(panel.getByRole('alert')).toHaveText('Paste a YouTube link to one video or a playlist.')
-  await panel.getByLabel('YouTube link').fill('https://youtu.be/aBcDeFgHiJk?si=share')
+  await panel.getByLabel('YouTube links').fill('https://youtu.be/aBcDeFgHiJk?si=share')
   await panel.getByRole('button',{name:'Add',exact:true}).click()
   const list=panel.getByRole('list',{name:'YouTube downloads'})
   await expect(list).toContainText('Backyard birds')
@@ -610,6 +610,15 @@ test('a parent adds a YouTube video and approves it for a child at the same time
   page.once('dialog',d=>d.accept())
   await page.getByRole('button',{name:'Remove video Backyard birds'}).click()
   await expect(page.getByRole('button',{name:'Remove video Backyard birds'})).toHaveCount(0)
+  // A pasted list adds each YouTube link and says which lines it skipped.
+  await panel.getByLabel('YouTube links').fill('https://youtu.be/bBcDeFgHiJk\nhttps://vimeo.com/5\nhttps://www.youtube.com/watch?v=cBcDeFgHiJk')
+  await panel.getByRole('button',{name:'Add',exact:true}).click()
+  await expect(panel.getByRole('status').filter({hasText:'Added 2 links'})).toContainText('Skipped 1')
+  await expect(panel.getByRole('status').filter({hasText:'Added 2 links'})).toContainText('https://vimeo.com/5')
+  // Both test links download the same tiny clip, so the library keeps one copy.
+  await expect.poll(async()=>(await (await page.request.get('/api/media/youtube')).json()).jobs.filter((j:{link:string;state:string})=>/[bc]BcDeFgHiJk/.test(j.link)&&j.state==='done').length).toBe(2)
+  for(const m of (await (await page.request.get('/api/media')).json()).media.filter((m:{path:string})=>/[bc]BcDeFgHiJk/.test(m.path)))
+    expect((await page.request.delete('/api/media/'+m.id)).status()).toBe(200)
   expect((await page.request.delete('/api/profiles/'+wren)).status()).toBe(200)
 })
 
@@ -791,7 +800,7 @@ async function openProfileForm(page:Page){
   await expect(name).toBeVisible()
 }
 
-// The first test sets FamilyTV up for home with some parts off. The others choose what they need, with everything on.
+// The first test sets Montessori up for home with some parts off. The others choose what they need, with everything on.
 async function household(page:Page,purpose:'home'|'classroom'){
   expect((await page.request.put('/api/admin/purpose',{data:{purpose}})).status()).toBe(200)
   expect((await page.request.put('/api/admin/features',{data:{facts:true,games:true,together:true,lessons:true,youtube:true}})).status()).toBe(200)

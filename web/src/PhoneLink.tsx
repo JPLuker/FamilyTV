@@ -5,7 +5,7 @@ import FirewallNotice,{type Firewall} from './Firewall'
 
 type Computer={phone_address:string;firewall?:Firewall}
 
-// On the computer app, shows the address to open FamilyTV on a phone on the same Wi-Fi.
+// On the computer app, shows the address to open Montessori on a phone on the same Wi-Fi.
 export default function PhoneLink(){
   const [address,setAddress]=useState('')
   const [firewall,setFirewall]=useState<Computer['firewall']>()
@@ -16,7 +16,7 @@ export default function PhoneLink(){
   },[])
   if(!address)return null
   return <aside className="phone-link" aria-labelledby="phone-link-title">
-    <h2 id="phone-link-title">Use FamilyTV on your phone</h2>
+    <h2 id="phone-link-title">Use Montessori on your phone</h2>
     <div className="phone-link-body">
       <QrCode text={address} label={'QR code that opens '+address}/>
       <div>
@@ -25,6 +25,6 @@ export default function PhoneLink(){
       </div>
     </div>
     <FirewallNotice firewall={firewall}/>
-    <p className="hint">Add it to your home screen or bookmarks so you can find it again. FamilyTV keeps running in the background, so this computer just needs to be on while your family watches.</p>
+    <p className="hint">Add it to your home screen or bookmarks so you can find it again. Montessori keeps running in the background, so this computer just needs to be on while your family watches.</p>
   </aside>
 }

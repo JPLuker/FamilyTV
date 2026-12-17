@@ -12,7 +12,7 @@ export function WatchPlayer({startPlaying,id,duration,captions,enableCaptions,re
   const [saveError,setSaveError]=useState(false)
   const [paused,setPaused]=useState(!startPlaying)
   const video=useRef<HTMLVideoElement>(null)
-  // FamilyTV is about time: a child may pause, but never skip, rewind or change speed.
+  // Montessori is about time: a child may pause, but never skip, rewind or change speed.
   // The furthest point reached is the only place the video may be.
   const allowed=useRef(resume)
   useEffect(()=>{

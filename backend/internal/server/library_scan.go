@@ -111,7 +111,7 @@ func (s *LibraryScanner) run() {
 	}
 	defer root.Close()
 	if videoToolsMissing() {
-		failed("FamilyTV needs FFmpeg to read your videos. The setup guide shows how to add it.")
+		failed("Montessori needs FFmpeg to read your videos. The setup guide shows how to add it.")
 		return
 	}
 	folder = defaultFolder(folder)

@@ -75,7 +75,7 @@ func (s *Server) browseMedia(w http.ResponseWriter, r *http.Request) {
 	}
 	root, err := os.OpenRoot(where)
 	if err != nil {
-		write(w, 400, map[string]string{"error": "FamilyTV can't open that place. Check the drive is plugged in."})
+		write(w, 400, map[string]string{"error": "Montessori can't open that place. Check the drive is plugged in."})
 		return
 	}
 	defer root.Close()
@@ -86,7 +86,7 @@ func (s *Server) browseMedia(w http.ResponseWriter, r *http.Request) {
 	}
 	entries, err := fs.ReadDir(root.FS(), path)
 	if err != nil {
-		write(w, 400, map[string]string{"error": "FamilyTV can't read this folder. Your computer may not allow it."})
+		write(w, 400, map[string]string{"error": "Montessori can't read this folder. Your computer may not allow it."})
 		return
 	}
 	counter := &videoCounter{fsys: root.FS(), left: 40000, deadline: time.Now().Add(2 * time.Second)}

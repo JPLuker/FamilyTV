@@ -1,7 +1,7 @@
 {
   "id": "/watch",
-  "name": "FamilyTV",
-  "short_name": "FamilyTV",
+  "name": "Montessori",
+  "short_name": "Montessori",
   "description": "Watch the videos your family approved.",
   "start_url": "/watch",
   "scope": "/watch",

@@ -27,4 +27,4 @@ An ordinary chat turn cannot execute indefinitely after the reply ends. Use a co
 
 ## Reuse before building
 
-Follow the [shared source-code reuse standard](https://github.com/JPLuker/InternalDesignGuidelines#reuse-existing-code-before-building-from-scratch). For media work, inspect Jellyfin or another mature media project's implementation and tests before writing a new parser, matcher or playback routine. Adapt or port suitable code directly into FamilyTV when the license and maintenance cost fit. Keep local playback standalone and verify that the reused code respects FamilyTV's profile approvals, revocation and session deadlines.
+Follow the [shared source-code reuse standard](https://github.com/JPLuker/InternalDesignGuidelines#reuse-existing-code-before-building-from-scratch). For media work, inspect Jellyfin or another mature media project's implementation and tests before writing a new parser, matcher or playback routine. Adapt or port suitable code directly into Montessori when the license and maintenance cost fit. Keep local playback standalone and verify that the reused code respects Montessori's profile approvals, revocation and session deadlines.

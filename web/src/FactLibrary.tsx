@@ -93,7 +93,7 @@ export default function FactLibrary({onExpired,onChanged,home=false}:{onExpired:
         if(file)void mutate(async()=>{
           const response=await fetch('/api/facts/import',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:await file.text()})
           const result=await response.json().catch(()=>({}))
-          if(!response.ok)throw new ApiError(response.status,result.error||'FamilyTV could not import the file.')
+          if(!response.ok)throw new ApiError(response.status,result.error||'Montessori could not import the file.')
           const first=result.problems?.[0]
           return `Added ${result.added} facts. ${result.duplicates} were already in the library. ${result.rejected} were rejected${first?` (row ${first.row}: ${first.error})`:''}.`
         })

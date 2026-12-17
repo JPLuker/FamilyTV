@@ -1,9 +1,9 @@
 # Where the fun facts come from
 
-FamilyTV ships two fact files in `backend/internal/server/`:
+Montessori ships two fact files in `backend/internal/server/`:
 
 - `facts.json`: the 40 starter facts, with game questions in `quiz.json`.
-- `library_facts.json`: 1,477 facts from the FamilyTV fun-fact library (December 2026 build). Only facts that were checked against a source are included.
+- `library_facts.json`: 1,477 facts from the Montessori fun-fact library (December 2026 build). Only facts that were checked against a source are included.
 
 Every fact names its source and links to it. A child's screen shows the source name; parents see the link under **Fun facts**.
 

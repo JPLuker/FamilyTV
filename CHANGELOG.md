@@ -2,6 +2,26 @@
 
 Versions follow `web/package.json`. History before 0.35.0 is in HANDOFF.md.
 
+## [0.53.0] — 2026-12-17
+Fixes from Joseph's test of the 0.52.0 .deb, and his new asks.
+### Changed
+- **FamilyTV is now called Montessori** everywhere people see it: the dashboard, setup, the child's screen, the installed app's menu entry, the TV app's name and messages, the guides and the docs. The repository, the `familytv` package and program names, data folders and `FAMILYTV_*` settings are unchanged so existing installs and paired TVs keep working.
+- **Setup no longer asks you to name a screen.** After the PIN it goes straight to how you'll watch. Once a screen links, setup finishes.
+- **YouTube without a folder.** When YouTube is on, the folder page says an empty folder is fine and offers **I’ll only use YouTube**, and an empty scan offers **Add from YouTube** instead of telling you to pick another folder. Setup has its own YouTube page.
+- **YouTube imports show what's happening:** the video's title (not the link), a progress bar with percent and time left, **Video 3 of 12** for playlists, and clear **Waiting**, **Downloading**, **Adding to your library**, **Added** and **Didn’t work** states.
+- **Paste many YouTube links at once.** The box takes a whole list, one per line (up to 50). Lines that aren't YouTube links are listed as skipped, with why. Up to 50 links can wait at once (was 5).
+- **Videos you add are approved as you add them.** Choose who can watch (every child is ticked) before you press **Add**. Leave nobody ticked to approve later.
+- **A waiting-videos card** at the top of Videos, with **Approve all** for the children you pick, and **All / Waiting / Approved** filters on the video list, so approved videos leave the waiting list.
+- **Review puts "Who can watch this?" first** and warns when nobody is ticked. The button says **Save and approve** or **Save without approving**, so saving never leaves a video waiting by surprise.
+- **The subject is guessed from the title** for more topics (cooking, space, dinosaurs, ocean, weather, languages, machines, feelings and others). You can still change it.
+- **The player is pause only**, on the web and in the Android TV app: no seeking, skipping, rewinding or speed change. A big pause button sits on the video.
+- **The ending screen is an ending.** It no longer turns into a PIN form; a screen goes back to **Ready when you are** only after an hour or when a parent starts a session.
+### Added
+- **Start watching on this screen.** When a screen allows it, **Ready when you are** lets a grown-up pick who's watching and for how long (one video, 30 minutes or an hour) and type the parent PIN, or the parent password when no PIN is set.
+- **The child's screen can be kept as an app.** `/watch` has its own app manifest and offline page, and **Keep Montessori on this screen** explains how to add it to the home screen. Browsers only offer a full install over HTTPS or on the computer itself; on the home network's plain address it's a home-screen shortcut.
+- `POST /api/media/youtube` takes `links` (a list) as well as `link`, and `profiles` to approve for.
+- `POST /api/watch/device/start` takes `password`, `mode` (`one_video` or `duration`) and `minutes` (5 to 240).
+
 ## [0.52.0] — 2026-12-17
 Fixes from Joseph's test of the 0.51.0 .deb.
 ### Changed

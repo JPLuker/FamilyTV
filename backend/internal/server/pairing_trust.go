@@ -149,7 +149,7 @@ func (s *Server) pairingCheck(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	write(w, 403, map[string]string{"error": "That code doesn't match this FamilyTV. Check the code, or get a new one on the dashboard."})
+	write(w, 403, map[string]string{"error": "That code doesn't match this Montessori. Check the code, or get a new one on the dashboard."})
 }
 
 // pendingSecretHashes lists the codes a screen could be pairing with now.

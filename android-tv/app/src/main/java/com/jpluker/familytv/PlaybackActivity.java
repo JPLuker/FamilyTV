@@ -53,7 +53,7 @@ public final class PlaybackActivity extends Activity {
         OkHttpClient.Builder builder = new OkHttpClient.Builder();
         String pin = getIntent().getStringExtra("pin");
         if (pin != null && pin.matches("[0-9a-f]{64}")) {
-            // A FamilyTV computer's own certificate, checked with the pairing code.
+            // A Montessori computer's own certificate, checked with the pairing code.
             javax.net.ssl.X509TrustManager trust = ServerTrust.pinned(pin);
             builder.sslSocketFactory(ServerTrust.socketFactory(trust), trust).hostnameVerifier(ServerTrust.ANY_NAME_FOR_THE_PINNED_CERT);
         }
@@ -78,7 +78,7 @@ public final class PlaybackActivity extends Activity {
         controls.setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING);
         controls.setControllerShowTimeoutMs(3000);
         controls.setShowSubtitleButton(true);
-        // FamilyTV is about time, so a child can pause but never skip, rewind or scrub.
+        // Montessori is about time, so a child can pause but never skip, rewind or scrub.
         controls.setShowFastForwardButton(false);
         controls.setShowRewindButton(false);
         controls.setShowNextButton(false);
@@ -215,7 +215,7 @@ public final class PlaybackActivity extends Activity {
     @Override protected void onDestroy() {worker.shutdown(); super.onDestroy();}
 
     // The on-screen controls and remote keys see a player that can only play and pause.
-    // FamilyTV's own resume and recovery still seek on the real player.
+    // Montessori's own resume and recovery still seek on the real player.
     private static final class PauseOnlyPlayer extends ForwardingPlayer {
         private static final int[] SEEKS = {
             Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM, Player.COMMAND_SEEK_TO_DEFAULT_POSITION,

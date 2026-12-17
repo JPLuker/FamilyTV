@@ -48,7 +48,7 @@ func lookup(ctx context.Context, client *http.Client, provider, term string) ([]
 	if e != nil {
 		return nil, e
 	}
-	req.Header.Set("User-Agent", "FamilyTV metadata lookup")
+	req.Header.Set("User-Agent", "Montessori metadata lookup")
 	res, e := client.Do(req)
 	if e != nil {
 		return nil, errors.New("Metadata provider unavailable.")

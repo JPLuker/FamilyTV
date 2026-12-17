@@ -60,20 +60,20 @@ public final class ViewerActivity extends Activity {
         form.setPadding(margin, margin, margin, margin);
         scroll.addView(form);
         TextView heading = new TextView(this);
-        heading.setText("Pair FamilyTV");
+        heading.setText("Pair Montessori");
         heading.setTextSize(36);
         heading.setTypeface(getResources().getFont(R.font.jua));
         heading.setPadding(0, 0, 0, margin / 2);
         form.addView(heading);
         TextView intro = new TextView(this);
-        intro.setText("First FamilyTV finds your home server. Then choose what this device is for.");
+        intro.setText("First Montessori finds your home server. Then choose what this device is for.");
         intro.setTextSize(18);
         intro.setPadding(0, 0, 0, margin / 2);
         form.addView(intro);
         int generation = ++pairingGeneration;
         stopDiscovery();
         TextView found = new TextView(this);
-        found.setText("Searching for FamilyTV servers…");
+        found.setText("Searching for Montessori servers…");
         form.addView(found);
         LinearLayout choices=new LinearLayout(this);
         choices.setOrientation(LinearLayout.VERTICAL);
@@ -85,16 +85,16 @@ public final class ViewerActivity extends Activity {
         manual.setOrientation(LinearLayout.VERTICAL);
         manual.setVisibility(View.GONE);
         form.addView(manual);
-        EditText address = field(manual, getString(R.string.local_test_origin).isEmpty() ? "FamilyTV HTTPS address" : "FamilyTV server address", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        EditText address = field(manual, getString(R.string.local_test_origin).isEmpty() ? "Montessori HTTPS address" : "Montessori server address", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         address.setText(server);
         advanced.setOnClickListener(v -> {manual.setVisibility(View.VISIBLE);address.requestFocus();});
         discovery=new ServerDiscovery(this, candidate -> {
             if(generation!=pairingGeneration || isDestroyed())return;
             if(choices.getChildCount()==0 && address.getText().length()==0)address.setText(candidate);
-            found.setText("FamilyTV server: "+address.getText());
+            found.setText("Montessori server: "+address.getText());
             Button choice=new Button(this);
             choice.setText(candidate);choices.addView(choice);
-            choice.setOnClickListener(v->{address.setText(candidate);found.setText("FamilyTV server: "+candidate);});
+            choice.setOnClickListener(v->{address.setText(candidate);found.setText("Montessori server: "+candidate);});
         });
         discovery.start(getString(R.string.local_test_origin));
         found.postDelayed(()->{if(generation==pairingGeneration && choices.getChildCount()==0)found.setText("No server found. Use Advanced server address.");},4500);
@@ -120,8 +120,8 @@ public final class ViewerActivity extends Activity {
         addPairingButton(form, parent, margin / 3);
         parent.setOnClickListener(v->{
             String target=origin(address.getText().toString().trim(),getString(R.string.local_test_origin));
-            if(target==null){manual.setVisibility(View.VISIBLE);address.setError("Choose or enter your FamilyTV server.");address.requestFocus();return;}
-            // A FamilyTV computer is trusted once this device has checked a code with it.
+            if(target==null){manual.setVisibility(View.VISIBLE);address.setError("Choose or enter your Montessori server.");address.requestFocus();return;}
+            // A Montessori computer is trusted once this device has checked a code with it.
             String typed=code.getText().toString().trim().replace("-", "").toUpperCase(Locale.ROOT);
             String hash=typed.matches("[A-Z2-7]{6}|[A-Z2-7]{13}")?ServerTrust.secretHash(typed):null;
             if(hash==null&&target.equals(server)&&!pin().isEmpty()){openParentMode();return;}
@@ -139,12 +139,12 @@ public final class ViewerActivity extends Activity {
     private void launchParentDashboard() {
         startActivity(new Intent(this, ParentActivity.class).putExtra(ParentActivity.EXTRA_SERVER, server).putExtra(ParentActivity.EXTRA_PIN, pin()));
     }
-    /** The fingerprint of the FamilyTV computer this device trusts, or "". */
+    /** The fingerprint of the Montessori computer this device trusts, or "". */
     private String pin() { return getPreferences(MODE_PRIVATE).getString("pin", ""); }
 
     /**
      * Checks this device can trust the server at origin, then saves it and
-     * continues. A FamilyTV computer proves it knows the code first; the
+     * continues. A Montessori computer proves it knows the code first; the
      * check takes a moment, so it runs off the main thread.
      */
     private void checkThen(String origin, String secretHash, Button button, EditText errors, Runnable then) {
@@ -156,7 +156,7 @@ public final class ViewerActivity extends Activity {
             String fingerprint = null, problem = null;
             try { fingerprint = ServerTrust.establish(origin, secretHash); }
             catch (ServerTrust.Problem e) { problem = e.getMessage(); }
-            catch (IOException e) { problem = "FamilyTV couldn't reach that address. Check the computer or server is on and on the same Wi-Fi."; }
+            catch (IOException e) { problem = "Montessori couldn't reach that address. Check the computer or server is on and on the same Wi-Fi."; }
             String found = fingerprint, message = problem;
             main.post(() -> {
                 if (isDestroyed() || generation != pairingGeneration) return;
@@ -177,7 +177,7 @@ public final class ViewerActivity extends Activity {
         LinearLayout form=new LinearLayout(this);
         form.setOrientation(LinearLayout.VERTICAL);
         TextView title=new TextView(this);
-        title.setText("FamilyTV parent mode");
+        title.setText("Montessori parent mode");
         title.setTypeface(getResources().getFont(R.font.jua));
         title.setTextSize(32);
         int margin=(int)(24 * getResources().getDisplayMetrics().density);
@@ -201,7 +201,7 @@ public final class ViewerActivity extends Activity {
         addPairingButton(form, scan, margin / 3);
         scan.setOnClickListener(v -> {
             String origin = origin(address.getText().toString().trim(), getString(R.string.local_test_origin));
-            if (origin == null) { address.setError("Check your FamilyTV server address."); address.requestFocus(); return; }
+            if (origin == null) { address.setError("Check your Montessori server address."); address.requestFocus(); return; }
             String phone = discovery == null ? null : discovery.phoneAddress(origin);
             showPhonePairing(origin, phone == null ? origin : phone, scan, address);
         });
@@ -313,14 +313,14 @@ public final class ViewerActivity extends Activity {
                 }
                 return !allowed(req.getUrl(), req.isForMainFrame());
             }
-            // A FamilyTV computer's own certificate: accepted only if it's the
+            // A Montessori computer's own certificate: accepted only if it's the
             // one this TV checked with the pairing code.
             @Override public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
                 if (pinnedCertificate(server, pin(), error)) handler.proceed();
                 else handler.cancel();
             }
             // The computer may have a new address after a restart or a new router.
-            // FamilyTV looks for the same computer, by the certificate it trusts, before asking for a new code.
+            // Montessori looks for the same computer, by the certificate it trusts, before asking for a new code.
             @Override public void onReceivedError(WebView view, WebResourceRequest req, android.webkit.WebResourceError error) {
                 if (req.isForMainFrame()) findMovedComputer();
             }
@@ -345,7 +345,7 @@ public final class ViewerActivity extends Activity {
         screen.setPadding(margin, margin, margin, margin);
         TextView status = new TextView(this);
         status.setTextSize(24);
-        status.setText("Looking for your FamilyTV computer…");
+        status.setText("Looking for your Montessori computer…");
         screen.addView(status);
         Button retry = new Button(this);
         retry.setText("Try again");
@@ -369,7 +369,7 @@ public final class ViewerActivity extends Activity {
         discovery.start(getString(R.string.local_test_origin));
         status.postDelayed(() -> {
             if (generation != pairingGeneration || !searching) return;
-            status.setText("FamilyTV couldn't reach your computer. Check that it's on and on the same Wi-Fi as this TV.");
+            status.setText("Montessori couldn't reach your computer. Check that it's on and on the same Wi-Fi as this TV.");
             retry.setVisibility(View.VISIBLE);
             retry.requestFocus();
         }, 15000);

@@ -17,7 +17,7 @@ import {firstOpenStep,stepCount,stepDone,stepNames,type Setup} from './SetupGuid
 
 // First-run setup, one question per page, like a game's or a phone's first run.
 // "new" starts before the parent account exists. "guide" picks up where setup stopped.
-// "choices" asks only where FamilyTV is used and what it does, to change them later.
+// "choices" asks only where Montessori is used and what it does, to change them later.
 export type Mode='new'|'guide'|'choices'
 type Profile={id:string;name:string;kind?:string;avatar?:string}
 type Scan={running:boolean;finished:number;imported:number;skipped:number;failed:number;last_error?:string}
@@ -230,7 +230,7 @@ export default function Onboarding({mode:startMode,start,onSignedIn,onClose,onEx
   }
   async function refresh(){const d=await load();onChanged();return d}
 
-  // What FamilyTV does: one question for each extra.
+  // What Montessori does: one question for each extra.
   const features=draft??(admin?.setup.features?{...allFeatures,...admin.features}:suggestedFeatures(purpose))
   const suggested=suggestedFeatures(purpose)
   const featurePages=['feat-facts',...(features.facts?['feat-games']:[]),classroom?'feat-lessons':'feat-together','feat-youtube']
@@ -258,13 +258,13 @@ export default function Onboarding({mode:startMode,start,onSignedIn,onClose,onEx
     switch(true){
     case page==='welcome':return {
       art:<ArtPlaceholder spot="setup-welcome" label="Welcome art" className="ob-art"/>,
-      question:'Welcome to FamilyTV',
+      question:'Welcome to Montessori',
       lede:'Let’s get your TV ready. It takes about five minutes, one question at a time, and you can change any answer later.',
       next:{label:'Let’s start',run:()=>'where'}}
     case page==='where':return {
-      question:'Where will you use FamilyTV?',
-      lede:'FamilyTV only shows what fits. You can change this later.',
-      body:<BigChoice legend="Where you’ll use FamilyTV" name="purpose" value={purpose} onChange={v=>{setPurpose(v as Purpose);if(!admin?.setup.features)setDraft(undefined)}}
+      question:'Where will you use Montessori?',
+      lede:'Montessori only shows what fits. You can change this later.',
+      body:<BigChoice legend="Where you’ll use Montessori" name="purpose" value={purpose} onChange={v=>{setPurpose(v as Purpose);if(!admin?.setup.features)setDraft(undefined)}}
         options={purposeChoices.map(([value,label,detail])=>({value,label,detail,icon:value==='home'?'🏠':'🏫'}))}/>,
       next:{label:'Continue',disabled:!purpose,run:async()=>{
         if(!signedIn)return 'account'
@@ -299,10 +299,10 @@ export default function Onboarding({mode:startMode,start,onSignedIn,onClose,onEx
     case page==='feat-lessons':return featurePage(page,'lessons','Do you want to plan lessons?',
       ['Yes, plan lessons','Put videos and facts in the order you choose.'],['Not now','You can turn lessons on later.'])
     case page==='feat-youtube':return featurePage(page,'youtube','Add videos from YouTube links?',
-      ['Yes, from YouTube links','Saves a video into your library. This needs a free tool called yt-dlp.'],['No, just my own videos','FamilyTV plays the videos you already have.'])
+      ['Yes, from YouTube links','Saves a video into your library. This needs a free tool called yt-dlp.'],['No, just my own videos','Montessori plays the videos you already have.'])
     case page==='tools':return {
-      question:'Can FamilyTV download FFmpeg?',
-      lede:'FamilyTV needs this free program to read your videos. It’s made by the FFmpeg project, not by FamilyTV.',
+      question:'Can Montessori download FFmpeg?',
+      lede:'Montessori needs this free program to read your videos. It’s made by the FFmpeg project, not by Montessori.',
       body:places?<div className="ob-reading"><VideoToolsDetails places={places}/></div>:null,
       next:{label:places?.video_tools_status==='failed'?'Try the download again':'Download FFmpeg',run:async()=>{
         const result=await request<{status:string;error:string}>('computer/video-tools','POST')
@@ -315,7 +315,7 @@ export default function Onboarding({mode:startMode,start,onSignedIn,onClose,onEx
       question:'Which folder has your videos?',
       lede:(places?.places.length?'Pick a place, then open folders until you find your videos. Each folder shows how many videos it holds.':'Open folders until you find your videos. Each folder shows how many videos it holds.')+(features.youtube?' Only using YouTube? You don’t need a folder.':''),
       body:startFolder===undefined?<p role="status">Loading…</p>:
-        places&&!places.places.length?<p>FamilyTV couldn’t find any folders on this computer. Plug in the drive with your videos, then reload this page.</p>:
+        places&&!places.places.length?<p>Montessori couldn’t find any folders on this computer. Plug in the drive with your videos, then reload this page.</p>:
         <FolderPicker places={places?.places??null} startPlace={places?.current||''} startPath={places?.current?startFolder:'.'} onPick={onPick}/>,
       next:{label:pick?.videos?`Use this folder (${videoCount(pick.videos,pick.more)})`:'Use this folder',disabled:!pick,run:async()=>{
         if(places&&pick!.place!==places.current){
@@ -332,11 +332,11 @@ export default function Onboarding({mode:startMode,start,onSignedIn,onClose,onEx
       const tools=places&&!places.video_tools
       return {
         question:running?'Looking for videos…':scan.imported?`Found ${scan.imported} ${scan.imported===1?'video':'videos'}`:features.youtube?'No videos in this folder yet':'No new videos here',
-        lede:running?'This can take a minute for a big folder. You can carry on while it looks.':scan.imported?[classroom?'Nothing plays until you approve it. You’ll choose what each class watches in a moment.':'Nothing plays until you approve it. You’ll choose what each child watches in a moment.',...(scan.skipped||scan.failed?scanSummary({...scan,imported:0}).replace(/^No new videos\. /,''):'').split('\n')].filter(Boolean).join(' '):features.youtube&&!scan.skipped&&!scan.failed?'That’s fine. Videos you add from YouTube are kept by FamilyTV, so they don’t need this folder. You can add some now.':scanSummary(scan),
+        lede:running?'This can take a minute for a big folder. You can carry on while it looks.':scan.imported?[classroom?'Nothing plays until you approve it. You’ll choose what each class watches in a moment.':'Nothing plays until you approve it. You’ll choose what each child watches in a moment.',...(scan.skipped||scan.failed?scanSummary({...scan,imported:0}).replace(/^No new videos\. /,''):'').split('\n')].filter(Boolean).join(' '):features.youtube&&!scan.skipped&&!scan.failed?'That’s fine. Videos you add from YouTube are kept by Montessori, so they don’t need this folder. You can add some now.':scanSummary(scan),
         body:<>
           {running&&<div className="ob-spinner" role="status" aria-label="Looking for videos"/>}
           {!running&&scan.imported>0&&<p className="ob-found" aria-hidden="true"><span>{scan.imported}</span> new {scan.imported===1?'video':'videos'} ready to approve</p>}
-          {tools&&<p className="notice">{places.video_tools_status==='downloading'?'FamilyTV is still getting FFmpeg. Videos it can’t read yet are found again on the next scan.':'Without FFmpeg, FamilyTV can’t read your videos yet. You can download it from Media library on the dashboard.'}</p>}
+          {tools&&<p className="notice">{places.video_tools_status==='downloading'?'Montessori is still getting FFmpeg. Videos it can’t read yet are found again on the next scan.':'Without FFmpeg, Montessori can’t read your videos yet. You can download it from Media library on the dashboard.'}</p>}
         </>,
         next:!running&&!scan.imported&&features.youtube?{label:'Add from YouTube',run:()=>'youtube'}:{label:'Continue',run:()=>entryFor(4,data())},
         other:{label:'Pick a different folder',run:()=>{setStartFolder(undefined);return 'folder'}},skip:true}
@@ -374,7 +374,7 @@ export default function Onboarding({mode:startMode,start,onSignedIn,onClose,onEx
       next:{label:'Continue',disabled:!childName.trim(),run:()=>'class-grade'},skip:true}
     case page==='class-grade':return {
       question:`What grade is ${childName.trim()}?`,
-      lede:'FamilyTV picks fun facts and games that fit.',
+      lede:'Montessori picks fun facts and games that fit.',
       body:<BigChoice grid legend="Grade" name="grade" value={grade} onChange={setGrade}
         options={[{value:'',label:'Mixed grades'},...grades.map(g=>({value:g,label:g==='K'?'Kindergarten':'Grade '+g}))]}/>,
       next:{label:`Add ${childName.trim()}`,run:async()=>{
@@ -402,7 +402,7 @@ export default function Onboarding({mode:startMode,start,onSignedIn,onClose,onEx
       return {
         question:`What can ${who.name} watch?`,
         lede:`Tick the videos ${who.name} may watch. Nothing shows on the ${classroom?'screen':'TV'} until you approve it.`,
-        body:!media?<p role="status">Loading videos…</p>:!media.length?<p>There are no videos yet. Once FamilyTV finds some, approve them from the dashboard.</p>:
+        body:!media?<p role="status">Loading videos…</p>:!media.length?<p>There are no videos yet. Once Montessori finds some, approve them from the dashboard.</p>:
           waiting.length===0?<p className="setup-count">Every video is approved for {who.name}.</p>:<fieldset className="video-picks"><legend className="visually-hidden">Videos</legend>
             <p className="setup-count">{approved} approved so far</p>
             <button type="button" className="quiet" onClick={()=>setChosen(chosen.length?[]:waiting.slice(0,100).map(m=>m.id))}>{chosen.length?'Clear':'Select all'}</button>
@@ -439,21 +439,21 @@ export default function Onboarding({mode:startMode,start,onSignedIn,onClose,onEx
       body:<>
         <BigChoice legend="How you’ll watch" name="watch-with" value={watchWith} onChange={setWatchWith} options={[
           {value:'browser',label:'In a web browser',detail:'Works on a laptop, Chromebook, iPad or tablet, or a smart TV’s browser. Nothing to install.',badge:'Easiest',icon:'🌐'},
-          {value:'app',label:'With the FamilyTV app on a TV',detail:'For Android TV, Google TV and Android tablets. It isn’t in app stores yet, so it takes a few more steps.',icon:'📺'},
+          {value:'app',label:'With the Montessori app on a TV',detail:'For Android TV, Google TV and Android tablets. It isn’t in app stores yet, so it takes a few more steps.',icon:'📺'},
           {value:'later',label:'Set this up later',detail:'You can link a screen from the dashboard any time.',icon:'⏭️'}]}/>
         {watchWith!=='later'&&<FirewallNotice firewall={admin?.computer?.firewall}/>}
       </>,
       next:{label:'Continue',run:()=>watchWith==='later'?'done':watchWith==='app'?'screen-app':'screen-start'},skip:true}
     case page==='screen-app':return {
-      question:'Put FamilyTV on your TV',
-      lede:'FamilyTV isn’t in the Google Play or Amazon app stores yet. For now you install a test version of the app yourself.',
+      question:'Put Montessori on your TV',
+      lede:'Montessori isn’t in the Google Play or Amazon app stores yet. For now you install a test version of the app yourself.',
       body:<ol className="setup-steps roomy">
-        <li>On a computer, open the <a href="https://jpluker.github.io/FamilyTV/setup/#connect-your-phone-and-tv" target="_blank" rel="noreferrer">FamilyTV setup guide</a> and download the Android app. You need a free GitHub account to download it.</li>
+        <li>On a computer, open the <a href="https://jpluker.github.io/FamilyTV/setup/#connect-your-phone-and-tv" target="_blank" rel="noreferrer">Montessori setup guide</a> and download the Android app. You need a free GitHub account to download it.</li>
         <li>Unzip it. Put <strong>app-debug.apk</strong> on a USB stick, or send it to the TV with a file-sending app.</li>
         <li>On the TV, open the file to install it. If the TV asks, allow installs from that app.</li>
-        <li>Open FamilyTV on the TV and choose <strong>A child’s screen</strong>. Then come back here.</li>
+        <li>Open Montessori on the TV and choose <strong>A child’s screen</strong>. Then come back here.</li>
       </ol>,
-      next:{label:'FamilyTV is open on the TV',run:()=>'screen-start'},
+      next:{label:'Montessori is open on the TV',run:()=>'screen-start'},
       other:{label:'Use a browser instead',run:()=>{setWatchWith('browser');setDir('back');setHistory(h=>[...h.slice(0,-1)])}},skip:true}
     case page==='screen-start':{
       const where=watchWith==='app'?(classroom?'the classroom TV':'the TV'):(classroom?'the classroom screen':'that screen')
@@ -470,7 +470,7 @@ export default function Onboarding({mode:startMode,start,onSignedIn,onClose,onEx
       question:classroom?'Type this code on the classroom TV':'Type this code on your TV',
       body:<>
         <p className="pair-code" aria-label={'Pairing code '+code.split('').join(' ')}>{code}</p>
-        <ol className="setup-steps"><li>In FamilyTV on the TV, choose <strong>A child’s screen</strong>.</li><li>Pick this computer from the list.</li><li>Type this code. It works for 10 minutes.</li></ol>
+        <ol className="setup-steps"><li>In Montessori on the TV, choose <strong>A child’s screen</strong>.</li><li>Pick this computer from the list.</li><li>Type this code. It works for 10 minutes.</li></ol>
         <p className="ob-waiting" role="status"><span className="ob-dots" aria-hidden="true"><i/><i/><i/></span> Waiting for the TV</p>
         <FirewallNotice firewall={admin?.computer?.firewall}/>
       </>,
@@ -535,7 +535,7 @@ export default function Onboarding({mode:startMode,start,onSignedIn,onClose,onEx
       art:<div className="ob-celebrate" aria-hidden="true"><span>✓</span></div>,
       question:watchWith==='app'?'Your TV is linked':'Your screen is linked',
       lede:allowStart==='yes'?'It shows “Ready when you are”. Choose who’s watching there and type your '+(admin?.setup.pin?'PIN':'parent password')+' to start.':'Start watching from a child’s profile on the dashboard, or from your phone.',
-      body:watchWith==='app'?null:<p className="hint">To keep FamilyTV on that screen as an app, open <strong>Keep FamilyTV on this screen</strong> there.</p>,
+      body:watchWith==='app'?null:<p className="hint">To keep Montessori on that screen as an app, open <strong>Keep Montessori on this screen</strong> there.</p>,
       next:{label:'Finish',run:async()=>{await refresh();return 'done'}}}
   }
   // The address a screen on the Wi-Fi opens. The dashboard is often open at

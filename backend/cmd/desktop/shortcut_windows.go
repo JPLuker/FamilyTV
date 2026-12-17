@@ -16,7 +16,7 @@ func shortcutPath() string {
 
 const makeShortcut = `$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:FAMILYTV_SHORTCUT);` +
 	`$s.TargetPath=$env:FAMILYTV_PROGRAM;$s.WorkingDirectory=Split-Path $env:FAMILYTV_PROGRAM;` +
-	`$s.Description='Open the FamilyTV dashboard';$s.Save()`
+	`$s.Description='Open the Montessori dashboard';$s.Save()`
 
 func setShortcut(program string, on bool) error {
 	path := shortcutPath()

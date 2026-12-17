@@ -65,7 +65,7 @@ func main() {
 	case "--foreground":
 		err = serve(true)
 	case "--version":
-		fmt.Println("FamilyTV", version)
+		fmt.Println("Montessori", version)
 	default:
 		// No arguments, or something a file manager added.
 		err = launch()
@@ -79,7 +79,7 @@ func main() {
 func locate() (places, error) {
 	base, err := os.UserConfigDir()
 	if err != nil {
-		return places{}, errors.New("FamilyTV couldn't find a folder to keep its settings in")
+		return places{}, errors.New("Montessori couldn't find a folder to keep its settings in")
 	}
 	p := places{data: filepath.Join(base, "FamilyTV")}
 	p.app = filepath.Join(p.data, "app")
@@ -105,7 +105,7 @@ func locate() (places, error) {
 	p.token = filepath.Join(p.data, "control-token")
 	p.log = filepath.Join(p.data, "familytv.log")
 	if err := os.MkdirAll(p.data, 0o700); err != nil {
-		return p, fmt.Errorf("FamilyTV couldn't make %s: %w", p.data, err)
+		return p, fmt.Errorf("Montessori couldn't make %s: %w", p.data, err)
 	}
 	return p, nil
 }
@@ -139,7 +139,7 @@ func launch() error {
 	if packaged != "" && running && saved.Version != version {
 		// The package was updated while the old copy kept running.
 		if !quit(p, saved.Port) {
-			return errors.New("an older FamilyTV is still open. Close its window, then open FamilyTV again.")
+			return errors.New("an older Montessori is still open. Close its window, then open Montessori again.")
 		}
 		running = false
 	}
@@ -152,17 +152,17 @@ func launch() error {
 		// A new or different copy: stop the running one and put this one in its place.
 		if running {
 			if !quit(p, saved.Port) {
-				return errors.New("an older FamilyTV is still open. Close its window, then open FamilyTV again.")
+				return errors.New("an older Montessori is still open. Close its window, then open Montessori again.")
 			}
 			running = false
 		}
 		if err := install(self, p.program); err != nil {
-			return fmt.Errorf("FamilyTV couldn't copy itself to %s: %w", p.app, err)
+			return fmt.Errorf("Montessori couldn't copy itself to %s: %w", p.app, err)
 		}
 	}
 	if !saved.NoAutostart {
 		if err := setAutostart(p.program, true); err != nil {
-			log.Println("Couldn't set FamilyTV to start with the computer:", err)
+			log.Println("Couldn't set Montessori to start with the computer:", err)
 		}
 	}
 	// A Start menu, Launchpad or app menu entry, so FamilyTV can be found again.
@@ -176,12 +176,12 @@ func launch() error {
 	}
 	if packaged == "" && !shortcutOn(p.program) {
 		if err := setShortcut(p.program, true); err != nil {
-			log.Println("Couldn't add FamilyTV to the app menu:", err)
+			log.Println("Couldn't add Montessori to the app menu:", err)
 		}
 	}
 	if !running {
 		if err := startDetached(p.program, "--background"); err != nil {
-			return fmt.Errorf("FamilyTV couldn't start: %w", err)
+			return fmt.Errorf("Montessori couldn't start: %w", err)
 		}
 		deadline := time.Now().Add(30 * time.Second)
 		for !running && time.Now().Before(deadline) {
@@ -190,11 +190,11 @@ func launch() error {
 			running = saved.Port != 0 && isFamilyTV(saved.Port)
 		}
 		if !running {
-			return fmt.Errorf("FamilyTV didn't start. What went wrong is written in %s", p.log)
+			return fmt.Errorf("Montessori didn't start. What went wrong is written in %s", p.log)
 		}
 	}
 	url := "http://localhost:" + strconv.Itoa(saved.Port)
-	fmt.Println("FamilyTV is running in the background, and starts again when this computer does.")
+	fmt.Println("Montessori is running in the background, and starts again when this computer does.")
 	fmt.Println("Open", url, "to use it. The dashboard has buttons to stop or remove it.")
 	openBrowser(url)
 	return nil

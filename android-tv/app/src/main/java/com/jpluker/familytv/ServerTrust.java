@@ -27,7 +27,7 @@ import javax.net.ssl.X509TrustManager;
 import org.json.JSONObject;
 
 /**
- * The FamilyTV computer app has its own certificate, which no TV trusts out of
+ * The Montessori computer app has its own certificate, which no TV trusts out of
  * the box. Before trusting it, the TV and the computer prove to each other that
  * they know the same pairing code, bound to the certificate the TV sees. Then
  * the TV remembers that certificate's fingerprint and accepts only it. A server
@@ -44,7 +44,7 @@ final class ServerTrust {
 
     /** The server's certificate needs a pairing code before this device trusts it. */
     static final class NeedsCode extends Problem {
-        NeedsCode() { super("Type a pairing code from the FamilyTV dashboard first, so this device can check it's your FamilyTV."); }
+        NeedsCode() { super("Type a pairing code from the Montessori dashboard first, so this device can check it's your Montessori."); }
     }
 
     private ServerTrust() {}
@@ -124,7 +124,7 @@ final class ServerTrust {
             @Override public void checkServerTrusted(X509Certificate[] chain, String type) throws CertificateException {
                 if (chain == null || chain.length == 0 || !MessageDigest.isEqual(
                         fingerprint(chain[0]).getBytes(StandardCharsets.US_ASCII), fingerprint.getBytes(StandardCharsets.US_ASCII)))
-                    throw new CertificateException("This isn't the FamilyTV this device was paired with");
+                    throw new CertificateException("This isn't the Montessori this device was paired with");
             }
             @Override public X509Certificate[] getAcceptedIssuers() { return new X509Certificate[0]; }
         };
@@ -197,7 +197,7 @@ final class ServerTrust {
             conn.getResponseCode();
             return null;
         } catch (SSLException e) {
-            // Not a certificate this TV knows. Is it a FamilyTV computer?
+            // Not a certificate this TV knows. Is it a Montessori computer?
         } finally {
             conn.disconnect();
         }
@@ -206,14 +206,14 @@ final class ServerTrust {
         String seen;
         try {
             if (conn.getResponseCode() != 200 || !"FamilyTV".equals(new JSONObject(read(conn, false)).optString("service")))
-                throw new Problem("That address isn't a FamilyTV computer.");
+                throw new Problem("That address isn't a Montessori computer.");
             seen = recorder.seen;
         } catch (org.json.JSONException e) {
-            throw new Problem("That address isn't a FamilyTV computer.");
+            throw new Problem("That address isn't a Montessori computer.");
         } finally {
             conn.disconnect();
         }
-        if (seen == null) throw new Problem("FamilyTV couldn't check that computer. Try again.");
+        if (seen == null) throw new Problem("Montessori couldn't check that computer. Try again.");
         if (secretHash == null) throw new NeedsCode();
 
         byte[] nonce = new byte[32];
@@ -228,16 +228,16 @@ final class ServerTrust {
             conn.setFixedLengthStreamingMode(body.length);
             try (OutputStream out = conn.getOutputStream()) { out.write(body); }
             int status = conn.getResponseCode();
-            if (status == 403) throw new Problem("That code doesn't match this FamilyTV computer. Check the code, or get a new one on the dashboard.");
+            if (status == 403) throw new Problem("That code doesn't match this Montessori computer. Check the code, or get a new one on the dashboard.");
             if (status == 429) throw new Problem("Too many tries. Wait a minute, then try again.");
-            if (status == 404) throw new Problem("This FamilyTV needs an HTTPS certificate your TV trusts. See the setup guide.");
-            if (status != 200) throw new Problem("FamilyTV couldn't check that computer. Try again.");
+            if (status == 404) throw new Problem("This Montessori needs an HTTPS certificate your TV trusts. See the setup guide.");
+            if (status != 200) throw new Problem("Montessori couldn't check that computer. Try again.");
             byte[] theirs = unhex(new JSONObject(read(conn, false)).optString("proof"));
             if (theirs == null || !MessageDigest.isEqual(theirs, proof(secretHash, nonce, seen, "server")))
-                throw new Problem("That computer couldn't prove it's your FamilyTV, so this TV didn't connect.");
+                throw new Problem("That computer couldn't prove it's your Montessori, so this TV didn't connect.");
             return seen;
         } catch (org.json.JSONException e) {
-            throw new Problem("FamilyTV couldn't check that computer. Try again.");
+            throw new Problem("Montessori couldn't check that computer. Try again.");
         } finally {
             conn.disconnect();
         }

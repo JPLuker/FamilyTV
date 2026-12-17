@@ -26,7 +26,7 @@ import android.widget.Toast;
  */
 public final class ParentActivity extends Activity {
     static final String EXTRA_SERVER = "server";
-    /** The fingerprint of a FamilyTV computer's own certificate, checked with a pairing code. */
+    /** The fingerprint of a Montessori computer's own certificate, checked with a pairing code. */
     static final String EXTRA_PIN = "pin";
     private static final int PICK_FILE = 1;
     private WebView dashboard;
@@ -60,7 +60,7 @@ public final class ParentActivity extends Activity {
                 if (warned) return;
                 warned = true;
                 new android.app.AlertDialog.Builder(ParentActivity.this)
-                        .setMessage("This device hasn't checked this FamilyTV yet. Go back, type a pairing code from the dashboard, then choose Parent mode.")
+                        .setMessage("This device hasn't checked this Montessori yet. Go back, type a pairing code from the dashboard, then choose Parent mode.")
                         .setPositiveButton("OK", (d, w) -> finish()).setCancelable(false).show();
             }
         });
@@ -103,8 +103,8 @@ public final class ParentActivity extends Activity {
         if (!sameServer(uri)) return;
         String name = URLUtil.guessFileName(url, disposition, mime);
         if (!pin.isEmpty()) {
-            // Android's downloader can't check a FamilyTV computer's own certificate.
-            Toast.makeText(this, "Save " + name + " from the dashboard on the FamilyTV computer instead.", Toast.LENGTH_LONG).show();
+            // Android's downloader can't check a Montessori computer's own certificate.
+            Toast.makeText(this, "Save " + name + " from the dashboard on the Montessori computer instead.", Toast.LENGTH_LONG).show();
             return;
         }
         try {

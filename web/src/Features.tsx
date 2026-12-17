@@ -12,7 +12,7 @@ export function suggestedFeatures(purpose:Purpose):Features{
 
 export type Household={purpose:Purpose;features:Features;chosen:boolean}
 
-// Where FamilyTV is used and what it does. The dashboard hides whatever is off.
+// Where Montessori is used and what it does. The dashboard hides whatever is off.
 // Until it loads, or for a household that set up before these choices existed, everything shows.
 export function useHousehold(revision:number,signedIn:boolean):Household{
   const [household,setHousehold]=useState<Household>({purpose:'',features:allFeatures,chosen:false})

@@ -25,7 +25,7 @@ func quoteExec(program string) string {
 }
 
 func desktopEntry(program string) string {
-	return "[Desktop Entry]\nType=Application\nName=FamilyTV\nComment=Runs FamilyTV for your TVs and phones\nExec=" +
+	return "[Desktop Entry]\nType=Application\nName=Montessori\nComment=Runs Montessori for your TVs and phones\nExec=" +
 		quoteExec(program) + " --background\nTerminal=false\nNoDisplay=false\nX-GNOME-Autostart-enabled=true\n"
 }
 

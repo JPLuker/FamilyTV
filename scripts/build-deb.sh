@@ -34,15 +34,15 @@ for arch in "${arches[@]}"; do
   cat > "$root/usr/share/applications/familytv.desktop" <<'EOF'
 [Desktop Entry]
 Type=Application
-Name=FamilyTV
-Comment=Open the FamilyTV dashboard
+Name=Montessori
+Comment=Open the Montessori dashboard
 Exec=/usr/lib/familytv/FamilyTV
 Icon=familytv
 Terminal=false
 Categories=AudioVideo;Video;
 EOF
   cat > "$root/usr/share/doc/familytv/copyright" <<'EOF'
-FamilyTV
+Montessori (formerly FamilyTV)
 Source: https://github.com/JPLuker/FamilyTV
 
 The app icon is Google's Material Design play-circle icon, under the
@@ -54,7 +54,7 @@ EOF
 Package: familytv
 Version: $version
 Architecture: $arch
-Maintainer: FamilyTV <familytv@users.noreply.github.com>
+Maintainer: Montessori <familytv@users.noreply.github.com>
 Installed-Size: $size
 Section: video
 Priority: optional
@@ -62,7 +62,7 @@ Recommends: ffmpeg
 Suggests: yt-dlp
 Homepage: https://github.com/JPLuker/FamilyTV
 Description: Parent-approved videos for your TVs and phones
- FamilyTV runs on this computer and plays only the videos a parent approves
+ Montessori runs on this computer and plays only the videos a parent approves
  on TVs, tablets and phones at home or in a classroom. Open it from the app
  menu to set it up. It keeps running in the background and starts when you
  log in.

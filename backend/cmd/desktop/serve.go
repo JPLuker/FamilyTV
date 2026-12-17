@@ -35,7 +35,7 @@ func serve(foreground bool) error {
 	saved := p.load()
 	if saved.Port != 0 && isFamilyTV(saved.Port) {
 		if foreground {
-			return fmt.Errorf("FamilyTV is already running at http://localhost:%d", saved.Port)
+			return fmt.Errorf("Montessori is already running at http://localhost:%d", saved.Port)
 		}
 		return nil // started twice, for example by start-up and a double-click
 	}
@@ -79,7 +79,7 @@ func serve(foreground bool) error {
 
 	cert, fingerprint, err := server.LoadOrCreateCertificate(p.data)
 	if err != nil {
-		return fmt.Errorf("FamilyTV couldn't make its certificate: %w", err)
+		return fmt.Errorf("Montessori couldn't make its certificate: %w", err)
 	}
 	token := make([]byte, 32)
 	if _, err := rand.Read(token); err != nil {
@@ -92,12 +92,12 @@ func serve(foreground bool) error {
 
 	s, err := server.New(os.Getenv("FAMILYTV_STATE_PATH"), false)
 	if err != nil {
-		return fmt.Errorf("FamilyTV couldn't read its saved data: %w", err)
+		return fmt.Errorf("Montessori couldn't read its saved data: %w", err)
 	}
 	if files := webui.Files(); files != nil {
 		s.SetWebFiles(files)
 	} else if os.Getenv("FAMILYTV_WEB_DIR") == "" {
-		return errors.New("this copy of FamilyTV is missing its pages. Download it again.")
+		return errors.New("this copy of Montessori is missing its pages. Download it again.")
 	}
 
 	ctx, cancel := context.WithCancel(context.Background())
@@ -131,7 +131,7 @@ func serve(foreground bool) error {
 		Firewall:     firewallCheck(port, tlsPort),
 	})
 	if err := p.save(saved); err != nil {
-		return fmt.Errorf("FamilyTV couldn't save its settings: %w", err)
+		return fmt.Errorf("Montessori couldn't save its settings: %w", err)
 	}
 	s.StartLibraryScanner(ctx)
 	// FFmpeg downloads only after the parent confirms it in the dashboard.
@@ -145,7 +145,7 @@ func serve(foreground bool) error {
 	}
 	go func() {
 		err := mdns.Serve(ctx, mdns.Service{
-			Instance: "FamilyTV on " + host,
+			Instance: "Montessori on " + host,
 			Type:     "_familytv._tcp",
 			Host:     "familytv-" + fingerprint[:6],
 			Port:     tlsPort,
@@ -160,7 +160,7 @@ func serve(foreground bool) error {
 			},
 		})
 		if err != nil {
-			log.Println("TVs can't find FamilyTV on the Wi-Fi by themselves:", err)
+			log.Println("TVs can't find Montessori on the Wi-Fi by themselves:", err)
 		}
 	}()
 
@@ -173,7 +173,7 @@ func serve(foreground bool) error {
 	go func() { failed <- secure.ServeTLS(tlsListener, "", "") }()
 
 	local := "http://localhost:" + strconv.Itoa(port)
-	log.Println("FamilyTV", version, "is running at", local, "and https://localhost:"+strconv.Itoa(tlsPort))
+	log.Println("Montessori", version, "is running at", local, "and https://localhost:"+strconv.Itoa(tlsPort))
 	if a := phone(); a != "" {
 		log.Println("On a phone on the same Wi-Fi:", a)
 	}
@@ -184,7 +184,7 @@ func serve(foreground bool) error {
 	case <-stop:
 		log.Println("Stopping, as asked from the dashboard.")
 	case err = <-failed:
-		log.Println("FamilyTV stopped:", err)
+		log.Println("Montessori stopped:", err)
 	}
 	cancel()
 	done, finish := context.WithTimeout(context.Background(), 3*time.Second)
@@ -212,7 +212,7 @@ func listen(previous int, candidates []int) (net.Listener, int, error) {
 			return l, port, nil
 		}
 	}
-	return nil, 0, errors.New("every port FamilyTV tries is in use. Close other server programs and try again.")
+	return nil, 0, errors.New("every port Montessori tries is in use. Close other server programs and try again.")
 }
 
 // logToFile sends everything FamilyTV prints to its log file, starting a

@@ -35,19 +35,19 @@ func deleteAfterExit(folders []string) error {
 // showError prints the message and, when FamilyTV was opened by a
 // double-click, shows it in a window too.
 func showError(message string) {
-	println("FamilyTV couldn't start:", message)
+	println("Montessori couldn't start:", message)
 	if os.Getenv("FAMILYTV_NO_DIALOG") != "" {
 		return
 	}
-	text := "FamilyTV couldn't start.\n\n" + message
+	text := "Montessori couldn't start.\n\n" + message
 	switch runtime.GOOS {
 	case "darwin":
 		quoted := `"` + strings.NewReplacer(`\`, `\\`, `"`, `\"`).Replace(text) + `"`
-		_ = exec.Command("osascript", "-e", "display dialog "+quoted+` with title "FamilyTV" buttons {"OK"} default button "OK" with icon caution`).Run()
+		_ = exec.Command("osascript", "-e", "display dialog "+quoted+` with title "Montessori" buttons {"OK"} default button "OK" with icon caution`).Run()
 	default:
 		if os.Getenv("DISPLAY") != "" || os.Getenv("WAYLAND_DISPLAY") != "" {
 			if path, err := exec.LookPath("zenity"); err == nil {
-				_ = exec.Command(path, "--warning", "--title=FamilyTV", "--text="+text).Run()
+				_ = exec.Command(path, "--warning", "--title=Montessori", "--text="+text).Run()
 			}
 		}
 	}

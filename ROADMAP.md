@@ -1,6 +1,6 @@
-# FamilyTV roadmap
+# Montessori roadmap
 
-**M1 media library, M2 profiles, M3 approvals, M4 child viewing, M5 sessions and M6 live-TV retirement are development-complete.** Automated acceptance uses synthetic media and profiles. Household and physical-device sign-off are reserved for testing. M7 Android TV implementation is ready for physical acceptance. M7A Fun facts and Classroom Mode shipped in 0.36.0; 1,477 checked library facts ship from 0.44.0; parents add licensed fact pictures from 0.43.0 (FamilyTV ships none). M8 automated checks are recorded in `docs/VALIDATION.md`; household and device checks remain. M10 guides are drafted in `docs/guide/`. Working name and mascot pending Joseph's design decisions.
+**M1 media library, M2 profiles, M3 approvals, M4 child viewing, M5 sessions and M6 live-TV retirement are development-complete.** Automated acceptance uses synthetic media and profiles. Household and physical-device sign-off are reserved for testing. M7 Android TV implementation is ready for physical acceptance. M7A Fun facts and Classroom Mode shipped in 0.36.0; 1,477 checked library facts ship from 0.44.0; parents add licensed fact pictures from 0.43.0 (Montessori ships none). M8 automated checks are recorded in `docs/VALIDATION.md`; household and device checks remain. M10 guides are drafted in `docs/guide/`. Working name and mascot pending Joseph's design decisions.
 
 - **M0 Foundation:** Go API, parent authentication, web dashboard, PostgreSQL, Docker, CI, security and backups.
 - **M1 Media library:** local import, FFprobe, playback, metadata and captions.
@@ -40,7 +40,7 @@ Verify parent stop, finish-after-current, fixed duration and absolute cutoff. Pa
 
 ## M6 scope change and acceptance
 
-Live TV is explicitly out of scope for FamilyTV v1.0. Remove existing channel management, guide UI, live playback routes and XMLTV/Tunarr integration from supported functionality. Safely migrate existing installations without deleting source media or unrelated household data. Audit web and Android TV navigation, API authorization, session enforcement, tests and documentation for obsolete live-TV references. Verify on-demand playback, hard deadlines and session endings remain intact. Existing milestone numbering is retained for traceability. This is a removal task, not a new live-TV implementation.
+Live TV is explicitly out of scope for Montessori v1.0. Remove existing channel management, guide UI, live playback routes and XMLTV/Tunarr integration from supported functionality. Safely migrate existing installations without deleting source media or unrelated household data. Audit web and Android TV navigation, API authorization, session enforcement, tests and documentation for obsolete live-TV references. Verify on-demand playback, hard deadlines and session endings remain intact. Existing milestone numbering is retained for traceability. This is a removal task, not a new live-TV implementation.
 
 ## M7 acceptance
 
@@ -63,6 +63,6 @@ Publish user guides on GitHub Pages from `docs/guide/`. Keep setup steps current
 
 Complete this milestone after feature development and release-candidate validation. Publish full, accurate guides for installation, setup, administration, parent and teacher workflows, Family and Classroom modes, content acquisition and screening, library organization, imports and exports, fun facts, accessibility, playback and session controls, backups, updates and troubleshooting, covering the features actually shipped.
 
-Include an optional **Using AI to Help Manage Your Library** section with self-contained, easy copy-and-paste prompts for discovering and screening content, organizing age and subject metadata, identifying gaps, preparing classroom playlists, managing fun facts, preparing supported imports and troubleshooting. Include relevant documentation references and actual supported formats. Explain that AI suggestions require human review. This is documentation only: no built-in AI, API integration, subscription or AI infrastructure is required. FamilyTV remains fully functional without AI.
+Include an optional **Using AI to Help Manage Your Library** section with self-contained, easy copy-and-paste prompts for discovering and screening content, organizing age and subject metadata, identifying gaps, preparing classroom playlists, managing fun facts, preparing supported imports and troubleshooting. Include relevant documentation references and actual supported formats. Explain that AI suggestions require human review. This is documentation only: no built-in AI, API integration, subscription or AI infrastructure is required. Montessori remains fully functional without AI.
 
 Verify the guides and prompts against the final release candidate. Publish the complete documentation before the v1.0 release. Maintain essential setup, safety and developer documentation throughout earlier milestones; defer the comprehensive end-user guides and prompt collection to this final milestone.

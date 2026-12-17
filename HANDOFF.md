@@ -1,24 +1,24 @@
-# FamilyTV handoff — 2026-12-16
+# Montessori handoff — 2026-12-17
+
+Montessori was called FamilyTV until 2026-12-17. People see the new name; the repository, Go module, Android package, the `familytv` .deb, program file, data folders, `FAMILYTV_*` settings and the health check's `"service":"FamilyTV"` keep the old name until Joseph decides, because changing them breaks existing installs and paired TVs.
 
 ## Start here
 
-**Status:** web, server and computer app 0.52.0, Android 0.40.0 (version code 40). Feature work for v1.0 is in, including the eight-step setup asked one question per screen (home or classroom, parent account, extras, folders, children or classes, approvals, PIN, screens), the double-click computer app for Windows, Mac and Linux, a .deb for Debian-family Linux, Classroom Mode, the fun-fact library, watch-together profiles and four parent-sent games. M8 automated validation is recorded in `docs/VALIDATION.md`. The user guides are in `docs/guide/`. What remains needs Joseph on real hardware or his decision. Do not tag a release candidate until Joseph signs off.
+**Status:** web, server and computer app 0.53.0, Android 0.40.0 (version code 40). 0.53.0 fixes what Joseph found testing 0.52.0 (see `CHANGELOG.md`), adds pasting many YouTube links at once, and renames the app. Next asked for: Plex shows and movies as a video source, not started. What remains needs Joseph on real hardware or his decision. Do not tag a release candidate until Joseph signs off.
 
-**Verified here:** Go tests with PostgreSQL (`-race`), `go vet` for Linux, Windows and Mac, the web build, Playwright with axe (9 of 9), and `scripts/desktop-smoke.sh` on the Linux build. GitHub's machines also run the Windows and Mac desktop smoke tests and the Android build, tests and lint; this sandbox has no Android SDK, Windows or Mac. See `CHANGELOG.md` for each version.
+**Verified here:** Go tests with PostgreSQL (`-race`), `go vet` for Linux, Windows and Mac, the web build, Playwright with axe (9 of 9), and the .deb install smoke test. GitHub's machines also run the Windows and Mac desktop smoke tests and the Android build, tests and lint; this sandbox has no Android SDK, Windows or Mac, and no real yt-dlp (a stand-in prints the same progress lines).
 
-### Joseph's test: computer app, phone and TV
+### Joseph's test: 0.53.0 on Linux
 
-Downloads come from the latest green CI run on main (see the run listed in `docs/VALIDATION.md` for 0.52.0): **FamilyTV-Linux-deb**, **FamilyTV-Windows**, **FamilyTV-Mac-Apple**, **FamilyTV-Mac-Intel**, **FamilyTV-computer-app** (all five zips, Linux included) and **FamilyTV-Android-debug**.
+Downloads come from the latest green CI run on main (listed in `docs/VALIDATION.md`): **Montessori-Linux-deb**, **Montessori-Android-debug** and the other computer zips.
 
-1. On a computer, unzip and open FamilyTV (on Linux, `sudo apt install ./familytv_0.52.0_amd64.deb`, then open FamilyTV from the app menu; if ufw is on, `sudo ufw status` should list FamilyTV's rules). Setup opens in the browser on a welcome screen, then asks one question per screen. Choose **Let's start**, **At home**, then create the parent account. Try it on a phone-sized window too, and once with only the keyboard (Tab, Space, Enter).
-2. **Extras:** leave the suggested answers, or answer no to one and check it disappears from the dashboard afterwards.
-3. **Videos:** if asked, read the FFmpeg screen and choose **Download FFmpeg**. In the folder picker, check each folder shows how many videos it holds and drives have readable names, then choose your video folder. New videos stay unapproved (#2).
-4. Add a child, approve a few videos and type a PIN twice. At **How will your family watch?**, try **In a web browser** first: open the link on a phone or another computer, or in a private window here, and check the page says the screen is linked, then name it.
-5. TV: on the same step, or later from **Screens**, choose the TV app, follow the page's steps, choose **A child's screen**, pick the computer from the list and type the code. Play an approved video; check the remote, captions, Back, and a timed stop (#1).
-6. Phone: open the address the dashboard shows under **Use FamilyTV on your phone**, sign in, open the child's **Session** and send a game. Play it on the TV with the remote only.
-7. Restart the computer. FamilyTV should start by itself, and the TV should reconnect without a new code. Find FamilyTV in the Start menu, Launchpad or app menu.
-8. Under **Setup choices**, choose **Change setup choices** and switch to **In a classroom**. Add a class and a two-step lesson, then present it on the TV.
-9. Optional, Docker on LukerPlus: `git pull`, `docker compose up -d --build` (or with `compose.snap.yaml` on a Snap host, #3).
+1. Remove the old one and its settings for a fresh start: `sudo apt purge familytv`, then delete `~/.config/FamilyTV`.
+2. Install: `sudo apt install ./familytv_0.53.0_amd64.deb`, then open **Montessori** from the app menu.
+3. In setup, turn on YouTube, then at the folder page choose **I’ll only use YouTube**. Paste two or three links on separate lines and watch the titles, progress bars and **Added** states.
+4. Add a child, type a PIN twice, choose **In a web browser** and say yes to starting on that screen. Setup should not ask for a screen name.
+5. Open the child's link on a phone. Check **Ready when you are**, pick a length, type the PIN and press **Start watching**. Try pausing, and check there's no way to skip or rewind. Open **Keep Montessori on this screen** and add it to the home screen.
+6. Let the session end. The ending screen should stay an ending, with no PIN form.
+7. On the dashboard, check the waiting-videos card, **Approve all**, and the **Waiting / Approved** filters. Open **Review** on a video and check the subject guessed from the title.
 
 ### Open issues
 
@@ -29,12 +29,13 @@ Downloads come from the latest green CI run on main (see the run listed in `docs
 
 ### Decisions only Joseph can make
 
+- Finishing the rename: the GitHub repository, the `familytv` package and program names, the guide's web address, the Android app id and the data folders. Each one moves existing installs or links.
+- A full app install of the child's screen needs HTTPS that phones trust (a local certificate authority, or a real domain and certificate). Today the plain home-network address gives a home-screen shortcut.
 - Code signing for Windows and Mac costs money; he chose not to pay for it. The guide explains the unsigned-app warnings.
-- YouTube on the computer app needs yt-dlp, which isn't bundled. Bundling it means picking a version that will go stale as YouTube changes. Until he decides, YouTube starts off in setup and says plainly when yt-dlp is missing.
-- Art: every picture slot is a labeled **Art needed** placeholder (`docs/ART-NEEDED.md`). No AI art.
-- The working name FamilyTV is temporary.
+- YouTube on the computer app needs yt-dlp, which isn't bundled.
+- Art: every picture slot is a labeled **Art needed** placeholder (`docs/ART-NEEDED.md`). No AI art. The wordmark is plain text.
 - A watch-together group shows only videos approved for every child unless a parent switches it to "any child".
-- Fact pictures: FamilyTV ships none; choosing licensed pictures is his.
+- Fact pictures: Montessori ships none; choosing licensed pictures is his.
 
 ## Parent dashboard, web 0.34.0
 

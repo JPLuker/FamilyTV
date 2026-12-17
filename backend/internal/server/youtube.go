@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/url"
@@ -17,6 +18,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 )
 
 // Videos a parent adds from YouTube live in their own writable folder.
@@ -27,7 +29,10 @@ const downloadPrefix = "@youtube/"
 const (
 	maxPlaylistVideos = 25
 	maxDownloadJobs   = 20
-	downloadTimeout   = 3 * time.Hour
+	// maxWaitingLinks is how many links may wait at once, so a parent can
+	// paste a whole list in one go.
+	maxWaitingLinks = 50
+	downloadTimeout = 3 * time.Hour
 )
 
 var (
@@ -69,7 +74,7 @@ type Downloader struct {
 }
 
 func newDownloader(ctx context.Context, insert func(context.Context, Media, bool) (int, error)) *Downloader {
-	d := &Downloader{ctx: ctx, insert: insert, queue: make(chan *downloadJob, maxDownloadJobs)}
+	d := &Downloader{ctx: ctx, insert: insert, queue: make(chan *downloadJob, maxWaitingLinks)}
 	go d.work()
 	return d
 }
@@ -151,8 +156,8 @@ func (d *Downloader) add(link, kind string, profiles []string) (downloadJob, err
 			waiting++
 		}
 	}
-	if waiting >= 5 {
-		return downloadJob{}, errors.New("Five links are already waiting. Add more when they finish.")
+	if waiting >= maxWaitingLinks {
+		return downloadJob{}, fmt.Errorf("%d links are already waiting. Add more when some finish.", maxWaitingLinks)
 	}
 	job := &downloadJob{ID: token()[:12], Link: link, Kind: kind, State: "waiting", Percent: -1, Profiles: profiles, source: link}
 	d.jobs = append([]*downloadJob{job}, d.jobs...)
@@ -382,7 +387,7 @@ func ytdlpProblem(log string) string {
 	case strings.Contains(l, "unavailable"), strings.Contains(l, "removed"):
 		return "YouTube says that video is unavailable."
 	}
-	return "yt-dlp could not download that link. If YouTube changed something, rebuilding FamilyTV gets a newer yt-dlp."
+	return "yt-dlp could not download that link. If YouTube changed something, rebuilding Montessori gets a newer yt-dlp."
 }
 
 type limitedWriter struct {
@@ -498,17 +503,13 @@ func (s *Server) youtubeDownloads(w http.ResponseWriter, r *http.Request) {
 		}
 		var input struct {
 			Link     string   `json:"link"`
+			Links    []string `json:"links"`
 			Profiles []string `json:"profiles"`
 		}
-		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8192))
+		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 65536))
 		dec.DisallowUnknownFields()
-		if dec.Decode(&input) != nil {
+		if dec.Decode(&input) != nil || (input.Link == "") == (len(input.Links) == 0) {
 			write(w, 400, map[string]string{"error": "Paste a YouTube link to one video or a playlist."})
-			return
-		}
-		link, kind, err := youtubeLink(input.Link)
-		if err != nil {
-			write(w, 400, map[string]string{"error": err.Error()})
 			return
 		}
 		profiles, bad := s.approvableProfiles(input.Profiles)
@@ -516,12 +517,61 @@ func (s *Server) youtubeDownloads(w http.ResponseWriter, r *http.Request) {
 			write(w, 400, map[string]string{"error": bad})
 			return
 		}
-		job, err := d.add(link, kind, profiles)
-		if err != nil {
-			write(w, 409, map[string]string{"error": err.Error()})
+		if input.Link != "" {
+			link, kind, err := youtubeLink(input.Link)
+			if err != nil {
+				write(w, 400, map[string]string{"error": err.Error()})
+				return
+			}
+			job, err := d.add(link, kind, profiles)
+			if err != nil {
+				write(w, 409, map[string]string{"error": err.Error()})
+				return
+			}
+			write(w, 202, map[string]any{"job": job, "playlist_limit": maxPlaylistVideos})
 			return
 		}
-		write(w, 202, map[string]any{"job": job, "playlist_limit": maxPlaylistVideos})
+		// A pasted list: add every YouTube link in it, once each, and say
+		// which lines were skipped and why.
+		if len(input.Links) > maxWaitingLinks {
+			write(w, 400, map[string]string{"error": fmt.Sprintf("Paste up to %d links at a time.", maxWaitingLinks)})
+			return
+		}
+		type skip struct {
+			Link   string `json:"link"`
+			Reason string `json:"reason"`
+		}
+		added, skipped, seen := []downloadJob{}, []skip{}, map[string]bool{}
+		for _, raw := range input.Links {
+			raw = strings.TrimSpace(raw)
+			if raw == "" {
+				continue
+			}
+			shown := raw
+			if utf8.RuneCountInString(shown) > 120 {
+				shown = string([]rune(shown)[:120]) + "…"
+			}
+			link, kind, err := youtubeLink(raw)
+			if err != nil {
+				skipped = append(skipped, skip{shown, err.Error()})
+				continue
+			}
+			if seen[link] {
+				continue
+			}
+			seen[link] = true
+			job, err := d.add(link, kind, profiles)
+			if err != nil {
+				skipped = append(skipped, skip{shown, err.Error()})
+				continue
+			}
+			added = append(added, job)
+		}
+		status := 202
+		if len(added) == 0 {
+			status = 400
+		}
+		write(w, status, map[string]any{"jobs": added, "skipped": skipped, "playlist_limit": maxPlaylistVideos})
 		return
 	}
 	jobs := []downloadJob{}

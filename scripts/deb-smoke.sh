@@ -6,7 +6,7 @@
 set -euo pipefail
 deb=$(readlink -f "$1")
 sudo apt-get install -y --no-install-recommends "$deb"
-test "$(familytv --version)" = "FamilyTV $(dpkg-deb -f "$deb" Version)"
+test "$(familytv --version)" = "Montessori $(dpkg-deb -f "$deb" Version)"
 test -f /usr/share/applications/familytv.desktop
 FAMILYTV_NO_BROWSER=1 FAMILYTV_NO_DIALOG=1 familytv
 port=$(sed -n 's/.*"port": \([0-9]*\).*/\1/p' "${XDG_CONFIG_HOME:-$HOME/.config}/FamilyTV/settings.json")

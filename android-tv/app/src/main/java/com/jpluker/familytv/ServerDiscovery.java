@@ -25,9 +25,9 @@ final class ServerDiscovery implements NsdManager.DiscoveryListener {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final Set<String> candidates = new HashSet<>();
-    /** For a FamilyTV computer: the plain address a phone opens on the same Wi-Fi. */
+    /** For a Montessori computer: the plain address a phone opens on the same Wi-Fi. */
     private final Map<String,String> phoneAddresses = new HashMap<>();
-    /** For a FamilyTV computer: the certificate fingerprint it advertised, checked when its health answered. */
+    /** For a Montessori computer: the certificate fingerprint it advertised, checked when its health answered. */
     private final Map<String,String> fingerprints = new HashMap<>();
     private final ArrayDeque<NsdServiceInfo> pending = new ArrayDeque<>();
     private final Consumer<String> found;
@@ -70,9 +70,9 @@ final class ServerDiscovery implements NsdManager.DiscoveryListener {
         byte[] value=info.getAttributes().get(key);
         return value==null?null:new String(value,StandardCharsets.UTF_8);
     }
-    /** The address to put in a QR code for a phone, if this is a FamilyTV computer. */
+    /** The address to put in a QR code for a phone, if this is a Montessori computer. */
     String phoneAddress(String origin){return phoneAddresses.get(origin);}
-    /** The certificate fingerprint a FamilyTV computer proved it has, or null. */
+    /** The certificate fingerprint a Montessori computer proved it has, or null. */
     String fingerprint(String origin){return fingerprints.get(origin);}
     private void verify(String value) {verify(value,null,null);}
     // A computer's certificate isn't one the TV trusts, so the advertised

@@ -83,7 +83,7 @@ function App() {
       } catch(error) {
         if (!active) return
         if(error instanceof ApiError && error.status===401) setPhase('login')
-        else setError('Cannot connect to FamilyTV.')
+        else setError('Cannot connect to Montessori.')
       }
     }
     void connect()

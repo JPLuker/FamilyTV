@@ -51,10 +51,13 @@ function JobRow({job,place,children}:{job:Job;place:number;children:Child[]}){
 
 // A parent pastes a YouTube link; the server downloads it into the library.
 // Choosing children here approves the videos for them, so they skip the queue.
+const maxLinks=50
+
 export default function YouTubeDownloads({refresh,compact=false}:{refresh:()=>void;compact?:boolean}){
   const [status,setStatus]=useState<Status>()
   const [link,setLink]=useState('')
   const [error,setError]=useState('')
+  const [result,setResult]=useState<{added:number;skipped:{link:string;reason:string}[]}>()
   const [busy,setBusy]=useState(false)
   const [revision,setRevision]=useState(0)
   const [children,setChildren]=useState<Child[]>([])
@@ -92,8 +95,19 @@ export default function YouTubeDownloads({refresh,compact=false}:{refresh:()=>vo
   },[refresh,revision])
   async function add(e:React.FormEvent){
     e.preventDefault()
-    setBusy(true);setError('')
-    try{await request('media/youtube','POST',{link,profiles:compact?[]:who||[]});setLink('');setRevision(n=>n+1)}
+    // Any mix of spaces, commas and new lines separates links, so a pasted list works.
+    const links=[...new Set(link.split(/[\s,]+/).filter(Boolean))]
+    if(!links.length)return
+    setBusy(true);setError('');setResult(undefined)
+    const profiles=compact?[]:who||[]
+    try{
+      if(links.length===1){await request('media/youtube','POST',{link:links[0],profiles});setResult({added:1,skipped:[]})}
+      else{
+        const r=await request<{jobs:unknown[];skipped:{link:string;reason:string}[]}>('media/youtube','POST',{links,profiles})
+        setResult({added:r.jobs.length,skipped:r.skipped||[]})
+      }
+      setLink('');setRevision(n=>n+1)
+    }
     catch(err){setError(errorMessage(err))}finally{setBusy(false)}
   }
   const jobs=status?.jobs||[]
@@ -102,10 +116,10 @@ export default function YouTubeDownloads({refresh,compact=false}:{refresh:()=>vo
   return <section className={'youtube-downloads'+(compact?' compact':'')} aria-labelledby="youtube-title">
     <h3 id="youtube-title" className={compact?'visually-hidden':undefined}>Add from YouTube</h3>
     {status&&!status.available?<p>{status.reason}</p>:<>
-      {!compact&&<p>Paste a link to one video or a playlist. FamilyTV saves it on this computer, with English captions when the video has them. A playlist adds its first {status?.playlist_limit??25} videos.</p>}
+      {!compact&&<p>Paste a link to a video or a playlist, or a whole list of links, one per line. Montessori saves it on this computer, with English captions when the video has them. A playlist adds its first {status?.playlist_limit??25} videos.</p>}
       <p className="hint">Only add videos you have the right to keep, like your own, ones with a Creative Commons license, or ones the owner said you can save. YouTube's terms don't allow downloading other videos.</p>
       <form onSubmit={add} className="youtube-form">
-        <label>YouTube link<input type="url" required inputMode="url" placeholder="https://www.youtube.com/watch?v=…" value={link} onChange={e=>setLink(e.target.value)}/></label>
+        <label>YouTube links<textarea required rows={link.includes('\n')?6:2} inputMode="url" spellCheck={false} autoCapitalize="off" placeholder={'https://www.youtube.com/watch?v=…\nOne link per line. Up to '+maxLinks+'.'} value={link} onChange={e=>setLink(e.target.value)}/></label>
         {!compact&&children.length>0&&<fieldset className="who-watches">
           <legend>Who can watch these?</legend>
           {children.map(c=><label key={c.id} className="chip-toggle"><input type="checkbox" checked={who?.includes(c.id)||false} onChange={e=>setWho(e.target.checked?[...(who||[]),c.id]:(who||[]).filter(id=>id!==c.id))}/><span>{c.name}</span></label>)}
@@ -115,6 +129,10 @@ export default function YouTubeDownloads({refresh,compact=false}:{refresh:()=>vo
       </form>
     </>}
     {error&&<p role="alert">{error}</p>}
+    {result&&<div role="status" className={'notice'+(result.skipped.length?' warn':'')}>
+      <p>{result.added===1?'Added 1 link.':`Added ${result.added} links.`}{result.skipped.length?` Skipped ${result.skipped.length}:`:''}</p>
+      {result.skipped.length>0&&<ul>{result.skipped.map((s,i)=><li key={i}><span className="download-title">{s.link}</span>: {s.reason}</li>)}</ul>}
+    </div>}
     {shown.length>0&&<ul className="download-list" aria-label="YouTube downloads">
       {shown.map(job=><JobRow key={job.id} job={job} children={children} place={waiting.indexOf(job)+1}/>)}
     </ul>}

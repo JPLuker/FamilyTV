@@ -45,7 +45,7 @@ func (s *Server) libraryFolder(w http.ResponseWriter, r *http.Request) {
 	}
 	root, err := os.OpenRoot(os.Getenv("FAMILYTV_MEDIA_DIR"))
 	if err != nil {
-		write(w, 503, map[string]string{"error": "FamilyTV cannot read the shared media folder."})
+		write(w, 503, map[string]string{"error": "Montessori cannot read the shared media folder."})
 		return
 	}
 	defer root.Close()
@@ -66,7 +66,7 @@ func (s *Server) libraryFolder(w http.ResponseWriter, r *http.Request) {
 	}
 	entries, err := fs.ReadDir(root.FS(), path)
 	if err != nil {
-		write(w, 400, map[string]string{"error": "FamilyTV cannot read this folder."})
+		write(w, 400, map[string]string{"error": "Montessori cannot read this folder."})
 		return
 	}
 	folders := []string{}

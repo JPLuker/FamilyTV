@@ -24,7 +24,7 @@ const shortcutInfo = `<?xml version="1.0" encoding="UTF-8"?>
 	<key>CFBundleIdentifier</key>
 	<string>com.familytv.open</string>
 	<key>CFBundleName</key>
-	<string>FamilyTV</string>
+	<string>Montessori</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

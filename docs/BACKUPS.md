@@ -14,7 +14,7 @@ The volume's full name starts with your Compose project name; `docker volume ls`
 
 ## Make and verify a backup
 
-Use a new private directory for each backup. PostgreSQL takes a consistent snapshot while FamilyTV is running.
+Use a new private directory for each backup. PostgreSQL takes a consistent snapshot while Montessori is running.
 
 ```sh
 set -eu

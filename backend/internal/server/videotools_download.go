@@ -151,7 +151,7 @@ func videoToolsPlatform() string {
 func (v *VideoTools) download(ctx context.Context) error {
 	platform := videoToolsPlatform()
 	if err := os.MkdirAll(v.Dir, 0o755); err != nil {
-		return errors.New("FamilyTV couldn't make a folder for FFmpeg.")
+		return errors.New("Montessori couldn't make a folder for FFmpeg.")
 	}
 	client := v.Client
 	if client == nil {
@@ -197,7 +197,7 @@ func checkRuns(ctx context.Context, dir string) error {
 
 func fetchTool(ctx context.Context, client *http.Client, url, checksum, target string) error {
 	if checksum == "" {
-		return errors.New("FamilyTV has no checksum for this FFmpeg file.")
+		return errors.New("Montessori has no checksum for this FFmpeg file.")
 	}
 	req, err := http.NewRequestWithContext(ctx, "GET", url, nil)
 	if err != nil {
@@ -205,11 +205,11 @@ func fetchTool(ctx context.Context, client *http.Client, url, checksum, target s
 	}
 	res, err := client.Do(req)
 	if err != nil {
-		return errors.New("FamilyTV couldn't download FFmpeg. Check that this computer is online, then try again.")
+		return errors.New("Montessori couldn't download FFmpeg. Check that this computer is online, then try again.")
 	}
 	defer res.Body.Close()
 	if res.StatusCode != 200 {
-		return fmt.Errorf("FamilyTV couldn't download FFmpeg (the download site answered %d). Try again later.", res.StatusCode)
+		return fmt.Errorf("Montessori couldn't download FFmpeg (the download site answered %d). Try again later.", res.StatusCode)
 	}
 	packed, err := os.CreateTemp(filepath.Dir(target), ".download-*")
 	if err != nil {
@@ -223,7 +223,7 @@ func fetchTool(ctx context.Context, client *http.Client, url, checksum, target s
 		return errors.New("The FFmpeg download stopped partway. Try again.")
 	}
 	if n > videoToolMaxBytes || hex.EncodeToString(sum.Sum(nil)) != checksum {
-		return errors.New("The FFmpeg download didn't match the copy FamilyTV expects, so FamilyTV deleted it.")
+		return errors.New("The FFmpeg download didn't match the copy Montessori expects, so Montessori deleted it.")
 	}
 	if _, err := packed.Seek(0, io.SeekStart); err != nil {
 		return err
